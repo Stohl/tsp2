@@ -1,0 +1,135 @@
+/*
+  TSP Skolan – formspråk
+  Färg:  ultramarin (huvudfärg), citron (stöd, "att lära mig"), grön (lärd/rätt), röd (fel).
+  Typ:   Familjen Grotesk (Familjen, Stockholm). Ordet man övar på sätts som en glosa –
+         versaler, som när tecken skrivs i teckenspråksforskning.
+  Form:  videon är alltid det största på skärmen. Listor är rader, inte kort.
+*/
+
+:root {
+  --font: 'Familjen Grotesk Variable', 'Familjen Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Typskala (ca 1,25) */
+  --t-xs: 0.8125rem; /* 13 */
+  --t-s: 0.9375rem; /* 15 */
+  --t-m: 1.0625rem; /* 17 – brödtext */
+  --t-l: 1.3125rem; /* 21 */
+  --t-xl: 1.6875rem; /* 27 */
+  --t-xxl: 2.125rem; /* 34 */
+  --t-gloss: clamp(2.25rem, 8.5vw, 3.75rem);
+
+  --r-s: 10px;
+  --r-m: 16px;
+  --r-l: 26px;
+  --r-pill: 999px;
+
+  --gap: 16px;
+  --page-pad: clamp(16px, 4vw, 32px);
+  --nav-h: 68px;
+  --rail-w: 232px;
+  --content: 760px;
+  --content-wide: 1120px;
+  --tap: 48px;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Ljust */
+  --paper: #f5f6fa;
+  --surface: #ffffff;
+  --surface-2: #eef0f7;
+  --line: #e1e3ee;
+  --ink: #17163a;
+  --ink-2: #56567c;
+  --ink-3: #8b8ba9;
+
+  --ultra: #3a35e0;
+  --ultra-strong: #2b26c4;
+  --ultra-soft: #e7e6fd;
+  --on-ultra: #ffffff;
+  --on-ultra-2: #d2d0ff;
+  --band: #3a35e0;
+  --btn: #3a35e0;
+  --btn-hover: #2b26c4;
+
+  --lemon: #ffd43b;
+  --lemon-soft: #fff5cc;
+  --lemon-ink: #5c4500;
+
+  --green: #188a5c;
+  --green-bright: #22b679;
+  --green-soft: #dcf4e9;
+
+  --red: #d6363c;
+  --red-soft: #fde5e5;
+
+  --video-bg: #e6e9f2;
+  --shadow: 0 1px 2px rgb(23 22 58 / 6%), 0 8px 24px rgb(23 22 58 / 8%);
+  --focus: 0 0 0 3px var(--paper), 0 0 0 5px var(--ultra);
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --paper: #11112a;
+  --surface: #1b1b3c;
+  --surface-2: #24244b;
+  --line: #2f2f5a;
+  --ink: #eeeefb;
+  --ink-2: #b0b0d2;
+  --ink-3: #7c7ca6;
+
+  --ultra: #6d69ff;
+  --ultra-strong: #8a87ff;
+  --ultra-soft: #2a2862;
+  --on-ultra: #ffffff;
+  --on-ultra-2: #d4d2ff;
+  --band: #2a2696;
+  --btn: #4f4ae8;
+  --btn-hover: #5e5af5;
+
+  --lemon: #ffd43b;
+  --lemon-soft: #3d3514;
+  --lemon-ink: #ffe27a;
+
+  --green: #3ccf91;
+  --green-bright: #3ccf91;
+  --green-soft: #133b2e;
+
+  --red: #ff6b70;
+  --red-soft: #47202a;
+
+  --video-bg: #0b0b1f;
+  --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 30%);
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --paper: #11112a;
+    --surface: #1b1b3c;
+    --surface-2: #24244b;
+    --line: #2f2f5a;
+    --ink: #eeeefb;
+    --ink-2: #b0b0d2;
+    --ink-3: #7c7ca6;
+    --ultra: #6d69ff;
+    --ultra-strong: #8a87ff;
+    --ultra-soft: #2a2862;
+    --on-ultra: #ffffff;
+    --on-ultra-2: #d4d2ff;
+    --band: #2a2696;
+    --btn: #4f4ae8;
+    --btn-hover: #5e5af5;
+    --lemon-soft: #3d3514;
+    --lemon-ink: #ffe27a;
+    --green: #3ccf91;
+    --green-bright: #3ccf91;
+    --green-soft: #133b2e;
+    --red: #ff6b70;
+    --red-soft: #47202a;
+    --video-bg: #0b0b1f;
+    --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 30%);
+    color-scheme: dark;
+  }
+}

@@ -1,0 +1,53 @@
+# Funktioner
+
+Allt som fanns i första versionen av TSP Skolan och som finns kvar i den här versionen. Listan användes som checklista vid omskrivningen.
+
+## Öva (startsidan)
+- **Teckna själv** – ordet visas, nedräkning (0–5 s, inställning), sedan videon. Svar: *Det kunde jag*, *Behöver öva mer*, *Placera i lärda ord*. Nedräkningen hoppas över första gången man ser ett ord (inställning).
+- **Se tecknet** – videon visas, välj rätt ord av fyra. Paus efter svar (kortare vid rätt), *Placera i lärda ord*.
+- Alla varianter av ett ord spelas efter varandra (samma ordtext = varianter).
+- En omgång = 10 ord: ord från *Att lära mig* (senast övade först, sedan ordlistans prioritet) plus ett antal lärda ord för repetition (0–5, inställning). Fylls på från den andra gruppen om det saknas ord. Ord med samma betydelse visas bara en gång per omgång.
+- Resultat efter omgången: andel rätt, ord för ord, vilka ord som flyttades till *Lärda*.
+- **Bokstavering** – 15 rutor: hastighet 0,5× / 0,75× / 1× gånger ordlängd 2–3, 3–4, 4–5, 5–6, 6+. Tio slumpade bokstaverade ord, åtta svarsalternativ med liknande ord. Alla rätt = rutan klarmarkeras.
+- **Meningar** – nivå 1–4 och *Utan nivå*. En mening blir tillgänglig när alla dess ord är lärda. Tio meningar per omgång, i första hand sådana man svarat fel på tidigare (75 %), sedan rätt (25 %), sedan nya. Video → *Visa mening* → *Det förstod jag* / *Behöver öva mer*. Tips: de tre ord som skulle låsa upp flest meningar, klicka för att lägga till.
+- **Berättelser** – se nedan.
+- **Lekrummet** – se nedan.
+- **Mitt lärande** – lärda ord, avklarade ordlistor, bokstavering x/15, meningar x/y.
+- **Förslag på nya ordlistor** när man har färre än 20 ord att lära sig (kan stängas av).
+- **Startguide** för nya användare.
+
+## Inlärningssystem (inställning)
+- **Poäng** (standard): rätt +1, fel −1. Vid 5 poäng blir ordet lärt, och ord med samma betydelse följer med. Ett lärt ord som faller till 3 poäng går tillbaka till *Att lära mig*.
+- **Kör så det ryker**: rätt = lärt direkt, fel = tillbaka till *Att lära mig*.
+- **Repetition med intervall** (nytt, att testa): som Poäng, men lärda ord får ett datum för nästa repetition (1, 3, 7, 14, 30 … dagar) och repetitionen tar de ord som är mest försenade.
+
+## Ordlistor
+- Flikarna *Ordlistor*, *Att lära mig*, *Lärda*.
+- Ordlistorna är indelade i Nivå 1–4 och Fortsättning. Varje lista visar beskrivning, status (omarkerade / att lära mig / lärda) och orden färgkodade.
+- Markera hela listan: *Kan dessa*, *Behöver repetera*, *Vill lära mig*, *Vänta*.
+- *Att lära mig* sorteras på poäng eller namn och visar poäng, rätt/fel och senast övat.
+
+## Lexikon
+- Sök (minst 2 bokstäver; exakta träffar först, sedan ord som börjar med söktexten, sedan kortare ord).
+- Bläddra per kategori (ämne).
+- *Lägg till alla i Att lära mig*.
+- Ordkort: video, beskrivning, hur man tecknar, kategorier, förekomster, exempelmeningar, status (klicka för att byta), länk till lexikonet.
+
+## Berättelser (STS-korpus)
+- Lista med titel, antal tecknare, senast sedd, andel lärda ord. Sorterbar.
+- Lägg till berättelsens ord i *Att lära mig*.
+- Spelare: video med glosor och översättningar som rullar i takt med videon. Scrolla i texten för att spola. Välj vilka nivåer som visas i vänster och höger kolumn, "häng kvar"-läge, och testläge där översättningar döljs och videon pausar tills man visar texten.
+
+## Lekrummet
+- Skapa, redigera och ta bort egna ordlistor (namn, beskrivning, ord). Lägg till enskilda ord eller hela ordlistor via sök.
+- Dela en ordlista som länk. Den som öppnar länken kan spara listan.
+- Välj egna listor och appens listor och kör en stor övning (*Teckna själv* eller *Se tecknet*) med alla ord. Nedräkningen hoppas aldrig över i stora övningar.
+- Statistik per lista: senast tränad, senaste resultat. Sortering: skapad, A–Ö, tränat. Visar tio listor, resten bakom *Visa alla*.
+
+## Inställningar
+- Mörkt tema (eller följ systemet).
+- Fråga om nya ordlistor.
+- Antal lärda ord att repetera (0–5).
+- Tid innan videon visas (0–5 s) och hoppa över nedräkningen första gången.
+- Inlärningssystem.
+- Hjälp, exportera och importera framsteg, nollställ allt.

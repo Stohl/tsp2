@@ -1,0 +1,177 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useLibrary } from '../../data/hooks';
+import { relatedWords } from '../../data/load';
+import type { Library, Word } from '../../data/types';
+import { useStore } from '../../state/store';
+import { buildListSession, buildPracticeSession } from '../../lib/session';
+import { EmptyState, Segments } from '../../components/ui';
+import { Icon } from '../../components/Icon';
+import { PreloadVideo } from '../../components/Video';
+import { FlashcardStep } from './FlashcardStep';
+import { ChoiceStep } from './ChoiceStep';
+import { SessionResults, type ResultItem } from './SessionResults';
+
+export type PracticeMode = 'teckna' | 'se';
+
+export const MODE_TITLES: Record<PracticeMode, string> = {
+  teckna: 'Teckna själv',
+  se: 'Se tecknet',
+};
+
+/**
+ * /ova/teckna och /ova/se. Med ?listor=a,b körs en stor övning med alla ord i listorna (från Lekrummet).
+ */
+export function PracticePage() {
+  const { mode } = useParams();
+  const [params] = useSearchParams();
+  const [round, setRound] = useState(0);
+  if (mode !== 'teckna' && mode !== 'se') return <Navigate to="/" replace />;
+  const listIds = params.get('listor')?.split(',').filter(Boolean) ?? [];
+  return <Session key={`${mode}-${round}-${listIds.join()}`} mode={mode} listIds={listIds} onAgain={() => setRound((r) => r + 1)} />;
+}
+
+function wordsForLists(lib: Library, listIds: string[]): string[] {
+  const custom = useStore.getState().customLists;
+  return listIds.flatMap((id) => lib.listById.get(id)?.wordIds ?? custom.find((l) => l.id === id)?.wordIds ?? []);
+}
+
+function Session({ mode, listIds, onAgain }: { mode: PracticeMode; listIds: string[]; onAgain: () => void }) {
+  const lib = useLibrary();
+  const navigate = useNavigate();
+  const answer = useStore((s) => s.answer);
+  const markLearned = useStore((s) => s.markLearned);
+  const recordListSession = useStore((s) => s.recordListSession);
+  const isLarge = listIds.length > 0;
+  const exitTo = isLarge ? '/lekrummet' : '/';
+
+  // Orden väljs en gång när övningen startar och ändras inte under tiden.
+  const [words] = useState<Word[]>(() => {
+    const { words: progress, settings } = useStore.getState();
+    return isLarge
+      ? buildListSession(lib, wordsForLists(lib, listIds))
+      : buildPracticeSession(lib, progress, { reviewCount: settings.reviewCount, system: settings.system });
+  });
+  /** Ord som används som felaktiga svarsalternativ i Se tecknet. */
+  const choicePool = useMemo(() => {
+    const progress = useStore.getState().words;
+    return [...words, ...lib.words.filter((w) => (progress[w.id]?.level ?? 0) > 0)];
+  }, [lib, words]);
+  const fallbackChoices = useMemo(() => lib.lists.flatMap((l) => l.wordIds.map((id) => lib.byId.get(id)!)), [lib]);
+
+  const [index, setIndex] = useState(0);
+  const [results, setResults] = useState<(boolean | null)[]>(() => words.map(() => null));
+  const [moved, setMoved] = useState<Set<string>>(new Set());
+  const done = index >= words.length;
+
+  // Spara statistik för listorna i Lekrummet när övningen avslutas (även om man går ur halvvägs).
+  const latest = useRef(results);
+  latest.current = results;
+  const recorded = useRef(false);
+  const record = () => {
+    if (!isLarge || recorded.current) return;
+    const answered = latest.current.filter((r) => r !== null);
+    if (answered.length === 0) return;
+    recorded.current = true;
+    recordListSession(listIds, answered.filter(Boolean).length, answered.length);
+  };
+  useEffect(() => {
+    if (done) record();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [done]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => () => record(), []);
+
+  const next = (correct: boolean, learned: boolean) => {
+    const word = words[index];
+    setResults((r) => r.map((x, i) => (i === index ? correct : x)));
+    if (learned) setMoved((m) => new Set(m).add(word.id));
+    setIndex((i) => i + 1);
+  };
+
+  const onAnswer = (correct: boolean) => {
+    const word = words[index];
+    const { becameLearned } = answer(
+      word.id,
+      correct,
+      relatedWords(lib, word).map((w) => w.id),
+    );
+    next(correct, becameLearned);
+  };
+
+  const onMarkLearned = () => {
+    markLearned(words[index].id);
+    next(true, true);
+  };
+
+  if (words.length === 0) {
+    return (
+      <main className="main">
+        <SessionTop title={MODE_TITLES[mode]} onExit={() => navigate(exitTo)} />
+        <EmptyState
+          title="Inga ord att öva på"
+          action={
+            <Link to="/listor" className="btn">
+              Välj ordlistor
+            </Link>
+          }
+        >
+          <p>Lägg till ord i Att lära mig, till exempel genom att välja en ordlista. Sedan kan du börja öva.</p>
+        </EmptyState>
+      </main>
+    );
+  }
+
+  if (done) {
+    const items: ResultItem[] = words.map((w, i) => ({ word: w, correct: !!results[i], movedToLearned: moved.has(w.id) }));
+    return (
+      <main className="main">
+        <SessionResults
+          title={MODE_TITLES[mode]}
+          items={items}
+          onAgain={isLarge ? undefined : onAgain}
+          onDone={() => navigate(exitTo)}
+        />
+      </main>
+    );
+  }
+
+  const word = words[index];
+  const { words: progress, settings } = useStore.getState();
+  // Ett ord man aldrig övat och inte markerat som känt visas direkt (om inställningen är på)
+  const p = progress[word.id];
+  const firstTime = !p?.last && !p?.points && (p?.level ?? 0) < 2;
+
+  return (
+    <main className="main session">
+      <SessionTop title={MODE_TITLES[mode]} onExit={() => navigate(exitTo)}>
+        <Segments results={results} current={index} />
+      </SessionTop>
+
+      {mode === 'teckna' ? (
+        <FlashcardStep
+          key={word.id}
+          word={word}
+          countdown={isLarge || !(firstTime && settings.skipCountdownFirstTime) ? settings.countdown : 0}
+          onAnswer={onAnswer}
+          onMarkLearned={onMarkLearned}
+        />
+      ) : (
+        <ChoiceStep key={word.id} word={word} pool={choicePool} fallback={fallbackChoices} onAnswer={onAnswer} onMarkLearned={onMarkLearned} />
+      )}
+      <PreloadVideo src={words[index + 1]?.video} />
+    </main>
+  );
+}
+
+export function SessionTop({ title, onExit, children }: { title: string; onExit: () => void; children?: React.ReactNode }) {
+  return (
+    <header className="session-top">
+      <button type="button" className="icon-btn" aria-label="Avsluta övningen" onClick={onExit}>
+        <Icon name="close" />
+      </button>
+      {children ?? <span className="session-top__title">{title}</span>}
+      <span className="visually-hidden">{title}</span>
+    </header>
+  );
+}

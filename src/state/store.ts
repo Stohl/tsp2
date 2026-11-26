@@ -1,0 +1,299 @@
+/**
+ * All sparad data på ett ställe. Hela appen läser och skriver härifrån, så alla vyer är alltid överens.
+ * Sparas i webbläsarens localStorage under nyckeln "tsp-skolan".
+ */
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import {
+  applyAnswer,
+  learnAlong,
+  markLearned as markLearnedRule,
+  setLevel as setLevelRule,
+  type Level,
+  type LearningSystem,
+  type WordProgress,
+} from '../lib/learning';
+
+export type Theme = 'system' | 'light' | 'dark';
+
+export interface Settings {
+  theme: Theme;
+  /** Föreslå nya ordlistor när det finns få ord kvar att lära sig */
+  askForLists: boolean;
+  /** Antal lärda ord som repeteras i varje omgång (0–5) */
+  reviewCount: number;
+  /** Sekunder innan videon visas i Teckna själv (0–5) */
+  countdown: number;
+  /** Visa videon direkt första gången man ser ett ord */
+  skipCountdownFirstTime: boolean;
+  system: LearningSystem;
+}
+
+export interface CustomList {
+  id: string;
+  name: string;
+  description: string;
+  wordIds: string[];
+  createdAt: string;
+}
+
+export interface ListStats {
+  lastPracticed: string;
+  lastCorrect: number;
+  lastTotal: number;
+  totalCorrect: number;
+  totalAnswers: number;
+  sessions: number;
+}
+
+export interface StoryView {
+  left: string[];
+  right: string[];
+  leftSticky: boolean;
+  rightSticky: boolean;
+  hideTranslations: boolean;
+}
+
+export interface SavedData {
+  words: Record<string, WordProgress>;
+  settings: Settings;
+  customLists: CustomList[];
+  listStats: Record<string, ListStats>;
+  /** Avklarade bokstaveringsrutor */
+  spellingDone: string[];
+  /** Meningar: true = förstod, false = behöver öva mer */
+  sentences: Record<string, boolean>;
+  /** Berättelse-id → datum (ÅÅÅÅ-MM-DD) när den senast öppnades */
+  storiesWatched: Record<string, string>;
+  storyView: StoryView;
+  guideSeen: boolean;
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  theme: 'system',
+  askForLists: true,
+  reviewCount: 2,
+  countdown: 3,
+  skipCountdownFirstTime: true,
+  system: 'points',
+};
+
+export const DEFAULT_STORY_VIEW: StoryView = {
+  left: ['Glosa_DH S1', 'Glosa_NonDH S1'],
+  right: ['Översättning S1'],
+  leftSticky: false,
+  rightSticky: true,
+  hideTranslations: false,
+};
+
+const initialData = (): SavedData => ({
+  words: {},
+  settings: { ...DEFAULT_SETTINGS },
+  customLists: [],
+  listStats: {},
+  spellingDone: [],
+  sentences: {},
+  storiesWatched: {},
+  storyView: { ...DEFAULT_STORY_VIEW },
+  guideSeen: false,
+});
+
+interface Actions {
+  /** Svar i Teckna själv / Se tecknet. `related` = ord med samma betydelse, som följer med när ordet blir lärt. */
+  answer: (wordId: string, correct: boolean, related: string[]) => { becameLearned: boolean };
+  /** "Placera i lärda ord" */
+  markLearned: (wordId: string) => void;
+  /** Sätt nivå för ett eller flera ord. Utan `points` används standardreglerna (se lib/learning). */
+  setLevel: (wordIds: string[], level: Level, points?: number) => void;
+  /**
+   * Lägg ord i Att lära mig. Ord som redan är lärda eller redan finns där lämnas orörda.
+   * Med `first` hamnar orden först i kön.
+   */
+  addToLearning: (wordIds: string[], options?: { first?: boolean }) => number;
+  updateSettings: (patch: Partial<Settings>) => void;
+  saveCustomList: (list: Omit<CustomList, 'id' | 'createdAt'> & { id?: string }) => CustomList;
+  deleteCustomList: (id: string) => void;
+  recordListSession: (listIds: string[], correct: number, total: number) => void;
+  setSpellingDone: (boxId: string) => void;
+  setSentenceResult: (phraseId: string, understood: boolean) => void;
+  markStoryWatched: (id: string) => void;
+  updateStoryView: (patch: Partial<StoryView>) => void;
+  setGuideSeen: () => void;
+  importData: (data: unknown) => void;
+  resetAll: () => void;
+}
+
+export type Store = SavedData & Actions;
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+export const useStore = create<Store>()(
+  persist(
+    (set, get) => ({
+      ...initialData(),
+
+      answer: (wordId, correct, related) => {
+        const { words, settings } = get();
+        const now = new Date();
+        const outcome = applyAnswer(words[wordId], correct, settings.system, now);
+        const next = { ...words, [wordId]: outcome.progress };
+        // Ord med samma betydelse blir lärda samtidigt (inte i "Kör så det ryker")
+        if (outcome.becameLearned && settings.system !== 'turbo') {
+          for (const id of related) {
+            if (next[id]?.level !== 2) next[id] = learnAlong(next[id], settings.system, now);
+          }
+        }
+        set({ words: next });
+        return { becameLearned: outcome.becameLearned };
+      },
+
+      markLearned: (wordId) => {
+        const { words, settings } = get();
+        set({ words: { ...words, [wordId]: markLearnedRule(words[wordId], settings.system) } });
+      },
+
+      setLevel: (wordIds, level, points) => {
+        const words = { ...get().words };
+        for (const id of wordIds) words[id] = setLevelRule(words[id], level, points);
+        set({ words });
+      },
+
+      addToLearning: (wordIds, options) => {
+        const words = { ...get().words };
+        const now = new Date().toISOString();
+        let added = 0;
+        for (const id of new Set(wordIds)) {
+          const p = words[id];
+          if (p && p.level !== 0) continue;
+          words[id] = { ...setLevelRule(p, 1, p?.points ?? 0), ...(options?.first ? { last: now } : {}) };
+          added++;
+        }
+        set({ words });
+        return added;
+      },
+
+      updateSettings: (patch) => set({ settings: { ...get().settings, ...patch } }),
+
+      saveCustomList: (list) => {
+        const lists = get().customLists;
+        const existing = list.id ? lists.find((l) => l.id === list.id) : undefined;
+        const saved: CustomList = {
+          id: existing?.id ?? `egen-${Date.now().toString(36)}`,
+          createdAt: existing?.createdAt ?? new Date().toISOString(),
+          name: list.name.trim(),
+          description: list.description.trim(),
+          wordIds: [...new Set(list.wordIds)],
+        };
+        set({ customLists: existing ? lists.map((l) => (l.id === saved.id ? saved : l)) : [...lists, saved] });
+        return saved;
+      },
+
+      deleteCustomList: (id) => {
+        const { [id]: _removed, ...listStats } = get().listStats;
+        set({ customLists: get().customLists.filter((l) => l.id !== id), listStats });
+      },
+
+      recordListSession: (listIds, correct, total) => {
+        if (total === 0) return;
+        const listStats = { ...get().listStats };
+        const now = new Date().toISOString();
+        for (const id of listIds) {
+          const prev = listStats[id];
+          listStats[id] = {
+            lastPracticed: now,
+            lastCorrect: correct,
+            lastTotal: total,
+            totalCorrect: (prev?.totalCorrect ?? 0) + correct,
+            totalAnswers: (prev?.totalAnswers ?? 0) + total,
+            sessions: (prev?.sessions ?? 0) + 1,
+          };
+        }
+        set({ listStats });
+      },
+
+      setSpellingDone: (boxId) => {
+        const done = get().spellingDone;
+        if (!done.includes(boxId)) set({ spellingDone: [...done, boxId] });
+      },
+
+      setSentenceResult: (phraseId, understood) => set({ sentences: { ...get().sentences, [phraseId]: understood } }),
+
+      markStoryWatched: (id) => set({ storiesWatched: { ...get().storiesWatched, [id]: today() } }),
+
+      updateStoryView: (patch) => set({ storyView: { ...get().storyView, ...patch } }),
+
+      setGuideSeen: () => set({ guideSeen: true }),
+
+      importData: (data) => set(parseImport(data)),
+
+      resetAll: () => set(initialData()),
+    }),
+    {
+      name: 'tsp-skolan',
+      version: 1,
+      storage: createJSONStorage(() => localStorage),
+      partialize: (s): SavedData => ({
+        words: s.words,
+        settings: s.settings,
+        customLists: s.customLists,
+        listStats: s.listStats,
+        spellingDone: s.spellingDone,
+        sentences: s.sentences,
+        storiesWatched: s.storiesWatched,
+        storyView: s.storyView,
+        guideSeen: s.guideSeen,
+      }),
+      // Nya inställningar som inte fanns när datan sparades får sina standardvärden
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<SavedData>;
+        return {
+          ...current,
+          ...p,
+          settings: { ...DEFAULT_SETTINGS, ...p.settings },
+          storyView: { ...DEFAULT_STORY_VIEW, ...p.storyView },
+        };
+      },
+    },
+  ),
+);
+
+/** Den sparade datan som ett objekt, för export. */
+export function exportData(): SavedData & { app: string; exported: string } {
+  const s = useStore.getState();
+  return {
+    app: 'tsp-skolan',
+    exported: new Date().toISOString(),
+    words: s.words,
+    settings: s.settings,
+    customLists: s.customLists,
+    listStats: s.listStats,
+    spellingDone: s.spellingDone,
+    sentences: s.sentences,
+    storiesWatched: s.storiesWatched,
+    storyView: s.storyView,
+    guideSeen: s.guideSeen,
+  };
+}
+
+/** Kontrollera en importerad fil. Kastar ett fel med en förklaring om filen inte går att använda. */
+export function parseImport(data: unknown): SavedData {
+  if (!data || typeof data !== 'object' || !('words' in data) || typeof (data as SavedData).words !== 'object') {
+    throw new Error('Filen innehåller inga framsteg från TSP Skolan.');
+  }
+  const d = data as Partial<SavedData>;
+  const base = initialData();
+  return {
+    words: d.words ?? base.words,
+    settings: { ...DEFAULT_SETTINGS, ...d.settings },
+    customLists: Array.isArray(d.customLists) ? d.customLists : base.customLists,
+    listStats: d.listStats ?? base.listStats,
+    spellingDone: Array.isArray(d.spellingDone) ? d.spellingDone : base.spellingDone,
+    sentences: d.sentences ?? base.sentences,
+    storiesWatched: d.storiesWatched ?? base.storiesWatched,
+    storyView: { ...DEFAULT_STORY_VIEW, ...d.storyView },
+    guideSeen: d.guideSeen ?? true,
+  };
+}
+
+/** Nivå för ett ord (0 om ordet aldrig markerats). */
+export const useLevel = (wordId: string): Level => useStore((s) => s.words[wordId]?.level ?? 0);

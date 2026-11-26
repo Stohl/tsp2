@@ -1,0 +1,192 @@
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useLibrary, usePhrases } from '../../data/hooks';
+import { useStore } from '../../state/store';
+import { toast } from '../../state/toast';
+import { learningQueue } from '../../lib/session';
+import { isDue } from '../../lib/learning';
+import { completedLists, countLevels, nextLists, SUGGEST_BELOW } from '../../lib/overview';
+import { availablePhrases } from '../../lib/sentences';
+import { SPELLING_RANGES, SPELLING_SPEEDS } from '../../lib/spelling';
+import { Attribution, NavRow } from '../../components/ui';
+import { BrandMark } from '../../components/BrandMark';
+
+/** Förslaget om nya ordlistor visas en gång per besök om man tackar nej. */
+let suggestionDismissed = false;
+
+export function HomePage() {
+  const lib = useLibrary();
+  const progress = useStore((s) => s.words);
+  const { learning, learned } = countLevels(lib, progress);
+  const queue = useMemo(() => learningQueue(lib, progress).slice(0, 12), [lib, progress]);
+  const hasWords = learning + learned > 0;
+  const spaced = useStore((s) => s.settings.system === 'spaced');
+  const due = spaced ? Object.values(progress).filter((p) => isDue(p)).length : 0;
+
+  return (
+    <main className="main main--wide home">
+      <header className="home__top">
+        <BrandMark className="brand-mark home__mark" />
+        <span className="home__name">TSP Skolan</span>
+      </header>
+
+      <div className="home__grid">
+        <section className="hero" aria-labelledby="hero-title">
+          {hasWords ? (
+            <>
+              <h1 id="hero-title" className="hero__title">
+                {learning > 0 ? `${learning} ord att lära dig` : 'Dags att repetera'}
+              </h1>
+              <p className="hero__text">
+                {learned > 0 ? `Du har lärt dig ${learned} ord${spaced ? `, ${due} väntar på repetition` : ''}. ` : ''}
+                {learning > 0 ? 'Nästa på tur:' : 'Alla ord du valt är lärda. Lägg till fler ordlistor eller repetera.'}
+              </p>
+              {queue.length > 0 && (
+                <Link to="/listor/att-lara" className="hero__queue" aria-label="Visa alla ord att lära mig">
+                  {queue.map((w) => (
+                    <span key={w.id} className="hero__gloss">
+                      {w.word}
+                    </span>
+                  ))}
+                </Link>
+              )}
+              <div className="hero__actions">
+                <Link to="/ova/teckna" className="btn btn--lemon btn--big">
+                  Teckna själv
+                </Link>
+                <Link to="/ova/se" className="btn btn--white btn--big">
+                  Se tecknet
+                </Link>
+              </div>
+            </>
+          ) : (
+            <>
+              <h1 id="hero-title" className="hero__title">
+                Välj ord att börja med
+              </h1>
+              <p className="hero__text">Lägg till en ordlista så kan du börja öva med Teckna själv och Se tecknet.</p>
+              <div className="hero__actions">
+                <Link to="/listor" className="btn btn--lemon btn--big">
+                  Välj ordlistor
+                </Link>
+              </div>
+            </>
+          )}
+        </section>
+
+        <div className="home__side">
+          <ListSuggestion learning={learning} learned={learned} />
+
+          <section className="section home__more" aria-labelledby="more-title">
+            <h2 id="more-title" className="section__title">
+              Fler sätt att öva
+            </h2>
+            <div className="rows">
+              <NavRow to="/bokstavering" icon="spell" title="Bokstavering" detail="Känn igen bokstaverade ord i olika hastighet" />
+              <NavRow to="/meningar" icon="chat" title="Meningar" detail="Meningar där du kan alla ord" />
+              <NavRow to="/berattelser" icon="film" title="Berättelser" detail="Riktiga samtal och berättelser med glosor" />
+              <NavRow to="/lekrummet" icon="tools" title="Lekrummet" detail="Egna ordlistor och stora övningar" />
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <Overview learned={learned} />
+
+      <p className="home__links">
+        <Link to="/valkommen">Om TSP Skolan</Link>
+        <Link to="/hjalp">Hjälp</Link>
+      </p>
+      <Attribution />
+    </main>
+  );
+}
+
+function ListSuggestion({ learning, learned }: { learning: number; learned: number }) {
+  const lib = useLibrary();
+  const progress = useStore((s) => s.words);
+  const ask = useStore((s) => s.settings.askForLists);
+  const addToLearning = useStore((s) => s.addToLearning);
+  const [hidden, setHidden] = useState(suggestionDismissed);
+  const suggestions = useMemo(() => nextLists(lib, progress), [lib, progress]);
+
+  if (!ask || hidden || learning >= SUGGEST_BELOW || suggestions.length === 0) return null;
+
+  const names = suggestions.map((l) => l.name);
+  const add = () => {
+    const added = addToLearning(suggestions.flatMap((l) => l.wordIds));
+    toast(`${added} ord lades till i Att lära mig`);
+  };
+  const dismiss = () => {
+    suggestionDismissed = true;
+    setHidden(true);
+  };
+
+  return (
+    <section className="suggestion" aria-labelledby="suggestion-title">
+      <h2 id="suggestion-title" className="suggestion__title">
+        {learned === 0 && learning === 0 ? 'Dags att komma igång' : learning === 0 ? 'Bra jobbat!' : 'Snart slut på nya ord'}
+      </h2>
+      <p>
+        {names.length === 1 ? (
+          <>
+            Nästa ordlista på tur är <strong>{names[0]}</strong>.
+          </>
+        ) : (
+          <>
+            Nästa ordlistor på tur är <strong>{names[0]}</strong> och <strong>{names[1]}</strong>.
+          </>
+        )}
+      </p>
+      <div className="actions">
+        <button type="button" className="btn" onClick={add}>
+          Lägg till
+        </button>
+        <button type="button" className="btn btn--quiet" onClick={dismiss}>
+          Inte nu
+        </button>
+      </div>
+    </section>
+  );
+}
+
+function Overview({ learned }: { learned: number }) {
+  const lib = useLibrary();
+  const progress = useStore((s) => s.words);
+  const spellingDone = useStore((s) => s.spellingDone.length);
+  const sentenceResults = useStore((s) => s.sentences);
+  const phrases = usePhrases();
+  const lists = completedLists(lib, progress);
+
+  const sentences = useMemo(() => {
+    if (!phrases.data) return null;
+    const learnedIds = new Set(Object.keys(progress).filter((id) => progress[id].level === 2));
+    const available = availablePhrases(phrases.data, learnedIds).filter((p) => p.level > 0);
+    return { done: available.filter((p) => sentenceResults[p.id]).length, total: available.length };
+  }, [phrases.data, progress, sentenceResults]);
+
+  const items = [
+    { value: String(learned), label: 'lärda ord', to: '/listor/larda' },
+    { value: `${lists.done}/${lists.total}`, label: 'avklarade ordlistor', to: '/listor' },
+    { value: `${spellingDone}/${SPELLING_SPEEDS.length * SPELLING_RANGES.length}`, label: 'bokstaveringsrutor', to: '/bokstavering' },
+    { value: sentences ? `${sentences.done}/${sentences.total}` : '–', label: 'meningar förstådda', to: '/meningar' },
+  ];
+
+  return (
+    <section className="section" aria-labelledby="overview-title">
+      <h2 id="overview-title" className="section__title">
+        Mitt lärande
+      </h2>
+      <ul className="ledger">
+        {items.map((i) => (
+          <li key={i.label}>
+            <Link to={i.to} className="ledger__item">
+              <span className="ledger__value">{i.value}</span>
+              <span className="ledger__label">{i.label}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

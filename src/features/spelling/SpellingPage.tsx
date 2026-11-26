@@ -1,0 +1,62 @@
+import { Link } from 'react-router-dom';
+import { useLibrary } from '../../data/hooks';
+import { useStore } from '../../state/store';
+import { SPELLING_RANGES, SPELLING_SPEEDS, spellingBoxId, speedLabel, wordsInRange } from '../../lib/spelling';
+import { Attribution, PageHeader } from '../../components/ui';
+import { Icon } from '../../components/Icon';
+
+export function SpellingPage() {
+  const lib = useLibrary();
+  const done = useStore((s) => s.spellingDone);
+  const total = SPELLING_SPEEDS.length * SPELLING_RANGES.length;
+
+  return (
+    <main className="main">
+      <PageHeader title="Bokstavering" back="/" />
+      <p className="lead">
+        Många ord bokstaveras i teckenspråk, och det kan gå fort. Välj hastighet och ordlängd. Har du alla rätt i en omgång blir
+        rutan grön. Du har klarat {done.length} av {total}.
+      </p>
+
+      <div className="spell-grid" role="table" aria-label="Välj hastighet och ordlängd">
+        <div role="row" className="spell-grid__row spell-grid__row--head">
+          <span role="columnheader" className="spell-grid__corner">
+            Ordlängd
+          </span>
+          {SPELLING_SPEEDS.map((s) => (
+            <span key={s} role="columnheader" className="spell-grid__speed">
+              {speedLabel(s)}
+            </span>
+          ))}
+        </div>
+        {SPELLING_RANGES.map((range) => {
+          const count = wordsInRange(lib.spellingWords, range).length;
+          return (
+            <div role="row" key={range.id} className="spell-grid__row">
+              <span role="rowheader" className="spell-grid__range">
+                <strong>{range.id.replace('-plus', '+').replace('-', '–')}</strong>
+                <span>{count} ord</span>
+              </span>
+              {SPELLING_SPEEDS.map((speed) => {
+                const id = spellingBoxId(speed, range);
+                const isDone = done.includes(id);
+                return (
+                  <span role="cell" key={id}>
+                    <Link
+                      to={`/bokstavering/${speed}/${range.id}`}
+                      className={`spell-cell${isDone ? ' is-done' : ''}`}
+                      aria-label={`${range.label} i hastighet ${speedLabel(speed)}${isDone ? ', klarad' : ''}`}
+                    >
+                      {isDone ? <Icon name="check" size={22} /> : <Icon name="play" size={18} />}
+                    </Link>
+                  </span>
+                );
+              })}
+            </div>
+          );
+        })}
+      </div>
+      <Attribution />
+    </main>
+  );
+}

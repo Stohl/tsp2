@@ -1,0 +1,11 @@
+{
+  "name": "TSP Skolan",
+  "short_name": "TSP Skolan",
+  "description": "Lär dig svenskt teckenspråk",
+  "lang": "sv",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f6fa",
+  "theme_color": "#3a35e0",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

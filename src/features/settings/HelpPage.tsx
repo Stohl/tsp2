@@ -1,0 +1,143 @@
+import { Link } from 'react-router-dom';
+import { useStore } from '../../state/store';
+import { LEARNING_SYSTEMS } from '../../lib/learning';
+import { Attribution, PageHeader } from '../../components/ui';
+
+export function HelpPage() {
+  const system = useStore((s) => s.settings.system);
+  const current = LEARNING_SYSTEMS.find((s) => s.id === system)!;
+
+  return (
+    <main className="main help">
+      <PageHeader title="Hjälp" back="/installningar" />
+      <p className="lead">
+        TSP Skolan hjälper dig att lära dig svenskt teckenspråk med övningar, meningar och riktiga berättelser. Materialet kommer från
+        Teckenspråkslexikon och STS-korpus vid Stockholms universitet.
+      </p>
+
+      <nav className="help__toc" aria-label="Innehåll">
+        <a href="#ovningar">Övningar</a>
+        <a href="#poang">Poäng</a>
+        <a href="#listor">Ordlistor</a>
+        <a href="#installningar">Inställningar</a>
+        <a href="#fragor">Vanliga frågor</a>
+      </nav>
+
+      <section id="ovningar" className="help__section">
+        <h2>Övningarna</h2>
+        <h3>Teckna själv</h3>
+        <p>
+          Du ser ordet, till exempel HUND, och har några sekunder på dig att teckna det själv. Sedan visas videon så att du kan
+          jämföra. Svara <em>Det kunde jag</em> eller <em>Behöver öva mer</em>. Hur lång tid du får ställer du in under{' '}
+          <Link to="/installningar">Inställningar</Link>.
+        </p>
+        <h3>Se tecknet</h3>
+        <p>Du ser videon och väljer rätt ord bland fyra. Bra för att träna igenkänning.</p>
+        <p>
+          I båda övningarna finns <em>Placera i lärda ord</em> för ord du redan kan. En omgång är tio ord: ord från Att lära mig och
+          några lärda ord för repetition. På datorn kan du svara med piltangenterna (Teckna själv) eller siffrorna 1–4 (Se tecknet).
+        </p>
+        <h3>Bokstavering</h3>
+        <p>
+          Många ord bokstaveras. Träna på att känna igen dem i tre hastigheter och fem ordlängder, från 2–3 bokstäver till 6 eller
+          fler. Alla rätt i en omgång gör rutan grön – klara alla 15!
+        </p>
+        <h3>Meningar</h3>
+        <p>
+          När du har lärt dig alla ord i en exempelmening blir den tillgänglig. Meningarna är indelade i nivå 1–4 efter svårighet. Du
+          ser meningen tecknas, funderar på vad den betyder och visar sedan texten. Meningar du inte förstod kommer tillbaka oftare.
+        </p>
+        <h3>Berättelser</h3>
+        <p>
+          Berättelser och samtal från STS-korpus med glosor och översättning som rullar i takt med videon. Scrolla i texten för att
+          spola. Under inställningarna i spelaren väljer du vad som visas, och kan dölja översättningen för att testa dig själv. Det
+          här är en testversion.
+        </p>
+        <h3>Lekrummet</h3>
+        <p>
+          Gör egna ordlistor, dela dem med en länk och öva på alla ord i flera listor på en gång. I stora övningar visas alltid
+          nedräkningen.
+        </p>
+      </section>
+
+      <section id="poang" className="help__section">
+        <h2>Så fungerar poängen</h2>
+        <p>
+          Du använder just nu <strong>{current.label}</strong>. {current.description}
+        </p>
+        <ul className="help__list">
+          {LEARNING_SYSTEMS.map((s) => (
+            <li key={s.id}>
+              <strong>{s.label}:</strong> {s.description}
+            </li>
+          ))}
+        </ul>
+        <p>
+          När ett ord blir lärt följer ord med samma betydelse med till Lärda. Byt system under{' '}
+          <Link to="/installningar">Inställningar</Link>.
+        </p>
+      </section>
+
+      <section id="listor" className="help__section">
+        <h2>Ordlistor och status</h2>
+        <p>Varje ord har en av tre statusar:</p>
+        <ul className="help__list">
+          <li>
+            <span className="dot dot--0" /> <strong>Ej markerad</strong> – ordet finns i lexikonet men du övar inte på det.
+          </li>
+          <li>
+            <span className="dot dot--1" /> <strong>Att lära mig</strong> – ordet kommer med i övningarna.
+          </li>
+          <li>
+            <span className="dot dot--2" /> <strong>Lärd</strong> – ordet repeteras då och då.
+          </li>
+        </ul>
+        <p>
+          Under <Link to="/listor">Ordlistor</Link> kan du markera alla ord i en lista på en gång: <em>Kan dessa</em> (till Lärda),{' '}
+          <em>Behöver repetera</em> (Att lära mig med 3 poäng), <em>Vill lära mig</em> (Att lära mig från början) eller <em>Vänta</em>.
+        </p>
+        <p>
+          När du har färre än 20 ord kvar att lära dig föreslår startsidan nästa ordlistor. Förslaget kan stängas av under
+          Inställningar.
+        </p>
+      </section>
+
+      <section id="installningar" className="help__section">
+        <h2>Inställningar</h2>
+        <ul className="help__list">
+          <li>
+            <strong>Lärda ord som repeteras:</strong> hur många av de tio orden i en omgång som är lärda ord (0–5). 2 är en bra balans.
+          </li>
+          <li>
+            <strong>Tid innan videon visas:</strong> 0 sekunder visar videon direkt, 3 är standard och 5 ger mer tid att fundera.
+          </li>
+          <li>
+            <strong>Nollställ allt</strong> raderar alla framsteg, egna listor och inställningar och går inte att ångra. Spara en kopia
+            först om du vill kunna läsa in dem igen.
+          </li>
+        </ul>
+      </section>
+
+      <section id="fragor" className="help__section">
+        <h2>Vanliga frågor</h2>
+        <h3>Varför ser jag flera videor för samma ord?</h3>
+        <p>
+          Många tecken har flera varianter – olika sätt att teckna samma ord. Appen visar alla varianter efter varandra så att du lär
+          dig känna igen dem. Appen vet inte vilken variant som passar dig bäst. Tecken som är markerade som utdöda i
+          Teckenspråkslexikon ska vara borttagna.
+        </p>
+        <h3>Hur många ord behöver jag för meningar?</h3>
+        <p>
+          Det varierar. Vissa meningar har bara två eller tre ord, andra fler. Under <Link to="/meningar">Meningar</Link> ser du vilka
+          ord som skulle öppna flest nya meningar.
+        </p>
+        <h3>Var sparas mina framsteg?</h3>
+        <p>
+          I den här webbläsaren på den här enheten. Använder du flera enheter kan du spara en kopia under Inställningar och läsa in
+          den på den andra enheten.
+        </p>
+      </section>
+      <Attribution />
+    </main>
+  );
+}

@@ -1,0 +1,82 @@
+import { useEffect, useState } from 'react';
+import type { Word } from '../../data/types';
+import { SignVideo } from '../../components/SignVideo';
+
+interface Props {
+  word: Word;
+  /** Sekunder innan videon visas. 0 = direkt. */
+  countdown: number;
+  onAnswer: (correct: boolean) => void;
+  onMarkLearned: () => void;
+}
+
+/** Teckna själv: ordet visas, man tecknar under nedräkningen och jämför sedan med videon. */
+export function FlashcardStep({ word, countdown, onAnswer, onMarkLearned }: Props) {
+  const [revealed, setRevealed] = useState(countdown <= 0);
+  const [left, setLeft] = useState(countdown);
+
+  useEffect(() => {
+    if (revealed) return;
+    const started = Date.now();
+    const tick = setInterval(() => {
+      const remaining = countdown - Math.floor((Date.now() - started) / 1000);
+      if (remaining <= 0) {
+        clearInterval(tick);
+        setRevealed(true);
+      } else setLeft(remaining);
+    }, 200);
+    return () => clearInterval(tick);
+  }, [revealed, countdown]);
+
+  // Tangentbord: mellanslag visar videon, pil höger = kunde, pil vänster = behöver öva mer
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLElement && e.target.closest('input, textarea, button')) return;
+      if (!revealed && (e.key === ' ' || e.key === 'Enter')) {
+        e.preventDefault();
+        setRevealed(true);
+      } else if (revealed && e.key === 'ArrowRight') onAnswer(true);
+      else if (revealed && e.key === 'ArrowLeft') onAnswer(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [revealed, onAnswer]);
+
+  return (
+    <div className="step">
+      <div className="step__word">
+        <span className="gloss">{word.word}</span>
+        {word.description && <span className="gloss__desc">{word.description}</span>}
+      </div>
+
+      {revealed ? (
+        <SignVideo word={word} />
+      ) : (
+        <div className="countdown" style={{ ['--duration' as string]: `${countdown}s` }}>
+          <p className="countdown__prompt">Teckna ordet</p>
+          <span className="countdown__number" aria-hidden="true">
+            {left}
+          </span>
+          <span className="countdown__bar" aria-hidden="true" />
+          <button type="button" className="btn btn--quiet countdown__skip" onClick={() => setRevealed(true)}>
+            Visa tecknet nu
+          </button>
+        </div>
+      )}
+
+      <div className="step__answers" aria-hidden={!revealed}>
+        <div className="actions actions--split">
+          <button type="button" className="btn btn--good btn--big" disabled={!revealed} onClick={() => onAnswer(true)}>
+            Det kunde jag
+          </button>
+          <button type="button" className="btn btn--bad btn--big" disabled={!revealed} onClick={() => onAnswer(false)}>
+            Behöver öva mer
+          </button>
+        </div>
+        <button type="button" className="btn btn--text step__learned" disabled={!revealed} onClick={onMarkLearned}>
+          Placera i lärda ord
+        </button>
+      </div>
+    </div>
+  );
+}

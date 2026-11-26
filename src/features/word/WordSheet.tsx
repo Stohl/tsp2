@@ -1,0 +1,179 @@
+import { useCallback, useState } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useAsync, useLibrary, usePhrases } from '../../data/hooks';
+import { lexikonWordUrl, loadWordDetails, variantsOf } from '../../data/load';
+import type { Phrase, Word } from '../../data/types';
+import { useLevel, useStore } from '../../state/store';
+import { Icon } from '../../components/Icon';
+import { Video } from '../../components/Video';
+import { SignVideo } from '../../components/SignVideo';
+import { Sheet, StatusControl, StatusDot } from '../../components/ui';
+
+const PARAM = 'ord';
+
+/** Öppna ordkortet för ett ord från vilken vy som helst. Bakåtknappen stänger det. */
+export function useWordSheet() {
+  const [, setParams] = useSearchParams();
+  return useCallback(
+    (id: string) =>
+      setParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          next.set(PARAM, id);
+          return next;
+        },
+        { state: { wordSheet: true } },
+      ),
+    [setParams],
+  );
+}
+
+export function WordSheetHost() {
+  const [params, setParams] = useSearchParams();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const lib = useLibrary();
+  const id = params.get(PARAM);
+  const word = id ? lib.byId.get(id) : undefined;
+
+  const close = () => {
+    if ((location.state as { wordSheet?: boolean } | null)?.wordSheet) navigate(-1);
+    else
+      setParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          next.delete(PARAM);
+          return next;
+        },
+        { replace: true },
+      );
+  };
+
+  return (
+    <Sheet
+      open={!!word}
+      onClose={close}
+      wide
+      title={
+        word && (
+          <span className="word-title">
+            <span className="gloss gloss--small">{word.word}</span>
+            {word.description && <span className="gloss__desc">{word.description}</span>}
+          </span>
+        )
+      }
+    >
+      {word && <WordCard key={word.id} word={word} />}
+    </Sheet>
+  );
+}
+
+function WordCard({ word }: { word: Word }) {
+  const lib = useLibrary();
+  const level = useLevel(word.id);
+  const setLevel = useStore((s) => s.setLevel);
+  const progress = useStore((s) => s.words[word.id]);
+  const allProgress = useStore((s) => s.words);
+  const details = useAsync(() => loadWordDetails(word.id), [word.id]);
+  const openWord = useWordSheet();
+  const variants = variantsOf(lib, word).slice(1);
+  const d = details.data;
+
+  return (
+    <div className="word-card">
+      <StatusControl level={level} onChange={(l) => setLevel([word.id], l)} />
+      {progress && (progress.correct > 0 || progress.incorrect > 0) && (
+        <p className="word-card__stats">
+          {progress.points} av 5 poäng. {progress.correct} rätt och {progress.incorrect} fel
+          {progress.last ? `, senast övat ${new Date(progress.last).toLocaleDateString('sv-SE')}` : ''}.
+        </p>
+      )}
+
+      <SignVideo word={word} withVariants={false} />
+
+      {d?.comments.length ? <p className="notice">{d.comments.join('. ')}</p> : null}
+
+      {d?.form && (
+        <section>
+          <h3 className="word-card__heading">Så tecknas det</h3>
+          <p className="word-card__form">{d.form}</p>
+        </section>
+      )}
+
+      {variants.length > 0 && (
+        <section>
+          <h3 className="word-card__heading">Andra varianter</h3>
+          <div className="chips">
+            {variants.map((v, i) => (
+              <button key={v.id} type="button" className="chip" onClick={() => openWord(v.id)}>
+                <StatusDot level={allProgress[v.id]?.level ?? 0} />
+                Variant {i + 2}
+                {v.description ? ` (${v.description})` : ''}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {d && d.examples.length > 0 && <Examples examples={d.examples} />}
+
+      {word.subjects.length > 0 && (
+        <section>
+          <h3 className="word-card__heading">Kategorier</h3>
+          <div className="chips">
+            {word.subjects.map((s) => (
+              <Link key={s} className="chip" to={`/lexikon?kategori=${s}`}>
+                {lib.subjects[s]}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {d && d.occurrences.length > 0 && (
+        <p className="word-card__meta">
+          Förekomster: {d.occurrences.map((o) => `${o.source} ${o.count}`).join(', ')}
+          {word.wordClass ? `. Ordklass: ${word.wordClass}` : ''}.
+        </p>
+      )}
+
+      <a className="btn btn--quiet" href={lexikonWordUrl(word.id)} target="_blank" rel="noreferrer">
+        <Icon name="external" size={18} />
+        Öppna i Teckenspråkslexikon
+      </a>
+    </div>
+  );
+}
+
+function Examples({ examples }: { examples: { phraseId: string; text: string }[] }) {
+  const phrases = usePhrases();
+  const [playing, setPlaying] = useState<string | null>(null);
+  const byId = new Map<string, Phrase>((phrases.data ?? []).map((p) => [p.id, p]));
+
+  return (
+    <section>
+      <h3 className="word-card__heading">Exempelmeningar</h3>
+      <ul className="examples">
+        {examples.map((e) => {
+          const phrase = byId.get(e.phraseId);
+          const open = playing === e.phraseId;
+          return (
+            <li key={e.phraseId} className="examples__item">
+              <button
+                type="button"
+                className="examples__button"
+                aria-expanded={open}
+                disabled={!phrase?.video}
+                onClick={() => setPlaying(open ? null : e.phraseId)}
+              >
+                <Icon name={open ? 'close' : 'play'} size={16} />
+                <span>{e.text}</span>
+              </button>
+              {open && phrase?.video && <Video src={phrase.video} label={e.text} className="video--phrase" />}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
