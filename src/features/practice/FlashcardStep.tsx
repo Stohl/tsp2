@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Word } from '../../data/types';
 import { SignVideo } from '../../components/SignVideo';
+import { useTapGuard } from '../../components/useTapGuard';
 
 interface Props {
   word: Word;
@@ -14,6 +15,8 @@ interface Props {
 export function FlashcardStep({ word, countdown, onAnswer, onMarkLearned }: Props) {
   const [revealed, setRevealed] = useState(countdown <= 0);
   const [left, setLeft] = useState(countdown);
+  const ready = useTapGuard();
+  const answer = (correct: boolean) => ready() && onAnswer(correct);
 
   useEffect(() => {
     if (revealed) return;
@@ -35,12 +38,12 @@ export function FlashcardStep({ word, countdown, onAnswer, onMarkLearned }: Prop
       if (!revealed && (e.key === ' ' || e.key === 'Enter')) {
         e.preventDefault();
         setRevealed(true);
-      } else if (revealed && e.key === 'ArrowRight') onAnswer(true);
-      else if (revealed && e.key === 'ArrowLeft') onAnswer(false);
+      } else if (revealed && e.key === 'ArrowRight') answer(true);
+      else if (revealed && e.key === 'ArrowLeft') answer(false);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [revealed, onAnswer]);
+  });
 
   return (
     <div className="step">
@@ -66,14 +69,14 @@ export function FlashcardStep({ word, countdown, onAnswer, onMarkLearned }: Prop
 
       <div className="step__answers" aria-hidden={!revealed}>
         <div className="actions actions--split">
-          <button type="button" className="btn btn--good btn--big" disabled={!revealed} onClick={() => onAnswer(true)}>
+          <button type="button" className="btn btn--good btn--big" disabled={!revealed} onClick={() => answer(true)}>
             Det kunde jag
           </button>
-          <button type="button" className="btn btn--bad btn--big" disabled={!revealed} onClick={() => onAnswer(false)}>
+          <button type="button" className="btn btn--bad btn--big" disabled={!revealed} onClick={() => answer(false)}>
             Behöver öva mer
           </button>
         </div>
-        <button type="button" className="btn btn--text step__learned" disabled={!revealed} onClick={onMarkLearned}>
+        <button type="button" className="btn btn--text step__learned" disabled={!revealed} onClick={() => ready() && onMarkLearned()}>
           Placera i lärda ord
         </button>
       </div>

@@ -107,8 +107,10 @@
     font-size: var(--t-m);
   }
 
-  .nav__link:hover {
-    background: var(--surface-2);
+  @media (hover: hover) {
+    .nav__link:hover {
+      background: var(--surface-2);
+    }
   }
 
   .nav__link[aria-current='page'] {
@@ -195,11 +197,15 @@
   line-height: 1.2;
   text-decoration: none;
   text-align: center;
-  transition: background 0.15s var(--ease), transform 0.1s var(--ease);
+  transition:
+    background 0.15s var(--ease),
+    transform 0.1s var(--ease);
 }
 
-.btn:hover {
-  --btn-bg: var(--btn-hover);
+@media (hover: hover) {
+  .btn:hover {
+    --btn-bg: var(--btn-hover);
+  }
 }
 
 .btn:active {
@@ -218,8 +224,10 @@
   --btn-border: var(--line);
 }
 
-.btn--quiet:hover {
-  --btn-bg: var(--surface-2);
+@media (hover: hover) {
+  .btn--quiet:hover {
+    --btn-bg: var(--surface-2);
+  }
 }
 
 .btn--good {
@@ -227,8 +235,10 @@
   --btn-fg: #fff;
 }
 
-.btn--good:hover {
-  --btn-bg: color-mix(in srgb, var(--green) 88%, #000);
+@media (hover: hover) {
+  .btn--good:hover {
+    --btn-bg: color-mix(in srgb, var(--green) 88%, #000);
+  }
 }
 
 .btn--bad {
@@ -236,8 +246,10 @@
   --btn-fg: #fff;
 }
 
-.btn--bad:hover {
-  --btn-bg: color-mix(in srgb, var(--red) 88%, #000);
+@media (hover: hover) {
+  .btn--bad:hover {
+    --btn-bg: color-mix(in srgb, var(--red) 88%, #000);
+  }
 }
 
 .btn--lemon {
@@ -245,8 +257,10 @@
   --btn-fg: #17163a;
 }
 
-.btn--lemon:hover {
-  --btn-bg: #ffde66;
+@media (hover: hover) {
+  .btn--lemon:hover {
+    --btn-bg: #ffde66;
+  }
 }
 
 .btn--white {
@@ -254,8 +268,10 @@
   --btn-fg: #17163a;
 }
 
-.btn--white:hover {
-  --btn-bg: #f0f0ff;
+@media (hover: hover) {
+  .btn--white:hover {
+    --btn-bg: #f0f0ff;
+  }
 }
 
 .btn--text {
@@ -264,8 +280,10 @@
   padding-inline: 12px;
 }
 
-.btn--text:hover {
-  --btn-bg: var(--ultra-soft);
+@media (hover: hover) {
+  .btn--text:hover {
+    --btn-bg: var(--ultra-soft);
+  }
 }
 
 .btn--big {
@@ -296,8 +314,10 @@
   color: var(--ink);
 }
 
-.icon-btn:hover {
-  background: var(--surface-2);
+@media (hover: hover) {
+  .icon-btn:hover {
+    background: var(--surface-2);
+  }
 }
 
 .actions {
@@ -508,7 +528,9 @@
   height: 10px;
   border-radius: 50%;
   background: var(--line);
-  transition: background 0.2s var(--ease), transform 0.2s var(--ease);
+  transition:
+    background 0.2s var(--ease),
+    transform 0.2s var(--ease);
 }
 
 .variant-picker__dot[aria-pressed='true']::after {
@@ -579,10 +601,12 @@
   text-align: left;
 }
 
-a.nav-row:hover,
-button.row:hover,
-a.row:hover {
-  background: var(--surface-2);
+@media (hover: hover) {
+  a.nav-row:hover,
+  button.row:hover,
+  a.row:hover {
+    background: var(--surface-2);
+  }
 }
 
 .nav-row__icon {
@@ -691,9 +715,11 @@ a.row:hover {
   text-decoration: none;
 }
 
-a.chip:hover,
-button.chip:hover {
-  border-color: var(--ultra);
+@media (hover: hover) {
+  a.chip:hover,
+  button.chip:hover {
+    border-color: var(--ultra);
+  }
 }
 
 /* ------------------------------------------------------------------ Formulär */

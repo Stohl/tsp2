@@ -16,8 +16,10 @@ import { PreloadVideo, Video } from '../../components/Video';
 import { Icon } from '../../components/Icon';
 import { SessionTop } from '../practice/PracticePage';
 import { SessionResults } from '../practice/SessionResults';
+import { AnswerFeedback } from '../practice/AnswerFeedback';
+import { PAUSE_RIGHT, PAUSE_WRONG } from '../practice/ChoiceStep';
+import { useTapGuard } from '../../components/useTapGuard';
 
-const PAUSE = 2000;
 
 export function SpellingSession() {
   const { speed: speedParam, range: rangeParam } = useParams();
@@ -95,17 +97,15 @@ function SpellingStep({ word, speed, onAnswer }: { word: Word; speed: number; on
   const choices = useMemo(() => spellingChoices(word, lib.spellingWords), [word, lib]);
   const [picked, setPicked] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>();
+  const ready = useTapGuard();
   useEffect(() => () => clearTimeout(timer.current), []);
   const correct = picked === word.id;
 
   const choose = (id: string) => {
-    if (picked) return;
+    if (picked || !ready()) return;
     setPicked(id);
-    timer.current = setTimeout(() => onAnswer(id === word.id), PAUSE);
-  };
-  const proceed = () => {
-    clearTimeout(timer.current);
-    onAnswer(correct);
+    const isRight = id === word.id;
+    timer.current = setTimeout(() => onAnswer(isRight), isRight ? PAUSE_RIGHT : PAUSE_WRONG);
   };
 
   return (
@@ -116,18 +116,14 @@ function SpellingStep({ word, speed, onAnswer }: { word: Word; speed: number; on
         {choices.map((c) => {
           const state = !picked ? '' : c.id === word.id ? 'is-right' : c.id === picked ? 'is-wrong' : 'is-faded';
           return (
-            <button key={c.id} type="button" className={`choice ${state}`} onClick={() => choose(c.id)}>
+            <button key={c.id} type="button" className={`choice ${state}`} disabled={!!picked} onClick={() => choose(c.id)}>
               <span className="choice__word">{c.word}</span>
             </button>
           );
         })}
       </div>
-      <div className="step__after" aria-live="polite">
-        {picked && (
-          <button type="button" className={`btn btn--big btn--block ${correct ? 'btn--good' : ''}`} onClick={proceed}>
-            {correct ? 'Rätt! Nästa' : `Rätt svar: ${word.word}. Nästa`}
-          </button>
-        )}
+      <div className="step__after">
+        {picked && <AnswerFeedback correct={correct} answer={word.word} duration={correct ? PAUSE_RIGHT : PAUSE_WRONG} />}
       </div>
     </div>
   );

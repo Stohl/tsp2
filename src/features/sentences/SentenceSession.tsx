@@ -9,6 +9,7 @@ import { PreloadVideo, Video } from '../../components/Video';
 import { SessionTop } from '../practice/PracticePage';
 import { SessionResults } from '../practice/SessionResults';
 import { useLearnedIds } from './SentencesPage';
+import { useTapGuard } from '../../components/useTapGuard';
 
 export function SentenceSession() {
   const { level: param } = useParams();
@@ -85,6 +86,7 @@ function Round({ title, available, onAgain }: { title: string; available: Phrase
 
 function SentenceStep({ phrase, onAnswer }: { phrase: Phrase; onAnswer: (understood: boolean) => void }) {
   const [revealed, setRevealed] = useState(false);
+  const ready = useTapGuard();
   return (
     <div className="step">
       {phrase.video ? (
@@ -96,10 +98,10 @@ function SentenceStep({ phrase, onAnswer }: { phrase: Phrase; onAnswer: (underst
         <>
           <p className="sentence">{phrase.text}</p>
           <div className="actions actions--split">
-            <button type="button" className="btn btn--good btn--big" onClick={() => onAnswer(true)}>
+            <button type="button" className="btn btn--good btn--big" onClick={() => ready() && onAnswer(true)}>
               Det förstod jag
             </button>
-            <button type="button" className="btn btn--bad btn--big" onClick={() => onAnswer(false)}>
+            <button type="button" className="btn btn--bad btn--big" onClick={() => ready() && onAnswer(false)}>
               Behöver öva mer
             </button>
           </div>
@@ -107,7 +109,7 @@ function SentenceStep({ phrase, onAnswer }: { phrase: Phrase; onAnswer: (underst
       ) : (
         <>
           <p className="step__question">Vad betyder meningen?</p>
-          <button type="button" className="btn btn--big btn--block" onClick={() => setRevealed(true)}>
+          <button type="button" className="btn btn--big btn--block" onClick={() => ready() && setRevealed(true)}>
             Visa meningen
           </button>
         </>
