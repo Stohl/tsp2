@@ -27,8 +27,9 @@ export function SentencesPage() {
     <main className="main">
       <PageHeader title="Meningar" back="/" />
       <p className="lead">
-        En mening blir tillgänglig när du har lärt dig alla ord i den. Se meningen tecknas och fundera på vad den betyder innan
-        du visar texten. Nivåerna kommer från Teckenspråkslexikon.
+        En mening blir tillgänglig när du har lärt dig alla tecken som är kopplade till den i Teckenspråkslexikon. Det är inte
+        alltid varje ord i den svenska meningen, utan de tecken som lexikonet har markerat. Se meningen tecknas och fundera på
+        vad den betyder innan du visar texten. Nivåerna kommer också från lexikonet.
       </p>
 
       {phrases.error ? (

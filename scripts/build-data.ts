@@ -179,13 +179,33 @@ const phrases: RawPhraseRow[] = Object.values(sourcePhrases)
 
 // ---------------------------------------------------------------- Detaljer (laddas vid behov)
 
+/**
+ * Video för en exempelmening. Många meningar saknas i fras_database.json, men adressen går att räkna ut:
+ * fras-id = ord-id (5 siffror) + löpnummer, och videon heter <ordets slug>-<ord-id>-fras-<nr>.mp4.
+ */
+const phraseVideo = (phraseId: string): string => {
+  const known = sourcePhrases[phraseId]?.video_url;
+  if (known && known.startsWith('/movies/')) return known.slice('/movies/'.length);
+  const word = sourceWords[phraseId.slice(0, 5)];
+  const m = word && WORD_VIDEO.exec(word.video_url);
+  return m ? `${m[1]}/${m[2]}-${word.id}-fras-${phraseId.slice(5)}.mp4` : '';
+};
+
 const details: Record<string, DetailsFile> = {};
 for (const id of wordIds) {
   const w = sourceWords[id];
   const shard = id.slice(0, 2);
+  // Samma mening förekommer ibland flera gånger (under olika id) – visa den bara en gång
+  const seenTexts = new Set<string>();
   const examples = [...(w.exempel?.primära ?? []), ...(w.exempel?.sekundära ?? [])]
-    .filter((e) => e && e.text)
-    .map((e) => [e.id, e.text.trim()] as [string, string]);
+    .filter((e) => e && e.text && /^\d{6}$/.test(e.id))
+    .filter((e) => {
+      const key = e.text.trim().toLowerCase();
+      if (seenTexts.has(key)) return false;
+      seenTexts.add(key);
+      return true;
+    })
+    .map((e) => [e.id, e.text.trim(), phraseVideo(e.id)] as [string, string, string]);
   const occurrences = Object.entries(w.förekomster ?? {}).map(([k, v]) => [k, Number(v) || 0] as [string, number]);
   const comments = (w.kommentar ?? []).filter((c) => c && !/^\d+$/.test(c)); // rena siffror är interna räknare
   const alternatives = (w.alternativa_betydelser ?? []).filter((a) => a !== id && sourceWords[a]);

@@ -13,6 +13,7 @@ import {
 } from '../../lib/spelling';
 import { EmptyState, Segments } from '../../components/ui';
 import { PreloadVideo, Video } from '../../components/Video';
+import { Icon } from '../../components/Icon';
 import { SessionTop } from '../practice/PracticePage';
 import { SessionResults } from '../practice/SessionResults';
 
@@ -72,6 +73,7 @@ function Round({ speed, rangeId, onAgain }: { speed: number; rangeId: string; on
     <main className="main session">
       <SessionTop title={title} onExit={() => navigate('/bokstavering')}>
         <Segments results={results} current={index} />
+        <MaskToggle />
       </SessionTop>
       <SpellingStep
         key={words[index].id}
@@ -89,6 +91,7 @@ function Round({ speed, rangeId, onAgain }: { speed: number; rangeId: string; on
 
 function SpellingStep({ word, speed, onAnswer }: { word: Word; speed: number; onAnswer: (correct: boolean) => void }) {
   const lib = useLibrary();
+  const maskMouth = useStore((s) => s.settings.maskMouthSpelling);
   const choices = useMemo(() => spellingChoices(word, lib.spellingWords), [word, lib]);
   const [picked, setPicked] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>();
@@ -107,7 +110,7 @@ function SpellingStep({ word, speed, onAnswer }: { word: Word; speed: number; on
 
   return (
     <div className="step">
-      <Video src={word.video} speed={speed} label="Bokstavering" />
+      <Video src={word.video} speed={speed} label="Bokstavering" maskMouth={maskMouth} />
       <h2 className="step__question">Vilket ord bokstaveras?</h2>
       <div className="choices choices--eight">
         {choices.map((c) => {
@@ -127,5 +130,23 @@ function SpellingStep({ word, speed, onAnswer }: { word: Word; speed: number; on
         )}
       </div>
     </div>
+  );
+}
+
+/** Knapp för att visa eller dölja munnen i videon. */
+function MaskToggle() {
+  const masked = useStore((s) => s.settings.maskMouthSpelling);
+  const update = useStore((s) => s.updateSettings);
+  return (
+    <button
+      type="button"
+      className="icon-btn"
+      aria-pressed={masked}
+      aria-label={masked ? 'Visa munnen i videon' : 'Dölj munnen i videon'}
+      title={masked ? 'Munnen är dold' : 'Munnen syns'}
+      onClick={() => update({ maskMouthSpelling: !masked })}
+    >
+      <Icon name={masked ? 'eyeOff' : 'eye'} />
+    </button>
   );
 }

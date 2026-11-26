@@ -426,6 +426,15 @@
   cursor: pointer;
 }
 
+.video__mask {
+  position: absolute;
+  border-radius: 50%;
+  background: rgb(40 48 140 / 35%);
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+  pointer-events: none;
+}
+
 .video__spinner,
 .spinner {
   width: 34px;

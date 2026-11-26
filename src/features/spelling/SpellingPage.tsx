@@ -2,12 +2,14 @@ import { Link } from 'react-router-dom';
 import { useLibrary } from '../../data/hooks';
 import { useStore } from '../../state/store';
 import { SPELLING_RANGES, SPELLING_SPEEDS, spellingBoxId, speedLabel, wordsInRange } from '../../lib/spelling';
-import { Attribution, PageHeader } from '../../components/ui';
+import { Attribution, PageHeader, Switch } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 
 export function SpellingPage() {
   const lib = useLibrary();
   const done = useStore((s) => s.spellingDone);
+  const masked = useStore((s) => s.settings.maskMouthSpelling);
+  const update = useStore((s) => s.updateSettings);
   const total = SPELLING_SPEEDS.length * SPELLING_RANGES.length;
 
   return (
@@ -17,6 +19,15 @@ export function SpellingPage() {
         Många ord bokstaveras i teckenspråk, och det kan gå fort. Välj hastighet och ordlängd. Har du alla rätt i en omgång blir
         rutan grön. Du har klarat {done.length} av {total}.
       </p>
+
+      <div className="settings spell-settings">
+        <Switch
+          label="Dölj munnen"
+          description="Ansiktet suddas i videon så att du läser bokstäverna på handen, inte på munnen."
+          checked={masked}
+          onChange={(on) => update({ maskMouthSpelling: on })}
+        />
+      </div>
 
       <div className="spell-grid" role="table" aria-label="Välj hastighet och ordlängd">
         <div role="row" className="spell-grid__row spell-grid__row--head">

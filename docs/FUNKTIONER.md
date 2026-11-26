@@ -9,7 +9,7 @@ Allt som fanns i första versionen av TSP Skolan och som finns kvar i den här v
 - En omgång = 10 ord: ord från *Att lära mig* (senast övade först, sedan ordlistans prioritet) plus ett antal lärda ord för repetition (0–5, inställning). Fylls på från den andra gruppen om det saknas ord. Ord med samma betydelse visas bara en gång per omgång.
 - Resultat efter omgången: andel rätt, ord för ord, vilka ord som flyttades till *Lärda*.
 - **Bokstavering** – 15 rutor: hastighet 0,5× / 0,75× / 1× gånger ordlängd 2–3, 3–4, 4–5, 5–6, 6+. Tio slumpade bokstaverade ord, åtta svarsalternativ med liknande ord. Alla rätt = rutan klarmarkeras.
-- **Meningar** – nivå 1–4 och *Utan nivå*. En mening blir tillgänglig när alla dess ord är lärda. Tio meningar per omgång, i första hand sådana man svarat fel på tidigare (75 %), sedan rätt (25 %), sedan nya. Video → *Visa mening* → *Det förstod jag* / *Behöver öva mer*. Tips: de tre ord som skulle låsa upp flest meningar, klicka för att lägga till.
+- **Meningar** – nivå 1–4 och *Utan nivå*. En mening blir tillgänglig när alla tecken som lexikonet kopplat till meningen är lärda. Tio meningar per omgång, i första hand sådana man svarat fel på tidigare (75 %), sedan rätt (25 %), sedan nya. Video → *Visa mening* → *Det förstod jag* / *Behöver öva mer*. Tips: de tre ord som skulle låsa upp flest meningar, klicka för att lägga till.
 - **Berättelser** – se nedan.
 - **Lekrummet** – se nedan.
 - **Mitt lärande** – lärda ord, avklarade ordlistor, bokstavering x/15, meningar x/y.

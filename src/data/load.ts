@@ -6,7 +6,7 @@ export const KORPUS_URL = 'https://teckensprakskorpus.su.se';
 const DEFAULT_VIDEO_VERSION = '2023-01-01';
 
 /** Ändras när datafilerna byggs om, så att webbläsaren inte använder gamla kopior. */
-const DATA_VERSION = '4';
+const DATA_VERSION = '5';
 
 const dataUrl = (path: string) => `${import.meta.env.BASE_URL}data/${path}?v=${DATA_VERSION}`;
 
@@ -147,7 +147,7 @@ export async function loadWordDetails(id: string): Promise<WordDetails> {
   const d = (await promise)[id] ?? {};
   return {
     form: d.f,
-    examples: (d.e ?? []).map(([phraseId, text]) => ({ phraseId, text })),
+    examples: (d.e ?? []).map(([phraseId, text, video]) => ({ phraseId, text, video: video ? `${LEXIKON_URL}/movies/${video}` : '' })),
     occurrences: (d.o ?? []).map(([source, count]) => ({ source, count })),
     comments: d.k ?? [],
     alternatives: d.a ?? [],

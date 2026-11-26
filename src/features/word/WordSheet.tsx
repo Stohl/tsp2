@@ -1,8 +1,8 @@
 import { useCallback, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { useAsync, useLibrary, usePhrases } from '../../data/hooks';
+import { useAsync, useLibrary } from '../../data/hooks';
 import { lexikonWordUrl, loadWordDetails, variantsOf } from '../../data/load';
-import type { Phrase, Word } from '../../data/types';
+import type { Word, WordDetails } from '../../data/types';
 import { useLevel, useStore } from '../../state/store';
 import { Icon } from '../../components/Icon';
 import { Video } from '../../components/Video';
@@ -145,17 +145,18 @@ function WordCard({ word }: { word: Word }) {
   );
 }
 
-function Examples({ examples }: { examples: { phraseId: string; text: string }[] }) {
-  const phrases = usePhrases();
+const EXAMPLES_SHOWN = 6;
+
+function Examples({ examples }: { examples: WordDetails['examples'] }) {
   const [playing, setPlaying] = useState<string | null>(null);
-  const byId = new Map<string, Phrase>((phrases.data ?? []).map((p) => [p.id, p]));
+  const [all, setAll] = useState(false);
+  const shown = all ? examples : examples.slice(0, EXAMPLES_SHOWN);
 
   return (
     <section>
       <h3 className="word-card__heading">Exempelmeningar</h3>
       <ul className="examples">
-        {examples.map((e) => {
-          const phrase = byId.get(e.phraseId);
+        {shown.map((e) => {
           const open = playing === e.phraseId;
           return (
             <li key={e.phraseId} className="examples__item">
@@ -163,17 +164,22 @@ function Examples({ examples }: { examples: { phraseId: string; text: string }[]
                 type="button"
                 className="examples__button"
                 aria-expanded={open}
-                disabled={!phrase?.video}
+                disabled={!e.video}
                 onClick={() => setPlaying(open ? null : e.phraseId)}
               >
                 <Icon name={open ? 'close' : 'play'} size={16} />
                 <span>{e.text}</span>
               </button>
-              {open && phrase?.video && <Video src={phrase.video} label={e.text} className="video--phrase" />}
+              {open && e.video && <Video src={e.video} label={e.text} className="video--phrase" />}
             </li>
           );
         })}
       </ul>
+      {examples.length > EXAMPLES_SHOWN && (
+        <button type="button" className="btn btn--text examples__more" onClick={() => setAll(!all)}>
+          {all ? 'Visa färre' : `Visa alla ${examples.length} meningar`}
+        </button>
+      )}
     </section>
   );
 }

@@ -38,8 +38,8 @@ export type DetailsFile = Record<
   {
     /** formbeskrivning */
     f?: string;
-    /** exempelmeningar: [fras-id, text] */
-    e?: [string, string][];
+    /** exempelmeningar: [fras-id, text, videosökväg under /movies/] */
+    e?: [string, string, string][];
     /** förekomster: [källa, antal] */
     o?: [string, number][];
     /** kommentarer */

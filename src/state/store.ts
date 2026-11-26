@@ -27,6 +27,8 @@ export interface Settings {
   /** Visa videon direkt första gången man ser ett ord */
   skipCountdownFirstTime: boolean;
   system: LearningSystem;
+  /** Dölj ansiktet i bokstaveringsvideor, så att man inte läser ordet på munnen */
+  maskMouthSpelling: boolean;
 }
 
 export interface CustomList {
@@ -76,6 +78,7 @@ export const DEFAULT_SETTINGS: Settings = {
   countdown: 3,
   skipCountdownFirstTime: true,
   system: 'points',
+  maskMouthSpelling: true,
 };
 
 export const DEFAULT_STORY_VIEW: StoryView = {

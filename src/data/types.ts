@@ -40,7 +40,7 @@ export interface WordList {
 
 export interface WordDetails {
   form?: string;
-  examples: { phraseId: string; text: string }[];
+  examples: { phraseId: string; text: string; video: string }[];
   occurrences: { source: string; count: number }[];
   comments: string[];
   alternatives: string[];

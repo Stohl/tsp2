@@ -555,6 +555,11 @@
 
 /* ------------------------------------------------------------------ Bokstavering */
 
+.spell-settings {
+  max-width: 560px;
+  margin-bottom: 20px;
+}
+
 .spell-grid {
   display: grid;
   gap: 8px;

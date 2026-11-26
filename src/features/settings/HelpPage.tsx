@@ -44,7 +44,8 @@ export function HelpPage() {
         </p>
         <h3>Meningar</h3>
         <p>
-          När du har lärt dig alla ord i en exempelmening blir den tillgänglig. Meningarna är indelade i nivå 1–4 efter svårighet. Du
+          När du har lärt dig alla tecken som är kopplade till en exempelmening i Teckenspråkslexikon blir den tillgänglig. Det är
+          de tecken lexikonet har markerat i meningen, inte nödvändigtvis varje ord i den svenska texten. Meningarna är indelade i nivå 1–4 efter svårighet. Du
           ser meningen tecknas, funderar på vad den betyder och visar sedan texten. Meningar du inte förstod kommer tillbaka oftare.
         </p>
         <h3>Berättelser</h3>
@@ -128,7 +129,7 @@ export function HelpPage() {
         </p>
         <h3>Hur många ord behöver jag för meningar?</h3>
         <p>
-          Det varierar. Vissa meningar har bara två eller tre ord, andra fler. Under <Link to="/meningar">Meningar</Link> ser du vilka
+          Det varierar. Vissa meningar har bara två eller tre kopplade tecken, andra fler. Under <Link to="/meningar">Meningar</Link> ser du vilka
           ord som skulle öppna flest nya meningar.
         </p>
         <h3>Var sparas mina framsteg?</h3>
