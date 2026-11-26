@@ -210,7 +210,10 @@ const sourceLists: {
   priority: number;
 }[] = oldListsModule.getAllWordLists({});
 
-const lists: ListsFile = sourceLists
+// Egna ordlistor som inte fanns i första versionen (t.ex. Första orden) läggs till här.
+const ownLists = readJson<ListsFile>(resolve('scripts/egna-ordlistor.json'));
+
+const lists: ListsFile = [...sourceLists, ...ownLists]
   .map((l) => ({
     id: l.id,
     name: l.name.trim(),

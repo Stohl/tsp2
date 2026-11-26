@@ -64,8 +64,10 @@ Några principer:
 (`ord_database.json`, `fras_database.json`, `phrase_index.json`, `korpus_index.json`, `korpus/*.json`
 och `src/types/wordLists.ts`). Formatet beskrivs i `src/data/format.ts`.
 
-Ordlistorna (namn, nivå, prioritet och ord) hämtas från `wordLists.ts` i första versionen. Vill du ändra
-dem kan du redigera `public/data/lists.json` direkt.
+Ordlistorna (namn, nivå, prioritet och ord) hämtas från `wordLists.ts` i första versionen. Egna listor som
+lagts till sedan dess, som *Första orden (1)* och *(2)*, finns i `scripts/egna-ordlistor.json`. Lägre
+`priority` betyder tidigare i inlärningsordningen, och ord-id:n är samma som i Teckenspråkslexikon
+(`teckensprakslexikon.su.se/ord/<id>`).
 
 ### Berättelsernas videor
 

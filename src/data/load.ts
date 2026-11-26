@@ -6,7 +6,7 @@ export const KORPUS_URL = 'https://teckensprakskorpus.su.se';
 const DEFAULT_VIDEO_VERSION = '2023-01-01';
 
 /** Ändras när datafilerna byggs om, så att webbläsaren inte använder gamla kopior. */
-const DATA_VERSION = '3';
+const DATA_VERSION = '4';
 
 const dataUrl = (path: string) => `${import.meta.env.BASE_URL}data/${path}?v=${DATA_VERSION}`;
 

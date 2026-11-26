@@ -23,7 +23,7 @@ Allt som fanns i första versionen av TSP Skolan och som finns kvar i den här v
 
 ## Ordlistor
 - Flikarna *Ordlistor*, *Att lära mig*, *Lärda*.
-- Ordlistorna är indelade i Nivå 1–4 och Fortsättning. Varje lista visar beskrivning, status (omarkerade / att lära mig / lärda) och orden färgkodade.
+- Ordlistorna är indelade i Nivå 1–4 och Fortsättning. Nytt i version 2: *Första orden (1)* och *(2)* allra först i Nivå 1, med ord som små barn brukar lära sig tidigt (passar också för TAKK). Varje lista visar beskrivning, status (omarkerade / att lära mig / lärda) och orden färgkodade.
 - Markera hela listan: *Kan dessa*, *Behöver repetera*, *Vill lära mig*, *Vänta*.
 - *Att lära mig* sorteras på poäng eller namn och visar poäng, rätt/fel och senast övat.
 

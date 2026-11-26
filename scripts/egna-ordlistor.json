@@ -1,0 +1,18 @@
+[
+  {
+    "id": "n1_forsta_orden_1",
+    "name": "Första orden (1)",
+    "description": "Ord som små barn brukar lära sig tidigt. Passar också bra som tecken som stöd (TAKK).",
+    "difficulty": "nyborjare",
+    "priority": 0.1,
+    "wordIds": ["00188", "02557", "01267", "01377", "05218", "00311", "03253", "04101", "00529", "00032", "11736", "02158", "01205", "02451", "00573", "02184", "03841", "01924"]
+  },
+  {
+    "id": "n1_forsta_orden_2",
+    "name": "Första orden (2)",
+    "description": "Fler vardagsord från småbarnsåren: djur, leksaker, fordon, kläder och att beskriva. Passar också bra som tecken som stöd (TAKK).",
+    "difficulty": "nyborjare",
+    "priority": 0.2,
+    "wordIds": ["00548", "00610", "02224", "02569", "00481", "04511", "05499", "04408", "11733", "04497", "00108", "02130", "01788", "01092", "00625", "01056", "00607", "00256", "11320", "01505", "05500"]
+  }
+]
