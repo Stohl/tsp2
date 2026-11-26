@@ -413,7 +413,7 @@
   overflow: hidden;
   border-radius: var(--r-l);
   background: var(--video-bg);
-  aspect-ratio: var(--video-aspect, 4 / 3);
+  aspect-ratio: 16 / 9;
   max-height: min(56vh, 520px);
   width: 100%;
   margin-inline: auto;

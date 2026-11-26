@@ -61,7 +61,8 @@ export type ListsFile = {
 export type KorpusIndexFile = {
   id: string;
   title: string;
-  video: string;
+  /** En video per kameravinkel (två för samtal, en för berättelser) */
+  videos: string[];
   signers: number;
   /** ungefärlig längd i sekunder (sista annoteringen) */
   duration: number;

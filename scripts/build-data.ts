@@ -225,6 +225,10 @@ const lists: ListsFile = sourceLists
 // ---------------------------------------------------------------- Korpus
 
 const korpusIndex = readJson<SourceKorpusIndex>(join(pub, 'korpus_index.json'));
+// Korpusens webbplats har bytt adresser till videorna sedan originaldatan skapades.
+// De aktuella adresserna finns i scripts/korpus-videos.json (se README för hur den uppdateras).
+const korpusVideos = readJson<Record<string, string[]>>(resolve('scripts/korpus-videos.json'));
+const KORPUS_STORAGE = 'https://teckensprakskorpus.su.se/storage/custom/';
 const korpusOut: KorpusIndexFile = [];
 const korpusFiles: Record<string, KorpusFile> = {};
 for (const f of korpusIndex.files) {
@@ -241,7 +245,7 @@ for (const f of korpusIndex.files) {
   korpusOut.push({
     id: f.filename,
     title: f.title.trim(),
-    video: f.video_url || src.media_descriptors?.[0]?.media_url || '',
+    videos: korpusVideos[f.filename]?.map((name) => KORPUS_STORAGE + name) ?? [f.video_url || src.media_descriptors?.[0]?.media_url || ''],
     signers: f.s,
     duration: Math.round(duration),
     words: [...new Set(f.gloss_ids)].filter((id) => sourceWords[id]),

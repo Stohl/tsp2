@@ -76,12 +76,15 @@ export function StoryPlayer() {
       </main>
     );
   }
-  return <Player title={story.title} video={story.video} transcript={transcript.data} onExit={() => navigate('/berattelser')} />;
+  return <Player title={story.title} videos={story.videos} transcript={transcript.data} onExit={() => navigate('/berattelser')} />;
 }
 
-function Player({ title, video, transcript, onExit }: { title: string; video: string; transcript: StoryTranscript; onExit: () => void }) {
+function Player({ title, videos, transcript, onExit }: { title: string; videos: string[]; transcript: StoryTranscript; onExit: () => void }) {
   const view = useStore((s) => s.storyView);
+  /** Den första videon styr. Övriga kameravinklar följer med. */
   const videoRef = useRef<HTMLVideoElement>(null);
+  const followers = useRef<(HTMLVideoElement | null)[]>([]);
+  const [videoError, setVideoError] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -117,6 +120,12 @@ function Player({ title, video, transcript, onExit }: { title: string; video: st
       if (v && el) {
         const t = v.currentTime;
         if (!v.paused && hidden.current.some((b) => b.end > prevTime.current && b.end <= t)) v.pause();
+        for (const f of followers.current) {
+          if (!f) continue;
+          if (Math.abs(f.currentTime - t) > 0.25) f.currentTime = t;
+          if (f.playbackRate !== v.playbackRate) f.playbackRate = v.playbackRate;
+          if (v.paused !== f.paused) (v.paused ? f.pause() : f.play().catch(() => undefined));
+        }
         prevTime.current = t;
         if (!userScrolling.current) {
           const target = t * PX;
@@ -196,18 +205,41 @@ function Player({ title, video, transcript, onExit }: { title: string; video: st
         </button>
       </header>
 
-      <div className="player__video">
-        <video
-          ref={videoRef}
-          src={video}
-          playsInline
-          preload="auto"
-          onClick={toggle}
-          onPlay={() => setPlaying(true)}
-          onPause={() => setPlaying(false)}
-          onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
-          onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
-        />
+      <div className={`player__video${videos.length > 1 ? ' player__video--pair' : ''}`}>
+        {videos.map((src, i) =>
+          i === 0 ? (
+            <video
+              key={src}
+              ref={videoRef}
+              src={src}
+              playsInline
+              preload="auto"
+              onClick={toggle}
+              onPlay={() => setPlaying(true)}
+              onPause={() => setPlaying(false)}
+              onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
+              onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+              onError={() => setVideoError(true)}
+            />
+          ) : (
+            <video
+              key={src}
+              ref={(el) => {
+                followers.current[i - 1] = el;
+              }}
+              src={src}
+              playsInline
+              muted
+              preload="auto"
+              onClick={toggle}
+            />
+          ),
+        )}
+        {videoError && (
+          <p className="player__error" role="alert">
+            Videon kunde inte laddas. Korpusens webbplats kan ha bytt adress till filmen.
+          </p>
+        )}
       </div>
 
       <div className="player__controls">

@@ -339,7 +339,7 @@
   place-content: center;
   justify-items: center;
   gap: 6px;
-  aspect-ratio: var(--video-aspect, 4 / 3);
+  aspect-ratio: 16 / 9;
   max-height: min(56vh, 520px);
   border-radius: var(--r-l);
   background: var(--surface);
@@ -1020,7 +1020,14 @@ a.level-tile:hover {
 }
 
 .player__video {
+  position: relative;
+  display: grid;
   background: #000;
+}
+
+.player__video--pair {
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
 }
 
 .player__video video {
@@ -1028,6 +1035,16 @@ a.level-tile:hover {
   max-height: 42dvh;
   margin: 0 auto;
   cursor: pointer;
+}
+
+.player__error {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 10px 16px;
+  background: rgb(0 0 0 / 75%);
+  color: #fff;
+  font-size: var(--t-s);
+  text-align: center;
 }
 
 @media (min-width: 900px) {

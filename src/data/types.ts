@@ -49,7 +49,8 @@ export interface WordDetails {
 export interface Story {
   id: string;
   title: string;
-  video: string;
+  /** En video per kameravinkel. Samtal har två, berättelser en. */
+  videos: string[];
   signers: number;
   duration: number;
   words: string[];

@@ -66,3 +66,24 @@ och `src/types/wordLists.ts`). Formatet beskrivs i `src/data/format.ts`.
 
 Ordlistorna (namn, nivå, prioritet och ord) hämtas från `wordLists.ts` i första versionen. Vill du ändra
 dem kan du redigera `public/data/lists.json` direkt.
+
+### Berättelsernas videor
+
+STS-korpus har bytt adresser till sina videor sedan originaldatan skapades, och kan göra det igen.
+De aktuella adresserna ligger i `scripts/korpus-videos.json`. Slutar berättelserna att spela:
+
+1. Öppna en berättelse på [teckensprakskorpus.su.se](https://teckensprakskorpus.su.se), till exempel
+   `https://teckensprakskorpus.su.se/video/sslc01_345.eaf`.
+2. Öppna webbläsarens konsol och kör:
+
+   ```js
+   const ids = (await (await fetch('https://stohl.github.io/tsp2/data/korpus/index.json')).json()).map((s) => s.id);
+   const out = {};
+   for (const id of ids) {
+     const html = await (await fetch(`/video/${id}.eaf`)).text();
+     out[id] = [...new Set([...html.matchAll(/\/storage\/custom\/([A-Za-z0-9]+\.mp4)/g)].map((m) => m[1]))];
+   }
+   copy(JSON.stringify(out));
+   ```
+
+3. Klistra in resultatet i `scripts/korpus-videos.json` och kör `npm run data -- <sökväg till första versionen>`.
