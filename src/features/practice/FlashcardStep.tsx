@@ -77,7 +77,7 @@ export function FlashcardStep({ word, countdown, onAnswer, onMarkLearned }: Prop
           </button>
         </div>
         <button type="button" className="btn btn--text step__learned" disabled={!revealed} onClick={() => ready() && onMarkLearned()}>
-          Placera i lärda ord
+          Jag kan det redan
         </button>
       </div>
     </div>

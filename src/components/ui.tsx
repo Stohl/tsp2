@@ -4,13 +4,14 @@ import type { Level } from '../lib/learning';
 import { Icon } from './Icon';
 
 export const LEVEL_LABELS: Record<Level, string> = {
-  0: 'Ej markerad',
-  1: 'Att lära mig',
-  2: 'Lärd',
+  0: 'Inte tillagd',
+  1: 'Lär mig',
+  2: 'Kan',
 };
 
-/** Liten markering för ett ords status: tom ring, gul eller grön med bock. */
+/** Liten färgprick för ett ords status, där det inte finns plats för text. Ord som inte är tillagda får ingen prick. */
 export function StatusDot({ level, title }: { level: Level; title?: string }) {
+  if (level === 0) return null;
   return (
     <span className={`dot dot--${level}`} role="img" aria-label={title ?? LEVEL_LABELS[level]}>
       {level === 2 && <Icon name="check" size={10} />}
@@ -18,24 +19,23 @@ export function StatusDot({ level, title }: { level: Level; title?: string }) {
   );
 }
 
-/** Tre knappar för att välja status för ett ord. */
-export function StatusControl({ level, onChange }: { level: Level; onChange: (level: Level) => void }) {
+/** Etikett för ett ords status i listor: gul "Lär mig" eller grön "Kan". Ord som inte är tillagda får ingen etikett. */
+export function StatusTag({ level }: { level: Level }) {
+  if (level === 0) return null;
   return (
-    <div className="segmented" role="radiogroup" aria-label="Status">
-      {([0, 1, 2] as Level[]).map((l) => (
-        <button
-          key={l}
-          type="button"
-          role="radio"
-          aria-checked={level === l}
-          className={`segmented__option segmented__option--${l}`}
-          onClick={() => onChange(l)}
-        >
-          <StatusDot level={l} title="" />
-          {LEVEL_LABELS[l]}
-        </button>
-      ))}
-    </div>
+    <span className={`tag ${level === 1 ? 'tag--learning' : 'tag--learned'}`}>
+      {level === 2 && <Icon name="check" size={12} />}
+      {LEVEL_LABELS[level]}
+    </span>
+  );
+}
+
+/** Hur nära ett ord är att flyttas till Kan, utan siffror. */
+export function Progress({ value, max, label }: { value: number; max: number; label: string }) {
+  return (
+    <span className="meter" role="img" aria-label={label}>
+      <span className="meter__fill" style={{ width: `${Math.round((Math.min(value, max) / max) * 100)}%` }} />
+    </span>
   );
 }
 

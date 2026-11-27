@@ -1,7 +1,7 @@
 /**
  * Regler för hur ett ords framsteg ändras. Rena funktioner utan sidoeffekter, så att de går att testa.
  *
- * Nivåer: 0 = ej markerad, 1 = att lära mig, 2 = lärd.
+ * Nivåer: 0 = inte tillagd, 1 = Lär mig, 2 = Kan.
  */
 
 export type Level = 0 | 1 | 2;
@@ -26,23 +26,23 @@ export const LEARNING_SYSTEMS: { id: LearningSystem; label: string; description:
   {
     id: 'points',
     label: 'Poäng',
-    description: 'Rätt svar ger +1 och fel −1. Vid 5 poäng blir ordet lärt. Ett lärt ord som faller till 3 poäng går tillbaka till Att lära mig.',
+    description: 'Rätt svar ger +1 och fel −1. Vid 5 poäng flyttas ordet till Kan. Ett ord i Kan som faller till 3 poäng går tillbaka till Lär mig.',
   },
   {
     id: 'turbo',
     label: 'Kör så det ryker',
-    description: 'Rätt svar flyttar ordet direkt till Lärda, fel svar direkt tillbaka till Att lära mig. För ord du redan känner dig säker på.',
+    description: 'Rätt svar flyttar ordet direkt till Kan, fel svar direkt tillbaka till Lär mig. För ord du redan känner dig säker på.',
   },
   {
     id: 'spaced',
     label: 'Repetition med intervall',
     description:
-      'Som Poäng, men varje lärt ord får ett datum för nästa repetition (1, 3, 7, 14, 30 … dagar). Repetitionen tar de ord som väntat längst. Nytt – testa gärna.',
+      'Som Poäng, men varje ord i Kan får ett datum för nästa repetition (1, 3, 7, 14, 30 … dagar). Repetitionen tar de ord som väntat längst. Nytt – testa gärna.',
   },
 ];
 
 export const MAX_POINTS = 5;
-/** Ett lärt ord som faller till så här många poäng flyttas tillbaka till Att lära mig. */
+/** Ett lärt ord som faller till så här många poäng flyttas tillbaka till Lär mig. */
 export const FALLBACK_POINTS = 3;
 /** Intervall i dagar för repetition med intervall. */
 export const INTERVALS = [1, 3, 7, 14, 30, 60, 120];
@@ -84,7 +84,7 @@ export function applyAnswer(
   }
 
   const points = Math.min(MAX_POINTS, Math.max(0, p.points + (correct ? 1 : -1)));
-  let level: Level = p.level === 0 ? 1 : p.level; // ett ord man övar på hör hemma i Att lära mig
+  let level: Level = p.level === 0 ? 1 : p.level; // ett ord man övar på hör hemma i Lär mig
   if (points >= MAX_POINTS) level = 2;
   if (!correct && p.level === 2 && points <= FALLBACK_POINTS) level = 1;
 
@@ -115,7 +115,7 @@ export function learnAlong(previous: WordProgress | undefined, system: LearningS
   return next;
 }
 
-/** "Placera i lärda ord" under en övning. */
+/** "Jag kan det redan" under en övning. */
 export function markLearned(previous: WordProgress | undefined, system: LearningSystem, now: Date = new Date()): WordProgress {
   const next = learnAlong(previous, system, now);
   return { ...next, correct: (previous?.correct ?? 0) + 1 };
@@ -123,7 +123,7 @@ export function markLearned(previous: WordProgress | undefined, system: Learning
 
 /**
  * Byt nivå manuellt (statusknappen eller "markera alla").
- * Lärd ger 5 poäng. Från lärd till ej markerad nollställs poängen. Annars behålls poängen om inget anges.
+ * Kan ger 5 poäng. Från Kan till inte tillagd nollställs poängen. Annars behålls poängen om inget anges.
  */
 export function setLevel(previous: WordProgress | undefined, level: Level, points?: number): WordProgress {
   const p = previous ?? EMPTY_PROGRESS;

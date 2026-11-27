@@ -384,6 +384,23 @@
   stroke-width: 4;
 }
 
+/* Mätare utan siffror: hur nära ett ord är att flyttas till Kan */
+.meter {
+  display: block;
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  overflow: hidden;
+}
+
+.meter__fill {
+  display: block;
+  height: 100%;
+  min-width: 6px;
+  border-radius: inherit;
+  background: currentColor;
+}
+
 .segmented {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

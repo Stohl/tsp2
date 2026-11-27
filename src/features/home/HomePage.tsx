@@ -39,10 +39,10 @@ export function HomePage() {
               </h1>
               <p className="hero__text">
                 {learned > 0 ? `Du har lärt dig ${learned} ord${spaced ? `, ${due} väntar på repetition` : ''}. ` : ''}
-                {learning > 0 ? 'Nästa på tur:' : 'Alla ord du valt är lärda. Lägg till fler ordlistor eller repetera.'}
+                {learning > 0 ? 'Nästa på tur:' : 'Du kan alla ord du valt. Lägg till fler ordlistor eller repetera.'}
               </p>
               {queue.length > 0 && (
-                <Link to="/listor/att-lara" className="hero__queue" aria-label="Visa alla ord att lära mig">
+                <Link to="/listor/att-lara" className="hero__queue" aria-label="Visa alla ord i Lär mig">
                   {queue.map((w) => (
                     <span key={w.id} className="hero__gloss">
                       {w.word}
@@ -115,7 +115,7 @@ function ListSuggestion({ learning, learned }: { learning: number; learned: numb
   const names = suggestions.map((l) => l.name);
   const add = () => {
     const added = addToLearning(suggestions.flatMap((l) => l.wordIds));
-    toast(`${added} ord lades till i Att lära mig`);
+    toast(`${added} ord lades till i Lär mig`);
   };
   const dismiss = () => {
     suggestionDismissed = true;
@@ -166,7 +166,7 @@ function Overview({ learned }: { learned: number }) {
   }, [phrases.data, progress, sentenceResults]);
 
   const items = [
-    { value: String(learned), label: 'lärda ord', to: '/listor/larda' },
+    { value: String(learned), label: 'ord du kan', to: '/listor/larda' },
     { value: `${lists.done}/${lists.total}`, label: 'avklarade ordlistor', to: '/listor' },
     { value: `${spellingDone}/${SPELLING_SPEEDS.length * SPELLING_RANGES.length}`, label: 'bokstaveringsrutor', to: '/bokstavering' },
     { value: sentences ? `${sentences.done}/${sentences.total}` : '–', label: 'meningar förstådda', to: '/meningar' },

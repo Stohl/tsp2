@@ -3,11 +3,11 @@
 Allt som fanns i första versionen av TSP Skolan och som finns kvar i den här versionen. Listan användes som checklista vid omskrivningen.
 
 ## Öva (startsidan)
-- **Teckna själv** – ordet visas, nedräkning (0–5 s, inställning), sedan videon. Svar: *Det kunde jag*, *Behöver öva mer*, *Placera i lärda ord*. Nedräkningen hoppas över första gången man ser ett ord (inställning).
-- **Se tecknet** – videon visas, välj rätt ord av fyra. Paus efter svar (kortare vid rätt), *Placera i lärda ord*.
+- **Teckna själv** – ordet visas, nedräkning (0–5 s, inställning), sedan videon. Svar: *Det kunde jag*, *Behöver öva mer*, *Jag kan det redan*. Nedräkningen hoppas över första gången man ser ett ord (inställning).
+- **Se tecknet** – videon visas, välj rätt ord av fyra. Paus efter svar (kortare vid rätt), *Jag kan det redan*.
 - Alla varianter av ett ord spelas efter varandra (samma ordtext = varianter).
-- En omgång = 10 ord: ord från *Att lära mig* (senast övade först, sedan ordlistans prioritet) plus ett antal lärda ord för repetition (0–5, inställning). Fylls på från den andra gruppen om det saknas ord. Ord med samma betydelse visas bara en gång per omgång.
-- Resultat efter omgången: andel rätt, ord för ord, vilka ord som flyttades till *Lärda*.
+- En omgång = 10 ord: ord från *Lär mig* (senast övade först, sedan ordlistans prioritet) plus ett antal ord i Kan för repetition (0–5, inställning). Fylls på från den andra gruppen om det saknas ord. Ord med samma betydelse visas bara en gång per omgång.
+- Resultat efter omgången: andel rätt, ord för ord, vilka ord som flyttades till *Kan*.
 - **Bokstavering** – 15 rutor: hastighet 0,5× / 0,75× / 1× gånger ordlängd 2–3, 3–4, 4–5, 5–6, 6+. Tio slumpade bokstaverade ord, åtta svarsalternativ med liknande ord. Alla rätt = rutan klarmarkeras.
 - **Meningar** – nivå 1–4 och *Utan nivå*. En mening blir tillgänglig när alla tecken som lexikonet kopplat till meningen är lärda. Tio meningar per omgång, i första hand sådana man svarat fel på tidigare (75 %), sedan rätt (25 %), sedan nya. Video → *Visa mening* → *Det förstod jag* / *Behöver öva mer*. Tips: de tre ord som skulle låsa upp flest meningar, klicka för att lägga till.
 - **Berättelser** – se nedan.
@@ -17,25 +17,26 @@ Allt som fanns i första versionen av TSP Skolan och som finns kvar i den här v
 - **Startguide** för nya användare.
 
 ## Inlärningssystem (inställning)
-- **Poäng** (standard): rätt +1, fel −1. Vid 5 poäng blir ordet lärt, och ord med samma betydelse följer med. Ett lärt ord som faller till 3 poäng går tillbaka till *Att lära mig*.
-- **Kör så det ryker**: rätt = lärt direkt, fel = tillbaka till *Att lära mig*.
+- **Poäng** (standard): rätt +1, fel −1. Vid 5 poäng blir ordet lärt, och ord med samma betydelse följer med. Ett lärt ord som faller till 3 poäng går tillbaka till *Lär mig*.
+- **Kör så det ryker**: rätt = lärt direkt, fel = tillbaka till *Lär mig*.
 - **Repetition med intervall** (nytt, att testa): som Poäng, men lärda ord får ett datum för nästa repetition (1, 3, 7, 14, 30 … dagar) och repetitionen tar de ord som är mest försenade.
 
 ## Ordlistor
-- Flikarna *Ordlistor*, *Att lära mig*, *Lärda*.
-- Ordlistorna är indelade i Nivå 1–4 och Fortsättning. Nytt i version 2: *Första orden (1)* och *(2)* allra först i Nivå 1, med ord som små barn brukar lära sig tidigt (passar också för TAKK). Varje lista visar beskrivning, status (omarkerade / att lära mig / lärda) och orden färgkodade.
+- Flikarna *Ordlistor*, *Lär mig*, *Kan*.
+- **Ordets status** (ordkortet): inte tillagt → *Lär mig* → *Kan*. Ordkortet visar läget som en mening och nästa steg som knapp (*Lär mig det här tecknet*, *Jag kan det redan*, *Jag kan det nu*, *Ta bort från övningen*, *Öva på det igen*). I *Lär mig* visas en mätare utan siffror för hur nära ordet är *Kan*. I listor har tillagda ord en gul *Lär mig*- eller grön *Kan*-etikett; ord som inte är tillagda har ingen markering.
+- Ordlistorna är indelade i Nivå 1–4 och Fortsättning. Nytt i version 2: *Första orden (1)* och *(2)* allra först i Nivå 1, med ord som små barn brukar lära sig tidigt (passar också för TAKK). Varje lista visar beskrivning, status (inte tillagda / Lär mig / Kan) och orden färgkodade.
 - Markera hela listan: *Kan dessa*, *Behöver repetera*, *Vill lära mig*, *Vänta*.
-- *Att lära mig* sorteras på poäng eller namn och visar poäng, rätt/fel och senast övat.
+- *Lär mig* sorteras på poäng eller namn och visar poäng, rätt/fel och senast övat.
 
 ## Lexikon
 - Sök (minst 2 bokstäver; exakta träffar först, sedan ord som börjar med söktexten, sedan kortare ord).
 - Bläddra per kategori (ämne).
-- *Lägg till alla i Att lära mig*.
+- *Lägg alla i Lär mig*.
 - Ordkort: video, beskrivning, hur man tecknar, kategorier, förekomster, exempelmeningar, status (klicka för att byta), länk till lexikonet.
 
 ## Berättelser (STS-korpus)
 - Lista med titel, antal tecknare, senast sedd, andel lärda ord. Sorterbar.
-- Lägg till berättelsens ord i *Att lära mig*.
+- Lägg till berättelsens ord i *Lär mig*.
 - Spelare: video med glosor och översättningar som rullar i takt med videon. Scrolla i texten för att spola. Välj vilka nivåer som visas i vänster och höger kolumn, "häng kvar"-läge, och testläge där översättningar döljs och videon pausar tills man visar texten.
 
 ## Lekrummet

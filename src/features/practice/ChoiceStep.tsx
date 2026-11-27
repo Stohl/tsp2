@@ -75,7 +75,7 @@ export function ChoiceStep({ word, pool, fallback, onAnswer, onMarkLearned }: Pr
           <AnswerFeedback correct={correct} answer={word.word} duration={correct ? PAUSE_RIGHT : PAUSE_WRONG} />
         ) : (
           <button type="button" className="btn btn--text step__learned" onClick={() => ready() && onMarkLearned()}>
-            Placera i lärda ord
+            Jag kan det redan
           </button>
         )}
       </div>

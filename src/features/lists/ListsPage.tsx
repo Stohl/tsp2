@@ -8,14 +8,14 @@ import { listStatus } from '../../lib/overview';
 import { compareWords } from '../../lib/search';
 import { learningQueue } from '../../lib/session';
 import { MAX_POINTS, type Level, type WordProgress } from '../../lib/learning';
-import { Attribution, EmptyState, PageHeader, StatusDot } from '../../components/ui';
+import { Attribution, EmptyState, PageHeader, StatusTag } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { useWordSheet } from '../word/WordSheet';
 
 const TABS = [
   { id: undefined, path: '/listor', label: 'Ordlistor' },
-  { id: 'att-lara', path: '/listor/att-lara', label: 'Att lära mig' },
-  { id: 'larda', path: '/listor/larda', label: 'Lärda' },
+  { id: 'att-lara', path: '/listor/att-lara', label: 'Lär mig' },
+  { id: 'larda', path: '/listor/larda', label: 'Kan' },
 ] as const;
 
 export function ListsPage() {
@@ -94,10 +94,10 @@ function ListsTab() {
 
 type Bulk = 'known' | 'repeat' | 'learn' | 'wait';
 const BULK: { id: Bulk; label: string; level: Level; points?: number; done: string }[] = [
-  { id: 'known', label: 'Kan dessa', level: 2, points: MAX_POINTS, done: 'flyttades till Lärda' },
+  { id: 'known', label: 'Kan dessa', level: 2, points: MAX_POINTS, done: 'flyttades till Kan' },
   { id: 'repeat', label: 'Behöver repetera', level: 1, points: 3, done: 'ska repeteras' },
-  { id: 'learn', label: 'Vill lära mig', level: 1, points: 0, done: 'lades i Att lära mig' },
-  { id: 'wait', label: 'Vänta', level: 0, done: 'markerades som Vänta' },
+  { id: 'learn', label: 'Vill lära mig', level: 1, points: 0, done: 'lades i Lär mig' },
+  { id: 'wait', label: 'Vänta', level: 0, done: 'lades åt sidan' },
 ];
 
 /** Vilken av knapparna som stämmer med hur listan är markerad just nu. */
@@ -124,12 +124,12 @@ function ListRow({ list, open, onToggle }: { list: WordList; open: boolean; onTo
         <span className="row__text">
           <span className="row__title">{shortListName(list.name)}</span>
           <span className="row__detail">
-            {status.learned} av {status.total} lärda{status.learning ? `, ${status.learning} att lära mig` : ''}
+            {status.learned} av {status.total} kan du{status.learning ? `, ${status.learning} i Lär mig` : ''}
           </span>
           <ProgressBar learned={status.learned} learning={status.learning} total={status.total} />
         </span>
         {complete && (
-          <span className="list-row__done" aria-label="Alla ord lärda">
+          <span className="list-row__done" aria-label="Du kan alla ord">
             <Icon name="check" size={18} />
           </span>
         )}
@@ -189,7 +189,7 @@ function ProgressBar({ learned, learning, total }: { learned: number; learning: 
   );
 }
 
-// ------------------------------------------------------------------ Att lära mig och Lärda
+// ------------------------------------------------------------------ Lär mig och Kan
 
 type LearningSort = 'queue' | 'points' | 'name';
 const PAGE = 200;
@@ -256,8 +256,8 @@ function LearnedTab() {
 
   if (words.length === 0) {
     return (
-      <EmptyState title="Inga lärda ord än">
-        <p>Ord hamnar här när du fått 5 poäng i övningarna, eller när du markerar en ordlista som Kan dessa.</p>
+      <EmptyState title="Inga ord i Kan än">
+        <p>Ord hamnar här när du har svarat rätt på dem några gånger i övningarna, när du trycker på Jag kan det redan, eller när du väljer Kan dessa för en ordlista.</p>
       </EmptyState>
     );
   }
@@ -287,7 +287,6 @@ export function WordRows({ words, showPoints }: { words: Word[]; showPoints?: bo
         return (
           <li key={w.id}>
             <button type="button" className="row" onClick={() => openWord(w.id)}>
-              <StatusDot level={p?.level ?? 0} />
               <span className="row__text">
                 <span className="row__title row__title--gloss">{w.word}</span>
                 {(w.description || (showPoints && p)) && (
@@ -298,7 +297,7 @@ export function WordRows({ words, showPoints }: { words: Word[]; showPoints?: bo
                   </span>
                 )}
               </span>
-              {showPoints && p && <Pips points={p.points} />}
+              {showPoints ? p && <Pips points={p.points} /> : <StatusTag level={p?.level ?? 0} />}
             </button>
           </li>
         );
@@ -308,7 +307,7 @@ export function WordRows({ words, showPoints }: { words: Word[]; showPoints?: bo
 }
 
 function practiceSummary(p: WordProgress) {
-  if (!p.last) return 'Inte övat än';
+  if (!p.last || (p.correct === 0 && p.incorrect === 0)) return 'Inte övat än';
   return `${p.correct} rätt, ${p.incorrect} fel, senast ${new Date(p.last).toLocaleDateString('sv-SE')}`;
 }
 

@@ -116,7 +116,7 @@ function Session({ mode, listIds, onAgain }: { mode: PracticeMode; listIds: stri
             </Link>
           }
         >
-          <p>Lägg till ord i Att lära mig, till exempel genom att välja en ordlista. Sedan kan du börja öva.</p>
+          <p>Lägg till ord i Lär mig, till exempel genom att välja en ordlista. Sedan kan du börja öva.</p>
         </EmptyState>
       </main>
     );
@@ -138,9 +138,9 @@ function Session({ mode, listIds, onAgain }: { mode: PracticeMode; listIds: stri
 
   const word = words[index];
   const { words: progress, settings } = useStore.getState();
-  // Ett ord man aldrig övat och inte markerat som känt visas direkt (om inställningen är på)
+  // Ett ord man aldrig övat och inte lagt i Kan visas direkt (om inställningen är på)
   const p = progress[word.id];
-  const firstTime = !p?.last && !p?.points && (p?.level ?? 0) < 2;
+  const firstTime = !p?.correct && !p?.incorrect && !p?.points && (p?.level ?? 0) < 2;
 
   return (
     <main className="main session">

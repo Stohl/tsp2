@@ -96,7 +96,7 @@ export function LexiconPage() {
             </p>
             {addable.length > 0 && (
               <button type="button" className="btn btn--small btn--quiet" onClick={() => setConfirmAdd(true)}>
-                <Icon name="plus" size={16} /> Lägg alla i Att lära mig
+                <Icon name="plus" size={16} /> Lägg alla i Lär mig
               </button>
             )}
           </div>
@@ -120,18 +120,18 @@ export function LexiconPage() {
 
       <Confirm
         open={confirmAdd}
-        title="Lägg till i Att lära mig"
+        title="Lägg till i Lär mig"
         confirmLabel={`Lägg till ${addable.length} ord`}
         onCancel={() => setConfirmAdd(false)}
         onConfirm={() => {
           const added = addToLearning(addable.map((w) => w.id));
-          toast(`${added} ord lades till i Att lära mig`);
+          toast(`${added} ord lades till i Lär mig`);
           setConfirmAdd(false);
         }}
       >
         <p>
-          {addable.length} av {results?.length} ord i träfflistan är inte markerade än. De läggs i Att lära mig. Ord som redan finns där
-          eller är lärda påverkas inte.
+          {addable.length} av {results?.length} ord i träfflistan är inte tillagda än. De läggs i Lär mig. Ord som redan finns där
+          eller i Kan påverkas inte.
         </p>
       </Confirm>
       <Attribution />

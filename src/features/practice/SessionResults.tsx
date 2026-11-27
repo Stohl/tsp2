@@ -30,7 +30,7 @@ export function SessionResults({ title, items, onAgain, onDone, message }: Props
   const share = items.length ? Math.round((right / items.length) * 100) : 0;
   const moved = items.filter((i) => i.movedToLearned).length;
   const words = items.every((i) => i.word);
-  const notes = [message, moved > 0 ? `${moved === 1 ? 'Ett ord flyttades' : `${moved} ord flyttades`} till Lärda.` : '']
+  const notes = [message, moved > 0 ? `${moved === 1 ? 'Ett ord flyttades' : `${moved} ord flyttades`} till Kan.` : '']
     .filter(Boolean)
     .join(' ');
 
@@ -59,9 +59,9 @@ export function SessionResults({ title, items, onAgain, onDone, message }: Props
                 {(item.detail || item.word?.description) && <span className="result__detail">{item.detail ?? item.word?.description}</span>}
               </span>
               {item.movedToLearned && (
-                <span className="result__learned" title="Flyttades till Lärda" aria-label="Flyttades till Lärda">
+                <span className="result__learned" title="Flyttades till Kan" aria-label="Flyttades till Kan">
                   <Icon name="check" size={12} />
-                  Lärd
+                  Kan
                 </span>
               )}
             </>

@@ -684,6 +684,9 @@
 
 .tag {
   flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   padding: 2px 10px;
   border-radius: var(--r-pill);
   font-size: var(--t-xs);
@@ -1073,10 +1076,58 @@
   gap: 20px;
 }
 
-.word-card__stats {
-  margin-top: -10px;
-  color: var(--ink-2);
+/* Ordets status: en mening om läget och nästa steg som knapp */
+.word-status {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px 10px;
+  border-radius: var(--r-m);
+}
+
+.word-status--learning {
+  background: var(--lemon-soft);
+  color: var(--lemon-ink);
+}
+
+.word-status--known {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.word-status__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.word-status__text {
   font-size: var(--t-s);
+  color: var(--ink-2);
+}
+
+.word-status .meter {
+  margin-block: 2px;
+}
+
+.word-status__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.word-status .word-status__actions {
+  margin-left: -4px;
+}
+
+.word-status .btn--quiet {
+  --btn-bg: var(--surface);
+  --btn-border: transparent;
+}
+
+.word-status .btn--text {
+  --btn-fg: var(--ink-2);
 }
 
 .word-card__heading {

@@ -104,12 +104,12 @@ const initialData = (): SavedData => ({
 interface Actions {
   /** Svar i Teckna själv / Se tecknet. `related` = ord med samma betydelse, som följer med när ordet blir lärt. */
   answer: (wordId: string, correct: boolean, related: string[]) => { becameLearned: boolean };
-  /** "Placera i lärda ord" */
+  /** "Jag kan det redan" */
   markLearned: (wordId: string) => void;
   /** Sätt nivå för ett eller flera ord. Utan `points` används standardreglerna (se lib/learning). */
   setLevel: (wordIds: string[], level: Level, points?: number) => void;
   /**
-   * Lägg ord i Att lära mig. Ord som redan är lärda eller redan finns där lämnas orörda.
+   * Lägg ord i Lär mig. Ord som redan är i Kan eller redan finns där lämnas orörda.
    * Med `first` hamnar orden först i kön.
    */
   addToLearning: (wordIds: string[], options?: { first?: boolean }) => number;

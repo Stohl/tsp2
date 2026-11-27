@@ -49,11 +49,11 @@ export function SettingsPage() {
         <h2 className="section__title">Övningar</h2>
         <div className="settings">
           <Slider
-            label="Lärda ord som repeteras"
+            label="Repetition av ord du kan"
             description={
               settings.reviewCount === 0
                 ? 'Bara nya ord i varje omgång.'
-                : `${settings.reviewCount} av de 10 orden i varje omgång är lärda ord, så att du inte glömmer dem. 2 är en bra balans.`
+                : `${settings.reviewCount} av de 10 orden i varje omgång ord du redan kan, så att du inte glömmer dem. 2 är en bra balans.`
             }
             value={settings.reviewCount}
             min={0}
@@ -199,7 +199,7 @@ export function SettingsPage() {
         }}
       >
         <p>
-          Alla ord i Att lära mig och Lärda, övningshistorik, bokstavering, meningar, egna ordlistor och inställningar raderas. Det går
+          Alla ord i Lär mig och Kan, övningshistorik, bokstavering, meningar, egna ordlistor och inställningar raderas. Det går
           inte att ångra. Spara en kopia först om du vill kunna läsa in dem igen.
         </p>
       </Confirm>
@@ -216,7 +216,7 @@ export function SettingsPage() {
         }}
       >
         <p>
-          Kopian innehåller {Object.keys(pendingImport?.words ?? {}).length} markerade ord och {pendingImport?.customLists.length ?? 0} egna
+          Kopian innehåller {Object.keys(pendingImport?.words ?? {}).length} tillagda ord och {pendingImport?.customLists.length ?? 0} egna
           ordlistor. Det som finns sparat i den här webbläsaren nu ersätts.
         </p>
       </Confirm>

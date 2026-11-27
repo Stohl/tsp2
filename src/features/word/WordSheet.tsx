@@ -7,7 +7,8 @@ import { useLevel, useStore } from '../../state/store';
 import { Icon } from '../../components/Icon';
 import { Video } from '../../components/Video';
 import { SignVideo } from '../../components/SignVideo';
-import { Sheet, StatusControl, StatusDot } from '../../components/ui';
+import { Progress, Sheet, StatusDot } from '../../components/ui';
+import { MAX_POINTS } from '../../lib/learning';
 
 const PARAM = 'ord';
 
@@ -68,11 +69,69 @@ export function WordSheetHost() {
   );
 }
 
+/**
+ * Ordets status som en mening och nästa steg som knapp, i stället för tre likvärdiga knappar.
+ * Inte tillagt → Lär mig → Kan.
+ */
+function WordStatus({ word }: { word: Word }) {
+  const level = useLevel(word.id);
+  const points = useStore((s) => s.words[word.id]?.points ?? 0);
+  const system = useStore((s) => s.settings.system);
+  const setLevel = useStore((s) => s.setLevel);
+  const addToLearning = useStore((s) => s.addToLearning);
+
+  if (level === 0) {
+    return (
+      <div className="word-status__actions">
+        <button type="button" className="btn btn--small" onClick={() => addToLearning([word.id], { first: true })}>
+          <Icon name="plus" size={16} /> Lär mig det här tecknet
+        </button>
+        <button type="button" className="btn btn--text btn--small" onClick={() => setLevel([word.id], 2)}>
+          Jag kan det redan
+        </button>
+      </div>
+    );
+  }
+
+  if (level === 1) {
+    return (
+      <div className="word-status word-status--learning">
+        <p className="word-status__title">
+          <StatusDot level={1} title="" /> Du lär dig det här tecknet
+        </p>
+        <p className="word-status__text">
+          Kommer med när du övar. Svarar du rätt {system === 'turbo' ? 'en gång' : 'några gånger'} flyttas det till Kan.
+        </p>
+        {system !== 'turbo' && <Progress value={points} max={MAX_POINTS} label="Hur nära tecknet är att flyttas till Kan" />}
+        <div className="word-status__actions">
+          <button type="button" className="btn btn--quiet btn--small" onClick={() => setLevel([word.id], 2)}>
+            Jag kan det nu
+          </button>
+          <button type="button" className="btn btn--text btn--small" onClick={() => setLevel([word.id], 0)}>
+            Ta bort från övningen
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="word-status word-status--known">
+      <p className="word-status__title">
+        <StatusDot level={2} title="" /> Du kan det här tecknet
+      </p>
+      <p className="word-status__text">Dyker upp ibland som repetition, så att du inte glömmer det.</p>
+      <div className="word-status__actions">
+        <button type="button" className="btn btn--quiet btn--small" onClick={() => setLevel([word.id], 1)}>
+          Öva på det igen
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function WordCard({ word }: { word: Word }) {
   const lib = useLibrary();
-  const level = useLevel(word.id);
-  const setLevel = useStore((s) => s.setLevel);
-  const progress = useStore((s) => s.words[word.id]);
   const allProgress = useStore((s) => s.words);
   const details = useAsync(() => loadWordDetails(word.id), [word.id]);
   const openWord = useWordSheet();
@@ -81,13 +140,7 @@ function WordCard({ word }: { word: Word }) {
 
   return (
     <div className="word-card">
-      <StatusControl level={level} onChange={(l) => setLevel([word.id], l)} />
-      {progress && (progress.correct > 0 || progress.incorrect > 0) && (
-        <p className="word-card__stats">
-          {progress.points} av 5 poäng. {progress.correct} rätt och {progress.incorrect} fel
-          {progress.last ? `, senast övat ${new Date(progress.last).toLocaleDateString('sv-SE')}` : ''}.
-        </p>
-      )}
+      <WordStatus word={word} />
 
       <SignVideo word={word} withVariants={false} />
 

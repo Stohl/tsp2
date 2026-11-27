@@ -34,8 +34,8 @@ export function HelpPage() {
         <h3>Se tecknet</h3>
         <p>Du ser videon och väljer rätt ord bland fyra. Bra för att träna igenkänning.</p>
         <p>
-          I båda övningarna finns <em>Placera i lärda ord</em> för ord du redan kan. En omgång är tio ord: ord från Att lära mig och
-          några lärda ord för repetition. På datorn kan du svara med piltangenterna (Teckna själv) eller siffrorna 1–4 (Se tecknet).
+          I båda övningarna finns <em>Jag kan det redan</em> för ord du redan kan. En omgång är tio ord: ord från Lär mig och
+          några ord du kan, för repetition. På datorn kan du svara med piltangenterna (Teckna själv) eller siffrorna 1–4 (Se tecknet).
         </p>
         <h3>Bokstavering</h3>
         <p>
@@ -74,28 +74,32 @@ export function HelpPage() {
           ))}
         </ul>
         <p>
-          När ett ord blir lärt följer ord med samma betydelse med till Lärda. Byt system under{' '}
+          När ett ord flyttas till Kan följer ord med samma betydelse med. Byt system under{' '}
           <Link to="/installningar">Inställningar</Link>.
         </p>
       </section>
 
       <section id="listor" className="help__section">
         <h2>Ordlistor och status</h2>
-        <p>Varje ord har en av tre statusar:</p>
+        <p>Ett ord du har lagt till är i ett av två lägen:</p>
         <ul className="help__list">
           <li>
-            <span className="dot dot--0" /> <strong>Ej markerad</strong> – ordet finns i lexikonet men du övar inte på det.
+            <span className="tag tag--learning">Lär mig</span> – ordet kommer med när du övar. Svarar du rätt några gånger
+            flyttas det till Kan.
           </li>
           <li>
-            <span className="dot dot--1" /> <strong>Att lära mig</strong> – ordet kommer med i övningarna.
-          </li>
-          <li>
-            <span className="dot dot--2" /> <strong>Lärd</strong> – ordet repeteras då och då.
+            <span className="tag tag--learned">Kan</span> – du kan ordet. Det dyker upp ibland som repetition, så att du inte
+            glömmer det.
           </li>
         </ul>
         <p>
-          Under <Link to="/listor">Ordlistor</Link> kan du markera alla ord i en lista på en gång: <em>Kan dessa</em> (till Lärda),{' '}
-          <em>Behöver repetera</em> (Att lära mig med 3 poäng), <em>Vill lära mig</em> (Att lära mig från början) eller <em>Vänta</em>.
+          Övriga ord finns i lexikonet men kommer inte med i övningarna. Tryck på ett ord för att lägga till det, eller för att
+          ändra läget.
+        </p>
+        <p>
+          Under <Link to="/listor">Ordlistor</Link> kan du markera alla ord i en lista på en gång: <em>Kan dessa</em> (till Kan),{' '}
+          <em>Behöver repetera</em> (Lär mig, en bit på väg), <em>Vill lära mig</em> (Lär mig från början) eller <em>Vänta</em>{' '}
+          (inte med i övningarna än).
         </p>
         <p>
           När du har färre än 20 ord kvar att lära dig föreslår startsidan nästa ordlistor. Förslaget kan stängas av under
@@ -107,7 +111,7 @@ export function HelpPage() {
         <h2>Inställningar</h2>
         <ul className="help__list">
           <li>
-            <strong>Lärda ord som repeteras:</strong> hur många av de tio orden i en omgång som är lärda ord (0–5). 2 är en bra balans.
+            <strong>Repetition av ord du kan:</strong> hur många av de tio orden i en omgång som är ord du redan kan (0–5). 2 är en bra balans.
           </li>
           <li>
             <strong>Tid innan videon visas:</strong> 0 sekunder visar videon direkt, 3 är standard och 5 ger mer tid att fundera.

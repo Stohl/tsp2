@@ -10,7 +10,7 @@ import { Icon } from '../../components/Icon';
 type SortKey = 'title' | 'signers' | 'watched' | 'learned';
 const SORTS: { id: SortKey; label: string }[] = [
   { id: 'title', label: 'Titel' },
-  { id: 'learned', label: 'Andel lärda ord' },
+  { id: 'learned', label: 'Andel ord du kan' },
   { id: 'watched', label: 'Senast sedd' },
   { id: 'signers', label: 'Tecknare' },
 ];
@@ -99,13 +99,13 @@ export function StoriesPage() {
                     </span>
                     <span className="story-row__share" title="Andel ord i berättelsen som du har lärt dig">
                       <strong>{share} %</strong>
-                      <span>lärda ord</span>
+                      <span>ord du kan</span>
                     </span>
                   </Link>
                   <button
                     type="button"
                     className="icon-btn"
-                    aria-label={`Lägg till orden från ${story.title} i Att lära mig`}
+                    aria-label={`Lägg till orden från ${story.title} i Lär mig`}
                     onClick={() => setAdding(story)}
                   >
                     <Icon name="plus" />
@@ -132,10 +132,10 @@ export function StoriesPage() {
       >
         {toAdd ? (
           <p>
-            {toAdd} av de {adding?.words.length} orden i ”{adding?.title}” är inte markerade än. Vill du lägga dem i Att lära mig?
+            {toAdd} av de {adding?.words.length} orden i ”{adding?.title}” är inte tillagda än. Vill du lägga dem i Lär mig?
           </p>
         ) : (
-          <p>Alla ord i ”{adding?.title}” finns redan i Att lära mig eller Lärda.</p>
+          <p>Alla ord i ”{adding?.title}” finns redan i Lär mig eller Kan.</p>
         )}
       </Confirm>
       <Attribution source="korpus" />

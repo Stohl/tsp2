@@ -79,7 +79,7 @@ export function SentencesPage() {
           {unlock.length > 0 && (
             <section className="section">
               <h2 className="section__title">Ord som öppnar flest meningar</h2>
-              <p className="muted small">Lägg till ett ord i Att lära mig så kommer det med i nästa övning.</p>
+              <p className="muted small">Lägg till ett ord i Lär mig så kommer det med i nästa övning.</p>
               <ul className="rows unlock">
                 {unlock.map(({ wordId, count }) => {
                   const word = lib.byId.get(wordId);
@@ -94,14 +94,14 @@ export function SentencesPage() {
                         </span>
                       </span>
                       {level === 1 ? (
-                        <span className="tag tag--learning">I Att lära mig</span>
+                        <span className="tag tag--learning">Lär mig</span>
                       ) : (
                         <button
                           type="button"
                           className="btn btn--small btn--quiet"
                           onClick={() => {
                             addToLearning([wordId], { first: true });
-                            toast(`${word.word} lades till i Att lära mig`);
+                            toast(`${word.word} lades till i Lär mig`);
                           }}
                         >
                           <Icon name="plus" size={16} /> Lägg till
