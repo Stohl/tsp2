@@ -19,9 +19,11 @@ interface VideoProps {
  * Uppmätt på ett urval bokstaverade ord i båda videoformaten.
  */
 const FACE_AREA = {
-  narrow: { x: 0.37, y: 0.1, w: 0.25, h: 0.23 }, // 4:3
+  narrow: { x: 0.37, y: 0.11, w: 0.25, h: 0.26 }, // 4:3
   wide: { x: 0.4, y: 0.06, w: 0.2, h: 0.3 }, // 16:9
 };
+/** Masken tonas ut mot kanten, så ytan görs lite större för att munnen ska ligga i den jämnt suddade mitten. */
+const MASK_PAD = 0.12;
 
 type Box = { left: number; top: number; width: number; height: number };
 
@@ -33,7 +35,14 @@ function faceBox(v: HTMLVideoElement): Box | null {
   const w = vw * scale;
   const h = vh * scale;
   const area = vw / vh > 1.55 ? FACE_AREA.wide : FACE_AREA.narrow;
-  return { left: (cw - w) / 2 + area.x * w, top: (ch - h) / 2 + area.y * h, width: area.w * w, height: area.h * h };
+  const padX = area.w * MASK_PAD;
+  const padY = area.h * MASK_PAD;
+  return {
+    left: (cw - w) / 2 + (area.x - padX) * w,
+    top: (ch - h) / 2 + (area.y - padY) * h,
+    width: (area.w + 2 * padX) * w,
+    height: (area.h + 2 * padY) * h,
+  };
 }
 
 /**
