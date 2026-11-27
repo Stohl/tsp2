@@ -23,6 +23,7 @@ import { SessionResults } from '../practice/SessionResults';
 import { useLearnedIds } from './SentencesPage';
 import { useTapGuard } from '../../components/useTapGuard';
 import { useWordSheet } from '../word/WordSheet';
+import { Icon } from '../../components/Icon';
 
 export const SENTENCE_SPEEDS = [1, 0.75, 0.5];
 const speedLabel = (s: number) => `${String(s).replace('.', ',')}×`;
@@ -200,7 +201,13 @@ function ClozeStep({
   const canHint = !checked && hints < HINT_STEPS && cloze.hintOrder.length > 0;
 
   const place = (chip: number) => {
-    if (checked || used.has(chip) || complete || !ready()) return;
+    if (checked || !ready()) return;
+    // En använd bricka tas tillbaka från sin lucka
+    if (used.has(chip)) {
+      setFilled((f) => f.map((x) => (x === chip ? null : x)));
+      return;
+    }
+    if (complete) return;
     setFilled((f) => f.map((x, i) => (i === nextSlot ? chip : x)));
   };
   const clear = (slot: number) => {
@@ -249,7 +256,9 @@ function ClozeStep({
           {rightCount === cloze.blanks.length ? 'Alla rätt!' : `${rightCount} av ${cloze.blanks.length} rätt`}
         </p>
       ) : (
-        <p className="cloze__prompt">Välj orden som saknas</p>
+        <p className="cloze__prompt">
+          {used.size > 0 ? 'Fel ord? Tryck på det för att ta bort det.' : 'Välj orden som saknas'}
+        </p>
       )}
 
       <p className={`cloze__sentence${checked ? ' is-checked' : ''}`}>
@@ -277,7 +286,12 @@ function ClozeStep({
                 onClick={() => clear(slot)}
                 aria-label={chip !== null ? `Lucka ${slot + 1}: ${cloze.chips[chip]}. Tryck för att ta bort.` : `Lucka ${slot + 1}, tom`}
               >
-                {chip !== null ? cloze.chips[chip] : ''}
+                {chip !== null && (
+                  <>
+                    {cloze.chips[chip]}
+                    <Icon name="close" size={14} className="cloze__remove" />
+                  </>
+                )}
               </button>
             );
           }
@@ -315,8 +329,8 @@ function ClozeStep({
                 type="button"
                 className={`cloze__chip${used.has(i) ? ' is-used' : ''}`}
                 onClick={() => place(i)}
-                disabled={used.has(i)}
-                aria-hidden={used.has(i) || undefined}
+                aria-pressed={used.has(i)}
+                aria-label={used.has(i) ? `${chip}, placerad. Tryck för att ta tillbaka.` : undefined}
               >
                 {chip}
               </button>

@@ -645,8 +645,13 @@
 }
 
 .cloze__chip.is-used {
-  opacity: 0.25;
-  cursor: default;
+  opacity: 0.3;
+  border-style: dashed;
+}
+
+.cloze__remove {
+  margin-left: 0.25em;
+  opacity: 0.55;
 }
 
 @media (hover: hover) {
