@@ -59,6 +59,9 @@ export function StoriesPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stories.data, sort, watched, progress]);
 
+  // Andel och senast sedd visar som standard högst/nyast först, alltså fallande
+  const descending = sort.key === 'learned' || sort.key === 'watched' ? sort.asc : !sort.asc;
+
   const toAdd = adding ? adding.words.filter((id) => (progress[id]?.level ?? 0) === 0).length : 0;
 
   return (
@@ -85,7 +88,7 @@ export function StoriesPage() {
                 onClick={() => setSort((prev) => ({ key: s.id, asc: prev.key === s.id ? !prev.asc : true }))}
               >
                 {s.label}
-                {sort.key === s.id && <span aria-label={sort.asc ? 'stigande' : 'fallande'}>{sort.asc ? '↑' : '↓'}</span>}
+                {sort.key === s.id && <span aria-label={descending ? 'fallande' : 'stigande'}>{descending ? '↓' : '↑'}</span>}
               </button>
             ))}
           </div>
