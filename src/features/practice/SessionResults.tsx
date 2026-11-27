@@ -20,57 +20,67 @@ interface Props {
   message?: string;
 }
 
+/**
+ * Resultat efter en omgång. Ska rymmas på en mobilskärm: orden visas i två kolumner
+ * och knapparna ligger alltid kvar längst ner.
+ */
 export function SessionResults({ title, items, onAgain, onDone, message }: Props) {
   const openWord = useWordSheet();
   const right = items.filter((i) => i.correct).length;
   const share = items.length ? Math.round((right / items.length) * 100) : 0;
   const moved = items.filter((i) => i.movedToLearned).length;
+  const words = items.every((i) => i.word);
+  const notes = [message, moved > 0 ? `${moved === 1 ? 'Ett ord flyttades' : `${moved} ord flyttades`} till Lärda.` : '']
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <div className="results">
-      <p className="results__kicker">{title}</p>
-      <h1 className="results__title">
-        {right} av {items.length} rätt
-      </h1>
-      <div className="results__meter" role="img" aria-label={`${share} procent rätt`}>
-        <span style={{ width: `${share}%` }} />
-      </div>
-      {message && <p className="results__message">{message}</p>}
-      {moved > 0 && (
-        <p className="results__message">
-          {moved === 1 ? 'Ett ord flyttades' : `${moved} ord flyttades`} till Lärda.
-        </p>
-      )}
+      <header className="results__head">
+        <p className="results__kicker">{title}</p>
+        <h1 className="results__title">
+          {right} av {items.length} rätt
+        </h1>
+        <div className="results__meter" role="img" aria-label={`${share} procent rätt`}>
+          <span style={{ width: `${share}%` }} />
+        </div>
+        {notes && <p className="results__message">{notes}</p>}
+      </header>
 
-      <ul className="rows results__list">
+      <ul className={`results__list${words ? ' results__list--words' : ''}`}>
         {items.map((item, i) => {
           const content = (
             <>
               <span className={`result-mark ${item.correct ? 'is-right' : 'is-wrong'}`} aria-label={item.correct ? 'Rätt' : 'Fel'}>
-                <Icon name={item.correct ? 'check' : 'close'} size={16} />
+                <Icon name={item.correct ? 'check' : 'close'} size={14} />
               </span>
-              <span className="row__text">
-                <span className={`row__title${item.word ? ' row__title--gloss' : ''}`}>{item.word ? item.word.word : item.text}</span>
-                {(item.detail || item.word?.description) && <span className="row__detail">{item.detail ?? item.word?.description}</span>}
+              <span className="result__text">
+                <span className={item.word ? 'result__word' : 'result__sentence'}>{item.word ? item.word.word : item.text}</span>
+                {(item.detail || item.word?.description) && <span className="result__detail">{item.detail ?? item.word?.description}</span>}
               </span>
-              {item.movedToLearned && <span className="tag tag--learned">Till lärda</span>}
+              {item.movedToLearned && (
+                <span className="result__learned" title="Flyttades till Lärda" aria-label="Flyttades till Lärda">
+                  <Icon name="check" size={12} />
+                  Lärd
+                </span>
+              )}
             </>
           );
           return (
             <li key={item.word?.id ?? `${i}-${item.text}`}>
               {item.word ? (
-                <button type="button" className="row" onClick={() => openWord(item.word!.id)}>
+                <button type="button" className="result" onClick={() => openWord(item.word!.id)}>
                   {content}
                 </button>
               ) : (
-                <div className="row">{content}</div>
+                <div className="result">{content}</div>
               )}
             </li>
           );
         })}
       </ul>
 
-      <div className="actions results__actions">
+      <div className="results__actions">
         {onAgain && (
           <button type="button" className="btn btn--big" onClick={onAgain}>
             Öva igen
