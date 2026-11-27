@@ -1369,6 +1369,42 @@
   min-width: 0;
 }
 
+.story-row__signers {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+
+.story-row__signers.is-one {
+  background: var(--ultra-soft);
+  color: var(--ultra);
+}
+
+.story-filter {
+  grid-template-columns: 1.45fr 1fr 0.9fr;
+  margin-bottom: 12px;
+}
+
+.story-filter .segmented__option {
+  gap: 6px;
+  padding-inline: 6px;
+  white-space: nowrap;
+}
+
+.story-filter svg {
+  flex: none;
+}
+
+.story-filter__count {
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
 .story-row__share {
   display: grid;
   justify-items: end;
@@ -1458,6 +1494,63 @@
   font-variant-numeric: tabular-nums;
   color: var(--ink-2);
   font-size: var(--t-s);
+}
+
+.guess-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--t-s);
+  font-weight: 650;
+}
+
+.guess-toggle.is-on {
+  border-color: var(--ultra);
+  background: var(--ultra-soft);
+  color: var(--ultra);
+}
+
+/* Gissa-läget: kortet under videon när den pausat efter en replik */
+.guess {
+  display: grid;
+  gap: 10px;
+  padding: 12px 16px 14px;
+  background: var(--surface-2);
+  border-top: 1px solid var(--line);
+  animation: step-in 0.2s var(--ease);
+}
+
+.guess__text {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  font-size: var(--t-l);
+  font-style: italic;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.guess__text.is-hidden {
+  color: var(--ink-3);
+  font-style: normal;
+  letter-spacing: 0.08em;
+}
+
+.guess__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.guess__actions .btn {
+  flex: 1;
 }
 
 .transcript {

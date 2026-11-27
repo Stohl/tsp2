@@ -16,6 +16,12 @@ const SORTS: { id: SortKey; label: string }[] = [
   { id: 'signers', label: 'Tecknare' },
 ];
 
+const SIGNER_FILTERS: { value: number; label: string; icon?: 'person' | 'people' }[] = [
+  { value: 1, label: 'En tecknare', icon: 'person' },
+  { value: 2, label: 'Två', icon: 'people' },
+  { value: 0, label: 'Alla' },
+];
+
 export function watchedText(date?: string): string {
   if (!date) return 'Inte sedd';
   const days = Math.round((new Date(new Date().toISOString().slice(0, 10)).getTime() - new Date(date).getTime()) / 86400000);
@@ -36,14 +42,21 @@ export function StoriesPage() {
   const progress = useStore((s) => s.words);
   const watched = useStore((s) => s.storiesWatched);
   const addToLearning = useStore((s) => s.addToLearning);
+  const signers = useStore((s) => s.storyView.signers);
+  const updateStoryView = useStore((s) => s.updateStoryView);
   // Standard: högst andel ord du kan först, och vid lika andel den kortaste först
   const [sort, setSort] = useState<{ key: SortKey; asc: boolean }>({ key: 'learned', asc: true });
   const [adding, setAdding] = useState<Story | null>(null);
 
   const learnedShare = (s: Story) => (s.words.length ? s.words.filter((id) => progress[id]?.level === 2).length / s.words.length : 0);
 
+  const counts = useMemo(() => {
+    const all = stories.data ?? [];
+    return { 1: all.filter((s) => s.signers === 1).length, 2: all.filter((s) => s.signers >= 2).length, 0: all.length };
+  }, [stories.data]);
+
   const sorted = useMemo(() => {
-    const list = [...(stories.data ?? [])];
+    const list = (stories.data ?? []).filter((s) => !signers || (signers === 1 ? s.signers === 1 : s.signers >= 2));
     const shorter = (a: Story, b: Story) => a.duration - b.duration;
     const share = new Map(list.map((s) => [s.id, Math.round(learnedShare(s) * 100)]));
     const byShare = (a: Story, b: Story) => share.get(b.id)! - share.get(a.id)!;
@@ -57,7 +70,7 @@ export function StoriesPage() {
     list.sort(cmp[sort.key]);
     return sort.asc ? list : list.reverse();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stories.data, sort, watched, progress]);
+  }, [stories.data, sort, watched, progress, signers]);
 
   // Andel och senast sedd visar som standard högst/nyast först, alltså fallande
   const descending = sort.key === 'learned' || sort.key === 'watched' ? sort.asc : !sort.asc;
@@ -68,8 +81,8 @@ export function StoriesPage() {
     <main className="main">
       <PageHeader title="Berättelser" back="/" />
       <p className="lead">
-        Berättelser och samtal från STS-korpus med glosor och översättning som följer videon. En testversion – prova inställningarna
-        i spelaren, till exempel att dölja översättningen.
+        Berättelser och samtal från STS-korpus, med översättningen som rullar fram i takt med videon. Börja gärna med en tecknare.
+        Tryck på Gissa i spelaren för att dölja översättningen och gissa vad som tecknas.
       </p>
 
       {stories.error ? (
@@ -78,6 +91,23 @@ export function StoriesPage() {
         <Spinner label="Laddar berättelser" />
       ) : (
         <>
+          <div className="segmented story-filter" role="radiogroup" aria-label="Antal tecknare">
+            {SIGNER_FILTERS.map((f) => (
+              <button
+                key={f.value}
+                type="button"
+                role="radio"
+                aria-checked={signers === f.value}
+                className="segmented__option"
+                onClick={() => updateStoryView({ signers: f.value })}
+              >
+                {f.icon && <Icon name={f.icon} size={18} />}
+                {f.label}
+                <span className="story-filter__count">{counts[f.value as 0 | 1 | 2]}</span>
+              </button>
+            ))}
+          </div>
+
           <div className="tabs" role="group" aria-label="Sortera">
             {SORTS.map((s) => (
               <button
@@ -99,11 +129,18 @@ export function StoriesPage() {
               return (
                 <li key={story.id} className="story-row">
                   <Link to={`/berattelser/${story.id}`} className="row story-row__link">
+                    <span
+                      className={`story-row__signers${story.signers === 1 ? ' is-one' : ''}`}
+                      role="img"
+                      aria-label={story.signers === 1 ? 'En tecknare' : `${story.signers} tecknare`}
+                      title={story.signers === 1 ? 'En tecknare' : `${story.signers} tecknare`}
+                    >
+                      <Icon name={story.signers === 1 ? 'person' : 'people'} size={20} />
+                    </span>
                     <span className="row__text">
                       <span className="row__title">{story.title}</span>
                       <span className="row__detail">
-                        {story.signers === 1 ? 'En tecknare' : `${story.signers} tecknare`}, {formatDuration(story.duration)} min.{' '}
-                        {watchedText(watched[story.id])}.
+                        {formatDuration(story.duration)} min. {watchedText(watched[story.id])}.
                       </span>
                     </span>
                     <span className="story-row__share" title="Andel ord i berättelsen som du har lärt dig">

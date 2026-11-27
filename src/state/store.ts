@@ -57,7 +57,10 @@ export interface StoryView {
   right: string[];
   leftSticky: boolean;
   rightSticky: boolean;
+  /** Gissa-läget: översättningen döljs och videon pausar efter varje replik */
   hideTranslations: boolean;
+  /** Berättelselistan: visa berättelser med 1 eller 2 tecknare, 0 = alla */
+  signers: number;
 }
 
 export interface SavedData {
@@ -94,6 +97,7 @@ export const DEFAULT_STORY_VIEW: StoryView = {
   leftSticky: true,
   rightSticky: true,
   hideTranslations: false,
+  signers: 1,
 };
 
 /** Standard före version 2, för att kunna byta ut den hos den som aldrig ändrat den. */

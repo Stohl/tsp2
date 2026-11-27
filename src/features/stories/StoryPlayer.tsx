@@ -16,6 +16,12 @@ const SPEEDS = [1, 0.75, 0.5];
 
 const isTranslation = (tier: string) => tier.startsWith('Översättning');
 
+/** Korta repliker som "Ja." och "Mmm." döljs inte i Gissa-läget och videon pausar inte efter dem. */
+const isShort = (b: { start: number; end: number; text: string }) =>
+  b.end - b.start < 1 || b.text.trim().split(/\s+/).length <= 2;
+
+const hide = (text: string) => text.replace(/\S/g, '_');
+
 /** "Glosa_DH S1" → "Glosor, dominant hand – tecknare 1" */
 export function tierLabel(tier: string): string {
   const m = /^(Glosa_DH|Glosa_NonDH|Översättning)\s*S(\d+)$/.exec(tier);
@@ -92,6 +98,9 @@ function Player({ title, videos, transcript, onExit }: { title: string; videos: 
   const [speed, setSpeed] = useState(1);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [revealed, setRevealed] = useState<Set<string>>(new Set());
+  /** Gissa-läget: repliken som videon just pausade efter */
+  const [guess, setGuess] = useState<Block | null>(null);
+  const update = useStore((s) => s.updateStoryView);
   const [viewport, setViewport] = useState(400);
 
   // Nivåer som inte finns i just den här berättelsen hoppas över
@@ -110,7 +119,10 @@ function Player({ title, videos, transcript, onExit }: { title: string; videos: 
   const lastProgrammatic = useRef(0);
   const prevTime = useRef(0);
   const hidden = useRef<Block[]>([]);
-  hidden.current = view.hideTranslations ? [...left, ...right].filter((b) => b.translation && !revealed.has(b.key)) : [];
+  hidden.current = view.hideTranslations ? [...left, ...right].filter((b) => b.translation && !isShort(b) && !revealed.has(b.key)) : [];
+  /** "Se igen": spela repliken en gång till och stanna vid dess slut */
+  const replay = useRef<Block | null>(null);
+  const isHiddenBlock = (b: Block) => view.hideTranslations && b.translation && !isShort(b) && !revealed.has(b.key);
 
   useEffect(() => {
     let frame = 0;
@@ -119,7 +131,15 @@ function Player({ title, videos, transcript, onExit }: { title: string; videos: 
       const el = scrollRef.current;
       if (v && el) {
         const t = v.currentTime;
-        if (!v.paused && hidden.current.some((b) => b.end > prevTime.current && b.end <= t)) v.pause();
+        if (!v.paused && !userScrolling.current) {
+          const again = replay.current;
+          const passed = again && again.end > prevTime.current && again.end <= t ? again : hidden.current.find((b) => b.end > prevTime.current && b.end <= t);
+          if (passed) {
+            v.pause();
+            replay.current = null;
+            setGuess(passed);
+          }
+        }
         for (const f of followers.current) {
           if (!f) continue;
           if (Math.abs(f.currentTime - t) > 0.25) f.currentTime = t;
@@ -161,6 +181,8 @@ function Player({ title, videos, transcript, onExit }: { title: string; videos: 
     if (Math.abs(el.scrollTop - lastProgrammatic.current) < 4) return;
     if (!userScrolling.current) {
       userScrolling.current = true;
+      replay.current = null;
+      setGuess(null);
       wasPlaying.current = !v.paused;
       v.pause();
     }
@@ -185,6 +207,20 @@ function Player({ title, videos, transcript, onExit }: { title: string; videos: 
     if (!v) return;
     v.currentTime = t;
     v.play().catch(() => undefined);
+  };
+
+  const seeAgain = (b: Block) => {
+    const v = videoRef.current;
+    if (!v) return;
+    replay.current = b;
+    setGuess(null);
+    v.currentTime = Math.max(0, b.start - 0.3);
+    v.play().catch(() => undefined);
+  };
+  const reveal = (b: Block) => setRevealed((r) => new Set(r).add(b.key));
+  const resume = () => {
+    setGuess(null);
+    videoRef.current?.play().catch(() => undefined);
   };
 
   const cycleSpeed = () => {
@@ -212,6 +248,18 @@ function Player({ title, videos, transcript, onExit }: { title: string; videos: 
         <span className="player__time">
           {formatDuration(time)} / {formatDuration(total)}
         </span>
+        <button
+          type="button"
+          className={`guess-toggle${view.hideTranslations ? ' is-on' : ''}`}
+          aria-pressed={view.hideTranslations}
+          onClick={() => {
+            setGuess(null);
+            update({ hideTranslations: !view.hideTranslations });
+          }}
+        >
+          <Icon name={view.hideTranslations ? 'eyeOff' : 'eye'} size={18} />
+          Gissa
+        </button>
         <button type="button" className="btn btn--small btn--quiet" onClick={cycleSpeed} aria-label={`Hastighet ${speed}×, byt`}>
           {String(speed).replace('.', ',')}×
         </button>
@@ -227,7 +275,10 @@ function Player({ title, videos, transcript, onExit }: { title: string; videos: 
               playsInline
               preload="auto"
               onClick={toggle}
-              onPlay={() => setPlaying(true)}
+              onPlay={() => {
+                setPlaying(true);
+                setGuess(null);
+              }}
               onPause={() => setPlaying(false)}
               onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
               onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
@@ -254,6 +305,34 @@ function Player({ title, videos, transcript, onExit }: { title: string; videos: 
         )}
       </div>
 
+      {guess && !playing && (
+        <div className="guess" role="region" aria-label="Gissa vad som tecknades">
+          {revealed.has(guess.key) ? (
+            <button type="button" className="guess__text" onClick={resume}>
+              {guess.text}
+            </button>
+          ) : (
+            <button type="button" className="guess__text is-hidden" onClick={() => reveal(guess)} aria-label="Visa texten">
+              {hide(guess.text)}
+            </button>
+          )}
+          <div className="guess__actions">
+            <button type="button" className="btn btn--small btn--quiet" onClick={() => seeAgain(guess)}>
+              <Icon name="replay" size={18} /> Se igen
+            </button>
+            {revealed.has(guess.key) ? (
+              <button type="button" className="btn btn--small" onClick={resume}>
+                <Icon name="play" size={16} /> Fortsätt
+              </button>
+            ) : (
+              <button type="button" className="btn btn--small" onClick={() => reveal(guess)}>
+                <Icon name="eye" size={18} /> Visa texten
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       <div className="transcript" ref={scrollRef} onScroll={onScroll} style={{ ['--head' as string]: `${headY}px` }}>
         <div className="transcript__head" aria-hidden="true" />
         {time < 0.5 && columns.length > 0 && (
@@ -272,7 +351,7 @@ function Player({ title, videos, transcript, onExit }: { title: string; videos: 
               <div key={col.id} className="transcript__col">
                 {col.blocks.map((b) => {
                   const active = time >= b.start && time <= b.end;
-                  const isHidden = b.translation && view.hideTranslations && !revealed.has(b.key);
+                  const isHidden = isHiddenBlock(b);
                   return (
                     <div
                       key={b.key}
@@ -282,12 +361,10 @@ function Player({ title, videos, transcript, onExit }: { title: string; videos: 
                       <button
                         type="button"
                         className={`annotation__text${col.sticky ? ' is-sticky' : ''}`}
-                        onClick={() =>
-                          isHidden ? setRevealed((r) => new Set(r).add(b.key)) : seek(b.start)
-                        }
+                        onClick={() => (isHidden ? reveal(b) : seek(b.start))}
                         aria-label={isHidden ? 'Visa översättningen' : undefined}
                       >
-                        {isHidden ? b.text.replace(/\S/g, '_') : b.text.replace(/\+/g, '+\n')}
+                        {isHidden ? hide(b.text) : b.text.replace(/\+/g, '+\n')}
                       </button>
                     </div>
                   );
@@ -333,8 +410,8 @@ function StorySettings({ open, onClose, tiers }: { open: boolean; onClose: () =>
         <h3 className="word-card__heading">Testa dig själv</h3>
         <div className="settings">
           <Switch
-            label="Dölj översättningen"
-            description="Videon pausar efter varje mening. Tryck på strecken för att se översättningen."
+            label="Gissa vad som tecknas"
+            description="Översättningen döljs och videon pausar efter varje replik. Se igen, visa texten och fortsätt. Korta repliker som ”Ja” visas direkt."
             checked={view.hideTranslations}
             onChange={(on) => update({ hideTranslations: on })}
           />

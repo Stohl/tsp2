@@ -39,9 +39,10 @@ Allt som fanns i första versionen av TSP Skolan och som finns kvar i den här v
 - Ordkort: video, beskrivning, hur man tecknar, kategorier, förekomster, exempelmeningar, status (klicka för att byta), länk till lexikonet.
 
 ## Berättelser (STS-korpus)
+- Filter: *En tecknare* (standard, sparas), *Två* eller *Alla*. Varje rad har en ikon med en eller två figurer.
 - Lista med titel, antal tecknare, senast sedd, andel ord du kan. Sorteras som standard på andel ord du kan (högst först) och vid lika andel på längd (kortast först). Sortering även på längd, titel, senast sedd och tecknare.
 - Lägg till berättelsens ord i *Lär mig*.
-- Spelare: uppspelning och hastighet ovanför videon, texten direkt under den. Glosor och översättningar rullar i takt med videon och den aktuella raden står precis under videon. Scrolla i texten för att spola. Välj vilka nivåer som visas i vänster och höger kolumn (standard: översättning för tecknare 1 till vänster och tecknare 2 till höger), "häng kvar"-läge, och testläge där översättningar döljs och videon pausar tills man visar texten.
+- Spelare: uppspelning och hastighet ovanför videon, texten direkt under den. Glosor och översättningar rullar i takt med videon och den aktuella raden står precis under videon. Scrolla i texten för att spola. Välj vilka nivåer som visas i vänster och höger kolumn (standard: översättning för tecknare 1 till vänster och tecknare 2 till höger), "häng kvar"-läge, och **Gissa** (knapp bredvid play): översättningen döljs och videon pausar efter varje replik. Under videon visas ett kort med *Se igen* (spelar om repliken och stannar igen), *Visa texten* och sedan *Fortsätt*; tryck på texten visar den respektive fortsätter. Korta repliker (under en sekund eller högst två ord, som "Ja.") döljs inte och pausar inte.
 
 ## Lekrummet
 - Skapa, redigera och ta bort egna ordlistor (namn, beskrivning, ord). Lägg till enskilda ord eller hela ordlistor via sök.
