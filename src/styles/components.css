@@ -448,13 +448,13 @@
   cursor: pointer;
 }
 
-/* Mild suddning: munnens form syns i grova drag men inte detaljerna. Kanten tonas ut. */
+/* Lätt oskärpa, som att behöva nya glasögon: munnen syns men detaljerna flyter ihop.
+   Styrkan sätts i Video.tsx i förhållande till ansiktets storlek. Kanten tonas ut. */
 .video__mask {
   position: absolute;
   border-radius: 50%;
-  background: rgb(255 255 255 / 4%);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(var(--mask-blur, 1.5px));
+  backdrop-filter: blur(var(--mask-blur, 1.5px));
   -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent);
   mask-image: radial-gradient(closest-side, #000 70%, transparent);
   pointer-events: none;

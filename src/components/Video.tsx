@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Icon } from './Icon';
 
 interface VideoProps {
@@ -43,6 +43,14 @@ function faceBox(v: HTMLVideoElement): Box | null {
     width: (area.w + 2 * padX) * w,
     height: (area.h + 2 * padY) * h,
   };
+}
+
+/** Oskärpans styrka i förhållande till maskens bredd, så den blir lika stark på mobil som på dator. */
+const BLUR_PER_WIDTH = 0.011;
+
+function maskStyle(box: Box): CSSProperties {
+  const blur = Math.max(0.8, box.width * BLUR_PER_WIDTH);
+  return { ...box, ['--mask-blur' as string]: `${blur.toFixed(2)}px` };
 }
 
 /**
@@ -118,7 +126,7 @@ export function Video({ src, loop = false, speed = 1, onEnded, label, className,
         }}
         onError={() => setState('error')}
       />
-      {maskMouth && mask && state !== 'error' && <span className="video__mask" style={mask} aria-hidden="true" />}
+      {maskMouth && mask && state !== 'error' && <span className="video__mask" style={maskStyle(mask)} aria-hidden="true" />}
       {state === 'loading' && <span className="video__spinner" aria-label="Laddar video" />}
       {state === 'ended' && !onEnded && (
         <button type="button" className="video__overlay" onClick={restart}>
