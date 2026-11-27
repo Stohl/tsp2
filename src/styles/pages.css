@@ -388,7 +388,9 @@
   place-content: center;
   justify-items: center;
   gap: 6px;
-  aspect-ratio: 16 / 9;
+  /* Samma ruta för alla videor, så att knapparna under inte hoppar när en variant
+     med annat format (16:9 eller 4:3) börjar spela. Videon anpassas inuti rutan. */
+  aspect-ratio: 4 / 3;
   max-height: min(56vh, 520px);
   border-radius: var(--r-l);
   background: var(--surface);

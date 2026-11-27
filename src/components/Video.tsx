@@ -44,8 +44,6 @@ export function Video({ src, loop = false, speed = 1, onEnded, label, className,
   const ref = useRef<HTMLVideoElement>(null);
   const [state, setState] = useState<'loading' | 'playing' | 'ended' | 'error'>('loading');
   const [attempt, setAttempt] = useState(0);
-  /** Rutan får videons egna proportioner när den laddats (tecken är 16:9, meningar 4:3). */
-  const [aspect, setAspect] = useState<number | null>(null);
   const key = `${src}#${attempt}`;
   const [shownKey, setShownKey] = useState(key);
   if (shownKey !== key) {
@@ -87,7 +85,7 @@ export function Video({ src, loop = false, speed = 1, onEnded, label, className,
   };
 
   return (
-    <div className={`video ${className ?? ''}`} data-state={state} style={aspect ? { aspectRatio: String(aspect) } : undefined}>
+    <div className={`video ${className ?? ''}`} data-state={state}>
       <video
         key={key}
         ref={ref}
@@ -100,11 +98,7 @@ export function Video({ src, loop = false, speed = 1, onEnded, label, className,
         aria-label={label}
         onClick={restart}
         onPlaying={() => setState('playing')}
-        onLoadedMetadata={(e) => {
-          const v = e.currentTarget;
-          if (v.videoWidth && v.videoHeight) setAspect(v.videoWidth / v.videoHeight);
-          placeMask();
-        }}
+        onLoadedMetadata={placeMask}
         onLoadedData={(e) => {
           e.currentTarget.playbackRate = speed;
           setState((s) => (s === 'loading' ? 'playing' : s));
