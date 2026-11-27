@@ -8,6 +8,7 @@ import { buildSpellingSession, spellingChoices, SPELLING_RANGES, letterCount } f
 import { availablePhrases, buildSentenceSession, wordsThatUnlockMost } from './sentences';
 import { searchWords } from './search';
 import { seededRng } from './random';
+import { DISTRACTORS, blankCount, buildCloze, buildFormPool, matchTaggedWords, revealedCount, tokenize } from './cloze';
 
 const NOW = new Date('2025-11-26T12:00:00Z');
 const p = (over: Partial<WordProgress>): WordProgress => ({ ...EMPTY_PROGRESS, ...over });
@@ -201,4 +202,93 @@ describe('sök', () => {
     expect(searchWords(l.words, 'Hund').map((w) => w.id)).toEqual(['2', '1', '3', '4']);
   });
   it('kräver minst två bokstäver', () => expect(searchWords(l.words, 'h')).toEqual([]));
+});
+
+describe('luckor i meningar', () => {
+  const classes = ['substantiv', 'verb', 'adjektiv', 'pronomen', 'konjunktion', 'adverb', 'preposition'];
+  const rows: [string, string, string][] = [
+    ['00001', 'om', 'konjunktion'],
+    ['00002', 'det', 'pronomen'],
+    ['00003', 'vara', 'verb'],
+    ['00004', 'kall', 'adjektiv'],
+    ['00005', 'ute', 'adverb'],
+    ['00006', 'bäst', 'adjektiv'],
+    ['00007', 'ta på sig', 'verb'],
+    ['00008', 'mössa', 'substantiv'],
+    ['00009', 'jacka', 'substantiv'],
+    ['00010', 'skola', 'substantiv'],
+    ['00011', 'varm', 'adjektiv'],
+    ['00012', 'åka', 'verb'],
+    ['00013', 'kyrka', 'substantiv'],
+    ['00014', 'jag', 'pronomen'],
+    ['00015', 'Sverige', 'substantiv'],
+  ];
+  const words: RawWordRow[] = rows.map(([id, word, cls]) => [id, word, '', 'slug', classes.indexOf(cls), [], 0]);
+  const l = buildLibrary({ subjects: [], wordClasses: classes, words }, []);
+  const lookup = (id: string) => l.byId.get(id);
+  const phrase = (id: string, text: string, ids: string[], mainWord = ''): Phrase => ({ id, text, video: '', level: 1, words: ids, mainWord });
+
+  const main = phrase('1', 'Om det är kallt ute är det bäst att ta på sig mössan.', ['00001', '00002', '00003', '00004', '00005', '00006', '00007', '00008'], '00008');
+  const others = [
+    phrase('2', 'Jag har en röd jackan på mig.', ['00014', '00009']),
+    phrase('3', 'Jag åkte till skolan när det var varmt.', ['00014', '00012', '00010', '00011']),
+    phrase('4', 'Jag var i kyrkan i Sverige.', ['00014', '00013', '00015']),
+  ];
+
+  it('delar meningen utan att tappa något', () => {
+    const tokens = tokenize(main.text);
+    expect(tokens.map((t) => t.text).join('')).toBe(main.text);
+    expect(tokens.filter((t) => t.word)).toHaveLength(13);
+  });
+
+  it('hittar böjda former och uttryck med flera ord', () => {
+    const tokens = tokenize('Jag åkte till kyrkan och tog på mig mössan.');
+    matchTaggedWords(tokens, ['00012', '00013', '00008', '00014'], lookup);
+    const found = Object.fromEntries(tokens.filter((t) => t.wordId).map((t) => [t.text, t.wordId]));
+    expect(found).toEqual({ Jag: '00014', åkte: '00012', kyrkan: '00013', mössan: '00008' });
+
+    const t2 = tokenize(main.text);
+    matchTaggedWords(t2, main.words, lookup);
+    expect(t2.filter((t) => t.wordId === '00007').map((t) => t.text)).toEqual(['ta', 'på', 'sig']);
+  });
+
+  it('väljer huvudordet och innehållsord som luckor, i meningens ordning', () => {
+    const pool = buildFormPool([main, ...others], lookup);
+    for (let seed = 1; seed <= 20; seed++) {
+      const c = buildCloze(main, lookup, pool, new Set(rows.map((r) => r[0])), seededRng(seed))!;
+      const answers = c.blanks.map((b) => b.answer);
+      expect(answers).toContain('mössan');
+      expect(c.blanks.length).toBe(4);
+      // "är" och "det" står två gånger och får inte bli luckor
+      expect(answers).not.toContain('är');
+      expect(answers).not.toContain('det');
+      expect([...c.blanks].sort((a, b) => a.token - b.token)).toEqual(c.blanks);
+    }
+  });
+
+  it('tar felaktiga brickor som inte står i meningen, helst med samma ändelse', () => {
+    const pool = buildFormPool([main, ...others], lookup);
+    const c = buildCloze(main, lookup, pool, new Set(rows.map((r) => r[0])), seededRng(3))!;
+    const distractors = c.chips.filter((chip) => !c.blanks.some((b) => b.answer === chip));
+    expect(distractors).toHaveLength(DISTRACTORS);
+    const sentenceWords = new Set(tokenize(main.text).filter((t) => t.word).map((t) => t.text.toLowerCase()));
+    for (const d of distractors) expect(sentenceWords.has(d)).toBe(false);
+    // substantivet "mössan" får "jackan", "skolan" eller "kyrkan" som alternativ, inte grundformen
+    expect(distractors.some((d) => ['jackan', 'skolan', 'kyrkan'].includes(d))).toBe(true);
+    expect(c.chips).not.toContain('Sverige'.toLowerCase());
+  });
+
+  it('visar småorden först som ledtråd, och en tredjedel per tryck', () => {
+    const pool = buildFormPool([main, ...others], lookup);
+    const c = buildCloze(main, lookup, pool, new Set(), seededRng(5))!;
+    const firstHint = c.tokens[c.hintOrder[0]].text.toLowerCase();
+    expect(['om', 'det', 'är', 'att', 'på', 'sig']).toContain(firstHint);
+    expect(c.hintOrder.some((i) => c.blanks.some((b) => b.token === i))).toBe(false);
+    expect([0, 1, 2, 3].map((s) => revealedCount(9, s))).toEqual([0, 3, 6, 9]);
+    expect([0, 1, 2, 3].map((s) => revealedCount(10, s))).toEqual([0, 4, 7, 10]);
+  });
+
+  it('ger fler luckor i längre meningar', () => {
+    expect([3, 5, 6, 10, 11, 20].map(blankCount)).toEqual([2, 2, 3, 3, 4, 4]);
+  });
 });

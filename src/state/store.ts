@@ -29,6 +29,10 @@ export interface Settings {
   system: LearningSystem;
   /** Dölj ansiktet i bokstaveringsvideor, så att man inte läser ordet på munnen */
   maskMouthSpelling: boolean;
+  /** Meningar: fyll i luckor (annars visas hela meningen och man bedömer själv) */
+  sentenceCloze: boolean;
+  /** Meningar: videons hastighet (1, 0,75 eller 0,5) */
+  sentenceSpeed: number;
 }
 
 export interface CustomList {
@@ -79,6 +83,8 @@ export const DEFAULT_SETTINGS: Settings = {
   skipCountdownFirstTime: true,
   system: 'points',
   maskMouthSpelling: true,
+  sentenceCloze: true,
+  sentenceSpeed: 1,
 };
 
 export const DEFAULT_STORY_VIEW: StoryView = {

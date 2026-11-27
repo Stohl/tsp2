@@ -169,7 +169,11 @@ const phraseIndex = readJson<{ phrase_to_words: Record<string, string[]> }>(join
 const PHRASE_VIDEO = /^\/movies\/(.+)$/;
 const LEVELS: Record<string, number> = { N1: 1, N2: 2, N3: 3, N4: 4 };
 
+/** Platshållare i lexikonets data, t.ex. "Översättning1 kommer...", som inte är riktiga meningar. */
+const PLACEHOLDER = /^Översättning\d*\s+kommer/i;
+
 const phrases: RawPhraseRow[] = Object.values(sourcePhrases)
+  .filter((p) => p.fras && !PLACEHOLDER.test(p.fras.trim()))
   .sort((a, b) => a.id.localeCompare(b.id))
   .map((p) => {
     const words = (phraseIndex.phrase_to_words[p.id] ?? []).filter((id) => sourceWords[id]);
@@ -198,7 +202,7 @@ for (const id of wordIds) {
   // Samma mening förekommer ibland flera gånger (under olika id) – visa den bara en gång
   const seenTexts = new Set<string>();
   const examples = [...(w.exempel?.primära ?? []), ...(w.exempel?.sekundära ?? [])]
-    .filter((e) => e && e.text && /^\d{6}$/.test(e.id))
+    .filter((e) => e && e.text && /^\d{6}$/.test(e.id) && !PLACEHOLDER.test(e.text.trim()))
     .filter((e) => {
       const key = e.text.trim().toLowerCase();
       if (seenTexts.has(key)) return false;

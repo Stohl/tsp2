@@ -9,7 +9,11 @@ Allt som fanns i första versionen av TSP Skolan och som finns kvar i den här v
 - En omgång = 10 ord: ord från *Lär mig* (senast övade först, sedan ordlistans prioritet) plus ett antal ord i Kan för repetition (0–5, inställning). Fylls på från den andra gruppen om det saknas ord. Ord med samma betydelse visas bara en gång per omgång.
 - Resultat efter omgången: andel rätt, ord för ord, vilka ord som flyttades till *Kan*.
 - **Bokstavering** – 15 rutor: hastighet 0,5× / 0,75× / 1× gånger ordlängd 2–3, 3–4, 4–5, 5–6, 6+. Tio slumpade bokstaverade ord, åtta svarsalternativ med liknande ord. Alla rätt = rutan klarmarkeras.
-- **Meningar** – nivå 1–4 och *Utan nivå*. En mening blir tillgänglig när alla tecken som lexikonet kopplat till meningen är lärda. Tio meningar per omgång, i första hand sådana man svarat fel på tidigare (75 %), sedan rätt (25 %), sedan nya. Video → *Visa mening* → *Det förstod jag* / *Behöver öva mer*. Tips: de tre ord som skulle låsa upp flest meningar, klicka för att lägga till.
+- **Meningar** – nivå 1–4 och *Utan nivå*. En mening blir tillgänglig när alla tecken som lexikonet kopplat till meningen finns i *Kan*. Tio meningar per omgång, i första hand sådana man svarat fel på tidigare (75 %), sedan rätt (25 %), sedan nya. Tips: de tre ord som skulle låsa upp flest meningar, klicka för att lägga till.
+  - **Fyll i luckor** (standard): meningen är dold som grå streck. 2–4 av de taggade tecknen blir luckor (huvudordet och innehållsord först, småord bara för att nå två). Ordbrickor: rätt ord i meningens böjning plus tre felaktiga från ord man kan, i samma ordklass och gärna med samma ändelse. *Visa fler ord* fyller i en tredjedel av de dolda orden per tryck, småord först; påverkar inte resultatet. Allt rätt = förstod. Facit med tecknen understrukna, tryck för ordkortet. Tangentbord: 1–9, Backsteg, Enter.
+  - **Utan luckor**: video → *Visa meningen* → *Det förstod jag* / *Behöver öva mer*, facit med tecknen understrukna.
+  - Hastighet 1×, 0,75× eller 0,5× (knapp uppe till höger, sparas).
+  - Platshållare i lexikonets data ("Översättning1 kommer…") rensas bort i databygget.
 - **Berättelser** – se nedan.
 - **Lekrummet** – se nedan.
 - **Mitt lärande** – lärda ord, avklarade ordlistor, bokstavering x/15, meningar x/y.

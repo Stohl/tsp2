@@ -4,7 +4,7 @@ import { useLibrary, usePhrases } from '../../data/hooks';
 import { useStore } from '../../state/store';
 import { toast } from '../../state/toast';
 import { SENTENCE_LEVELS, availablePhrases, levelLabel, wordsThatUnlockMost } from '../../lib/sentences';
-import { Attribution, EmptyState, LoadError, PageHeader, Spinner } from '../../components/ui';
+import { Attribution, EmptyState, LoadError, PageHeader, Spinner, Switch } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 
 export function useLearnedIds() {
@@ -19,6 +19,8 @@ export function SentencesPage() {
   const results = useStore((s) => s.sentences);
   const progress = useStore((s) => s.words);
   const addToLearning = useStore((s) => s.addToLearning);
+  const cloze = useStore((s) => s.settings.sentenceCloze);
+  const updateSettings = useStore((s) => s.updateSettings);
 
   const available = useMemo(() => (phrases.data ? availablePhrases(phrases.data, learned) : []), [phrases.data, learned]);
   const unlock = useMemo(() => (phrases.data ? wordsThatUnlockMost(phrases.data, learned) : []), [phrases.data, learned]);
@@ -27,10 +29,19 @@ export function SentencesPage() {
     <main className="main">
       <PageHeader title="Meningar" back="/" />
       <p className="lead">
-        En mening blir tillgänglig när du har lärt dig alla tecken som är kopplade till den i Teckenspråkslexikon. Det är inte
-        alltid varje ord i den svenska meningen, utan de tecken som lexikonet har markerat. Se meningen tecknas och fundera på
-        vad den betyder innan du visar texten. Nivåerna kommer också från lexikonet.
+        Se meningen tecknas och fyll i orden som saknas. Resten av meningen är dold, men du kan visa fler ord om du kör fast.
+        En mening blir tillgänglig när du kan alla tecken som Teckenspråkslexikon har kopplat till den. Det är inte alltid
+        varje ord i den svenska meningen. Nivåerna kommer också från lexikonet.
       </p>
+
+      <div className="settings spell-settings">
+        <Switch
+          label="Fyll i luckor"
+          description="Av: hela meningen visas när du trycker på Visa meningen, och du bedömer själv om du förstod."
+          checked={cloze}
+          onChange={(on) => updateSettings({ sentenceCloze: on })}
+        />
+      </div>
 
       {phrases.error ? (
         <LoadError message={phrases.error} retry={phrases.retry} />

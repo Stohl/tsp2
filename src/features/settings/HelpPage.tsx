@@ -44,9 +44,16 @@ export function HelpPage() {
         </p>
         <h3>Meningar</h3>
         <p>
-          När du har lärt dig alla tecken som är kopplade till en exempelmening i Teckenspråkslexikon blir den tillgänglig. Det är
-          de tecken lexikonet har markerat i meningen, inte nödvändigtvis varje ord i den svenska texten. Meningarna är indelade i nivå 1–4 efter svårighet. Du
-          ser meningen tecknas, funderar på vad den betyder och visar sedan texten. Meningar du inte förstod kommer tillbaka oftare.
+          När du kan alla tecken som är kopplade till en exempelmening i Teckenspråkslexikon blir den tillgänglig. Det är de
+          tecken lexikonet har markerat i meningen, inte nödvändigtvis varje ord i den svenska texten. Meningarna är indelade i
+          nivå 1–4 efter svårighet.
+        </p>
+        <p>
+          Du ser meningen tecknas och fyller i de ord som saknas med ordbrickorna. Resten av meningen är dold. Med{' '}
+          <em>Visa fler ord</em> fylls en tredjedel av de dolda orden i, småorden först. Det påverkar inte resultatet. I facit kan
+          du trycka på ett understruket ord för att se tecknet igen. Knappen uppe till höger ändrar hastigheten på videon.
+          Meningar du inte klarade kommer tillbaka oftare. Stänger du av <em>Fyll i luckor</em> visas hela meningen och du bedömer
+          själv om du förstod.
         </p>
         <h3>Berättelser</h3>
         <p>
