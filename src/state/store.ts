@@ -87,13 +87,17 @@ export const DEFAULT_SETTINGS: Settings = {
   sentenceSpeed: 1,
 };
 
+/** Standard: översättningen för tecknare 1 till vänster och tecknare 2 till höger. */
 export const DEFAULT_STORY_VIEW: StoryView = {
-  left: ['Glosa_DH S1', 'Glosa_NonDH S1'],
-  right: ['Översättning S1'],
-  leftSticky: false,
+  left: ['Översättning S1'],
+  right: ['Översättning S2'],
+  leftSticky: true,
   rightSticky: true,
   hideTranslations: false,
 };
+
+/** Standard före version 2, för att kunna byta ut den hos den som aldrig ändrat den. */
+const OLD_STORY_VIEW = { left: ['Glosa_DH S1', 'Glosa_NonDH S1'], right: ['Översättning S1'], leftSticky: false, rightSticky: true };
 
 const initialData = (): SavedData => ({
   words: {},
@@ -239,7 +243,19 @@ export const useStore = create<Store>()(
     }),
     {
       name: 'tsp-skolan',
-      version: 1,
+      version: 2,
+      migrate: (persisted, version) => {
+        const p = (persisted ?? {}) as Partial<SavedData>;
+        // Version 2: ny standard för berättelsernas kolumner, om man hade kvar den gamla
+        if (version < 2 && p.storyView) {
+          const v = p.storyView;
+          const same = (a: string[] = [], b: string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
+          if (same(v.left, OLD_STORY_VIEW.left) && same(v.right, OLD_STORY_VIEW.right)) {
+            p.storyView = { ...v, ...DEFAULT_STORY_VIEW, hideTranslations: v.hideTranslations ?? false };
+          }
+        }
+        return p as SavedData;
+      },
       storage: createJSONStorage(() => localStorage),
       partialize: (s): SavedData => ({
         words: s.words,

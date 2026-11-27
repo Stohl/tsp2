@@ -7,10 +7,11 @@ import { toast } from '../../state/toast';
 import { Attribution, Confirm, LoadError, PageHeader, Spinner } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 
-type SortKey = 'title' | 'signers' | 'watched' | 'learned';
+type SortKey = 'title' | 'signers' | 'watched' | 'learned' | 'length';
 const SORTS: { id: SortKey; label: string }[] = [
-  { id: 'title', label: 'Titel' },
   { id: 'learned', label: 'Andel ord du kan' },
+  { id: 'length', label: 'Längd' },
+  { id: 'title', label: 'Titel' },
   { id: 'watched', label: 'Senast sedd' },
   { id: 'signers', label: 'Tecknare' },
 ];
@@ -35,18 +36,23 @@ export function StoriesPage() {
   const progress = useStore((s) => s.words);
   const watched = useStore((s) => s.storiesWatched);
   const addToLearning = useStore((s) => s.addToLearning);
-  const [sort, setSort] = useState<{ key: SortKey; asc: boolean }>({ key: 'title', asc: true });
+  // Standard: högst andel ord du kan först, och vid lika andel den kortaste först
+  const [sort, setSort] = useState<{ key: SortKey; asc: boolean }>({ key: 'learned', asc: true });
   const [adding, setAdding] = useState<Story | null>(null);
 
   const learnedShare = (s: Story) => (s.words.length ? s.words.filter((id) => progress[id]?.level === 2).length / s.words.length : 0);
 
   const sorted = useMemo(() => {
     const list = [...(stories.data ?? [])];
+    const shorter = (a: Story, b: Story) => a.duration - b.duration;
+    const share = new Map(list.map((s) => [s.id, Math.round(learnedShare(s) * 100)]));
+    const byShare = (a: Story, b: Story) => share.get(b.id)! - share.get(a.id)!;
     const cmp: Record<SortKey, (a: Story, b: Story) => number> = {
       title: (a, b) => a.title.localeCompare(b.title, 'sv'),
-      signers: (a, b) => a.signers - b.signers,
+      signers: (a, b) => a.signers - b.signers || shorter(a, b),
       watched: (a, b) => (watched[b.id] ?? '').localeCompare(watched[a.id] ?? ''),
-      learned: (a, b) => learnedShare(b) - learnedShare(a),
+      learned: (a, b) => byShare(a, b) || shorter(a, b),
+      length: (a, b) => shorter(a, b) || byShare(a, b),
     };
     list.sort(cmp[sort.key]);
     return sort.asc ? list : list.reverse();

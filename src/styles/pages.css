@@ -1450,7 +1450,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 12px;
+  padding: 0 12px 6px;
 }
 
 .player__time {
@@ -1498,13 +1498,17 @@
 
 .transcript__intro {
   position: absolute;
-  left: 0;
-  right: 0;
-  padding: 0 24px;
+  z-index: 3;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 6px 14px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
   text-align: center;
-  color: var(--ink-3);
+  color: var(--ink-2);
   font-size: var(--t-s);
-  transform: translateY(-140%);
+  transform: translateX(-50%);
   pointer-events: none;
 }
 

@@ -39,9 +39,9 @@ Allt som fanns i första versionen av TSP Skolan och som finns kvar i den här v
 - Ordkort: video, beskrivning, hur man tecknar, kategorier, förekomster, exempelmeningar, status (klicka för att byta), länk till lexikonet.
 
 ## Berättelser (STS-korpus)
-- Lista med titel, antal tecknare, senast sedd, andel lärda ord. Sorterbar.
+- Lista med titel, antal tecknare, senast sedd, andel ord du kan. Sorteras som standard på andel ord du kan (högst först) och vid lika andel på längd (kortast först). Sortering även på längd, titel, senast sedd och tecknare.
 - Lägg till berättelsens ord i *Lär mig*.
-- Spelare: video med glosor och översättningar som rullar i takt med videon. Scrolla i texten för att spola. Välj vilka nivåer som visas i vänster och höger kolumn, "häng kvar"-läge, och testläge där översättningar döljs och videon pausar tills man visar texten.
+- Spelare: uppspelning och hastighet ovanför videon, texten direkt under den. Glosor och översättningar rullar i takt med videon och den aktuella raden står precis under videon. Scrolla i texten för att spola. Välj vilka nivåer som visas i vänster och höger kolumn (standard: översättning för tecknare 1 till vänster och tecknare 2 till höger), "häng kvar"-läge, och testläge där översättningar döljs och videon pausar tills man visar texten.
 
 ## Lekrummet
 - Skapa, redigera och ta bort egna ordlistor (namn, beskrivning, ord). Lägg till enskilda ord eller hela ordlistor via sök.

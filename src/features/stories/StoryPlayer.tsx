@@ -10,8 +10,8 @@ import { formatDuration } from './StoriesPage';
 
 /** Pixlar per sekund video i textflödet. */
 const PX = 90;
-/** Var linjen för "nu" sitter i textflödet, räknat uppifrån. */
-const PLAYHEAD = 0.3;
+/** Var linjen för "nu" sitter i textflödet: strax under videon. */
+const HEAD_Y = 10;
 const SPEEDS = [1, 0.75, 0.5];
 
 const isTranslation = (tier: string) => tier.startsWith('Översättning');
@@ -103,7 +103,7 @@ function Player({ title, videos, transcript, onExit }: { title: string; videos: 
   ].filter((c) => c.blocks.length > 0);
 
   const total = Math.max(duration, ...transcript.annotations.map((a) => a.end), 1);
-  const headY = Math.round(viewport * PLAYHEAD);
+  const headY = HEAD_Y;
 
   // Följ videon i textflödet, och pausa vid dolda översättningar i testläget
   const userScrolling = useRef(false);
@@ -205,6 +205,18 @@ function Player({ title, videos, transcript, onExit }: { title: string; videos: 
         </button>
       </header>
 
+      <div className="player__controls">
+        <button type="button" className="icon-btn player__play" aria-label={playing ? 'Pausa' : 'Spela'} onClick={toggle}>
+          <Icon name={playing ? 'pause' : 'play'} />
+        </button>
+        <span className="player__time">
+          {formatDuration(time)} / {formatDuration(total)}
+        </span>
+        <button type="button" className="btn btn--small btn--quiet" onClick={cycleSpeed} aria-label={`Hastighet ${speed}×, byt`}>
+          {String(speed).replace('.', ',')}×
+        </button>
+      </div>
+
       <div className={`player__video${videos.length > 1 ? ' player__video--pair' : ''}`}>
         {videos.map((src, i) =>
           i === 0 ? (
@@ -242,22 +254,10 @@ function Player({ title, videos, transcript, onExit }: { title: string; videos: 
         )}
       </div>
 
-      <div className="player__controls">
-        <button type="button" className="icon-btn player__play" aria-label={playing ? 'Pausa' : 'Spela'} onClick={toggle}>
-          <Icon name={playing ? 'pause' : 'play'} />
-        </button>
-        <span className="player__time">
-          {formatDuration(time)} / {formatDuration(total)}
-        </span>
-        <button type="button" className="btn btn--small btn--quiet" onClick={cycleSpeed} aria-label={`Hastighet ${speed}×, byt`}>
-          {String(speed).replace('.', ',')}×
-        </button>
-      </div>
-
       <div className="transcript" ref={scrollRef} onScroll={onScroll} style={{ ['--head' as string]: `${headY}px` }}>
         <div className="transcript__head" aria-hidden="true" />
         {time < 0.5 && columns.length > 0 && (
-          <p className="transcript__intro" style={{ top: headY }}>
+          <p className="transcript__intro" style={{ top: headY + 8 }}>
             Starta videon så rullar texten fram här. Scrolla för att spola.
           </p>
         )}
