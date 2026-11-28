@@ -11,8 +11,8 @@ import { SessionTop } from '../practice/PracticePage';
 import { SessionResults, type ResultItem } from '../practice/SessionResults';
 import { useTapGuard } from '../../components/useTapGuard';
 
-/** Bokstavering går fort, så den spelas om i halv hastighet. */
-const SPELL_RATE = 0.5;
+/** Ett enskilt tecken är bara några tiondels sekunder, så det spelas om i halv hastighet. */
+const SIGN_RATE = 0.5;
 /** Hur långt före ett tecken "se igen" börjar spela. */
 const LEAD_IN = 1;
 /** Tid efter Kontrollera då tryck ignoreras, så att ett dubbeltryck inte hoppar över facit. */
@@ -313,8 +313,7 @@ function BlockStep({
 
   const replaySign = (i: number) => {
     const s = block.signs[i];
-    const slow = s.kind === 'spell';
-    player.playRange(Math.max(block.start - 0.3, s.start - LEAD_IN), s.end + 0.15, slow ? SPELL_RATE : undefined);
+    player.playRange(Math.max(block.start - 0.3, s.start - LEAD_IN), s.end + 0.15, SIGN_RATE);
   };
 
   const place = (chip: number) => {
