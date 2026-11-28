@@ -16,6 +16,7 @@ Allt som fanns i första versionen av TSP Skolan och som finns kvar i den här v
   - Platshållare i lexikonets data ("Översättning1 kommer…") rensas bort i databygget.
 - **Berättelser** – se nedan.
 - **Lekrummet** – se nedan.
+- **Lär nytt / Repetera** (startsidan, visas när man kan minst 10 ord och har ord kvar i *Lär mig*): *Repetera* gör att *Teckna själv* och *Se tecknet* bara tar ord i *Kan*, tio per omgång, de man inte övat på längst först (med intervallsystemet: de som är på tur) med lite slump. Fel svar räknas som vanligt. Startsidan börjar alltid på *Lär nytt*. *Jag kan det redan* döljs för ord som redan är i *Kan*.
 - **Mitt lärande** – lärda ord, avklarade ordlistor, bokstavering x/15, meningar x/y.
 - **Förslag på nya ordlistor** när man har färre än 20 ord att lära sig (kan stängas av).
 - **Startguide** för nya användare.

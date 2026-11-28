@@ -3,7 +3,7 @@ import { buildLibrary } from '../data/load';
 import type { RawWordRow } from '../data/format';
 import type { Phrase } from '../data/types';
 import { applyAnswer, learnAlong, markLearned, setLevel, EMPTY_PROGRESS, type WordProgress } from './learning';
-import { buildPracticeSession, pickChoices, learningQueue } from './session';
+import { buildPracticeSession, buildReviewSession, pickChoices, learningQueue } from './session';
 import { buildSpellingSession, spellingChoices, SPELLING_RANGES, letterCount } from './spelling';
 import { availablePhrases, buildSentenceSession, wordsThatUnlockMost } from './sentences';
 import { searchWords } from './search';
@@ -127,6 +127,24 @@ describe('omgångar', () => {
     expect(ids).toContain('1');
     expect(ids).toContain('5');
     expect(s).toHaveLength(5);
+  });
+
+  it('Repetera tar bara ord i Kan, de som inte övats på längst först', () => {
+    const progress: Record<string, WordProgress> = {
+      '1': p({ level: 1 }),
+      '2': p({ level: 2, last: '2025-11-25T00:00:00Z' }),
+      '3': p({ level: 2, last: '2025-10-01T00:00:00Z' }),
+      '4': p({ level: 2 }),
+      '5': p({ level: 2, last: '2025-11-27T00:00:00Z' }),
+    };
+    const s = buildReviewSession(l, progress, { system: 'points', size: 2, rng: seededRng(2) });
+    const ids = s.map((w) => w.id).sort();
+    expect(ids).not.toContain('1');
+    expect(s).toHaveLength(2);
+    // De två äldsta (aldrig övat och oktober) går före de nyligen övade, med slump bland de 4 äldsta
+    for (const id of ids) expect(['2', '3', '4', '5']).toContain(id);
+    const big = buildReviewSession(l, progress, { system: 'points', size: 10, rng: seededRng(2) });
+    expect(big.map((w) => w.id).sort()).toEqual(['2', '3', '4', '5']);
   });
 
   it('svarsalternativen har olika ordtext', () => {

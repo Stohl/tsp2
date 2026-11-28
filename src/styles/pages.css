@@ -121,6 +121,24 @@
   text-transform: uppercase;
 }
 
+/* Lär nytt / Repetera */
+.hero__mode {
+  grid-template-columns: 1fr 1fr;
+  max-width: 230px;
+  margin-bottom: 22px;
+  background: rgb(255 255 255 / 12%);
+}
+
+.hero__mode .segmented__option {
+  color: var(--on-ultra-2);
+}
+
+.hero__mode .segmented__option[aria-checked='true'] {
+  background: var(--lemon);
+  color: var(--lemon-ink);
+  box-shadow: none;
+}
+
 .hero__actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1872,4 +1890,8 @@ label.row {
     margin-top: 24px;
     background: none;
   }
+}
+
+.step__learned.is-placeholder {
+  visibility: hidden;
 }

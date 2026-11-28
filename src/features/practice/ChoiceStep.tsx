@@ -10,7 +10,8 @@ interface Props {
   pool: Word[];
   fallback: Word[];
   onAnswer: (correct: boolean) => void;
-  onMarkLearned: () => void;
+  /** Saknas för ord som redan är i Kan; knappen döljs men tar samma plats */
+  onMarkLearned?: () => void;
 }
 
 /** Hur länge svaret visas innan nästa fråga (ms). Fel svar visas längre så att man hinner se rätt ord. */
@@ -74,7 +75,13 @@ export function ChoiceStep({ word, pool, fallback, onAnswer, onMarkLearned }: Pr
         {picked ? (
           <AnswerFeedback correct={correct} answer={word.word} duration={correct ? PAUSE_RIGHT : PAUSE_WRONG} />
         ) : (
-          <button type="button" className="btn btn--text step__learned" onClick={() => ready() && onMarkLearned()}>
+          <button
+            type="button"
+            className={`btn btn--text step__learned${onMarkLearned ? '' : ' is-placeholder'}`}
+            aria-hidden={!onMarkLearned || undefined}
+            tabIndex={onMarkLearned ? undefined : -1}
+            onClick={() => ready() && onMarkLearned?.()}
+          >
             Jag kan det redan
           </button>
         )}

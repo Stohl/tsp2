@@ -8,7 +8,8 @@ interface Props {
   /** Sekunder innan videon visas. 0 = direkt. */
   countdown: number;
   onAnswer: (correct: boolean) => void;
-  onMarkLearned: () => void;
+  /** Saknas för ord som redan är i Kan; knappen döljs men tar samma plats */
+  onMarkLearned?: () => void;
 }
 
 /** Teckna själv: ordet visas, man tecknar under nedräkningen och jämför sedan med videon. */
@@ -76,7 +77,14 @@ export function FlashcardStep({ word, countdown, onAnswer, onMarkLearned }: Prop
             Behöver öva mer
           </button>
         </div>
-        <button type="button" className="btn btn--text step__learned" disabled={!revealed} onClick={() => ready() && onMarkLearned()}>
+        <button
+          type="button"
+          className={`btn btn--text step__learned${onMarkLearned ? '' : ' is-placeholder'}`}
+          aria-hidden={!onMarkLearned || undefined}
+          tabIndex={onMarkLearned ? undefined : -1}
+          disabled={!revealed}
+          onClick={() => ready() && onMarkLearned?.()}
+        >
           Jag kan det redan
         </button>
       </div>

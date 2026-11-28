@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLibrary, usePhrases } from '../../data/hooks';
 import { useStore } from '../../state/store';
 import { toast } from '../../state/toast';
-import { learningQueue } from '../../lib/session';
+import { learningQueue, oldestLearned, REVIEW_MIN } from '../../lib/session';
 import { isDue } from '../../lib/learning';
 import { completedLists, countLevels, nextLists, SUGGEST_BELOW } from '../../lib/overview';
 import { availablePhrases } from '../../lib/sentences';
@@ -20,8 +20,19 @@ export function HomePage() {
   const { learning, learned } = countLevels(lib, progress);
   const queue = useMemo(() => learningQueue(lib, progress).slice(0, 12), [lib, progress]);
   const hasWords = learning + learned > 0;
-  const spaced = useStore((s) => s.settings.system === 'spaced');
+  const system = useStore((s) => s.settings.system);
+  const spaced = system === 'spaced';
   const due = spaced ? Object.values(progress).filter((p) => isDue(p)).length : 0;
+  // Lär nytt / Repetera. Börjar alltid på Lär nytt när man öppnar appen.
+  const canReview = learned >= REVIEW_MIN && learning > 0;
+  const [reviewChosen, setReviewChosen] = useState(false);
+  const review = canReview && reviewChosen;
+  const reviewPreview = useMemo(
+    () => (review ? oldestLearned(lib, progress, system).slice(0, 12) : []),
+    [review, lib, progress, system],
+  );
+  const shown = review ? reviewPreview : queue;
+  const practiceLink = (mode: 'teckna' | 'se') => `/ova/${mode}${review ? '?repetera' : ''}`;
 
   return (
     <main className="main main--wide home">
@@ -34,16 +45,45 @@ export function HomePage() {
         <section className="hero" aria-labelledby="hero-title">
           {hasWords ? (
             <>
+              {canReview && (
+                <div className="segmented hero__mode" role="radiogroup" aria-label="Vad vill du öva på?">
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={!review}
+                    className="segmented__option"
+                    onClick={() => setReviewChosen(false)}
+                  >
+                    Lär nytt
+                  </button>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={review}
+                    className="segmented__option"
+                    onClick={() => setReviewChosen(true)}
+                  >
+                    Repetera
+                  </button>
+                </div>
+              )}
               <h1 id="hero-title" className="hero__title">
-                {learning > 0 ? `${learning} ord att lära dig` : 'Dags att repetera'}
+                {review ? 'Repetera det du kan' : learning > 0 ? `${learning} ord att lära dig` : 'Dags att repetera'}
               </h1>
               <p className="hero__text">
-                {learned > 0 ? `Du har lärt dig ${learned} ord${spaced ? `, ${due} väntar på repetition` : ''}. ` : ''}
-                {learning > 0 ? 'Nästa på tur:' : 'Du kan alla ord du valt. Lägg till fler ordlistor eller repetera.'}
+                {review
+                  ? `Tio av dina ${learned} ord. ${spaced ? 'De som väntar på repetition' : 'De du inte övat på längst'} kommer först:`
+                  : `${learned > 0 ? `Du har lärt dig ${learned} ord${spaced ? `, ${due} väntar på repetition` : ''}. ` : ''}${
+                      learning > 0 ? 'Nästa på tur:' : 'Du kan alla ord du valt. Lägg till fler ordlistor eller repetera.'
+                    }`}
               </p>
-              {queue.length > 0 && (
-                <Link to="/listor/att-lara" className="hero__queue" aria-label="Visa alla ord i Lär mig">
-                  {queue.map((w) => (
+              {shown.length > 0 && (
+                <Link
+                  to={review ? '/listor/larda' : '/listor/att-lara'}
+                  className="hero__queue"
+                  aria-label={review ? 'Visa alla ord i Kan' : 'Visa alla ord i Lär mig'}
+                >
+                  {shown.map((w) => (
                     <span key={w.id} className="hero__gloss">
                       {w.word}
                     </span>
@@ -51,10 +91,10 @@ export function HomePage() {
                 </Link>
               )}
               <div className="hero__actions">
-                <Link to="/ova/teckna" className="btn btn--lemon btn--big">
+                <Link to={practiceLink('teckna')} className="btn btn--lemon btn--big">
                   Teckna själv
                 </Link>
-                <Link to="/ova/se" className="btn btn--white btn--big">
+                <Link to={practiceLink('se')} className="btn btn--white btn--big">
                   Se tecknet
                 </Link>
               </div>

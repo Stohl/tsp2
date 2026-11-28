@@ -4,7 +4,7 @@ import { useLibrary } from '../../data/hooks';
 import { relatedWords } from '../../data/load';
 import type { Library, Word } from '../../data/types';
 import { useStore } from '../../state/store';
-import { buildListSession, buildPracticeSession } from '../../lib/session';
+import { buildListSession, buildPracticeSession, buildReviewSession } from '../../lib/session';
 import { EmptyState, Segments } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { PreloadVideo } from '../../components/Video';
@@ -20,7 +20,8 @@ export const MODE_TITLES: Record<PracticeMode, string> = {
 };
 
 /**
- * /ova/teckna och /ova/se. Med ?listor=a,b körs en stor övning med alla ord i listorna (från Lekrummet).
+ * /ova/teckna och /ova/se. Med ?listor=a,b körs en stor övning med alla ord i listorna (från Lekrummet),
+ * med ?repetera bara ord du kan.
  */
 export function PracticePage() {
   const { mode } = useParams();
@@ -28,7 +29,16 @@ export function PracticePage() {
   const [round, setRound] = useState(0);
   if (mode !== 'teckna' && mode !== 'se') return <Navigate to="/" replace />;
   const listIds = params.get('listor')?.split(',').filter(Boolean) ?? [];
-  return <Session key={`${mode}-${round}-${listIds.join()}`} mode={mode} listIds={listIds} onAgain={() => setRound((r) => r + 1)} />;
+  const review = params.has('repetera');
+  return (
+    <Session
+      key={`${mode}-${round}-${listIds.join()}-${review}`}
+      mode={mode}
+      listIds={listIds}
+      review={review}
+      onAgain={() => setRound((r) => r + 1)}
+    />
+  );
 }
 
 function wordsForLists(lib: Library, listIds: string[]): string[] {
@@ -36,7 +46,17 @@ function wordsForLists(lib: Library, listIds: string[]): string[] {
   return listIds.flatMap((id) => lib.listById.get(id)?.wordIds ?? custom.find((l) => l.id === id)?.wordIds ?? []);
 }
 
-function Session({ mode, listIds, onAgain }: { mode: PracticeMode; listIds: string[]; onAgain: () => void }) {
+function Session({
+  mode,
+  listIds,
+  review,
+  onAgain,
+}: {
+  mode: PracticeMode;
+  listIds: string[];
+  review: boolean;
+  onAgain: () => void;
+}) {
   const lib = useLibrary();
   const navigate = useNavigate();
   const answer = useStore((s) => s.answer);
@@ -48,10 +68,11 @@ function Session({ mode, listIds, onAgain }: { mode: PracticeMode; listIds: stri
   // Orden väljs en gång när övningen startar och ändras inte under tiden.
   const [words] = useState<Word[]>(() => {
     const { words: progress, settings } = useStore.getState();
-    return isLarge
-      ? buildListSession(lib, wordsForLists(lib, listIds))
-      : buildPracticeSession(lib, progress, { reviewCount: settings.reviewCount, system: settings.system });
+    if (isLarge) return buildListSession(lib, wordsForLists(lib, listIds));
+    if (review) return buildReviewSession(lib, progress, { system: settings.system });
+    return buildPracticeSession(lib, progress, { reviewCount: settings.reviewCount, system: settings.system });
   });
+  const title = review ? `${MODE_TITLES[mode]}, repetition` : MODE_TITLES[mode];
   /** Ord som används som felaktiga svarsalternativ i Se tecknet. */
   const choicePool = useMemo(() => {
     const progress = useStore.getState().words;
@@ -107,7 +128,7 @@ function Session({ mode, listIds, onAgain }: { mode: PracticeMode; listIds: stri
   if (words.length === 0) {
     return (
       <main className="main">
-        <SessionTop title={MODE_TITLES[mode]} onExit={() => navigate(exitTo)} />
+        <SessionTop title={title} onExit={() => navigate(exitTo)} />
         <EmptyState
           title="Inga ord att öva på"
           action={
@@ -127,7 +148,7 @@ function Session({ mode, listIds, onAgain }: { mode: PracticeMode; listIds: stri
     return (
       <main className="main">
         <SessionResults
-          title={MODE_TITLES[mode]}
+          title={title}
           items={items}
           onAgain={isLarge ? undefined : onAgain}
           onDone={() => navigate(exitTo)}
@@ -141,10 +162,12 @@ function Session({ mode, listIds, onAgain }: { mode: PracticeMode; listIds: stri
   // Ett ord man aldrig övat och inte lagt i Kan visas direkt (om inställningen är på)
   const p = progress[word.id];
   const firstTime = !p?.correct && !p?.incorrect && !p?.points && (p?.level ?? 0) < 2;
+  // "Jag kan det redan" behövs inte för ord som redan är i Kan
+  const markLearnedHandler = (p?.level ?? 0) < 2 ? onMarkLearned : undefined;
 
   return (
     <main className="main session">
-      <SessionTop title={MODE_TITLES[mode]} onExit={() => navigate(exitTo)}>
+      <SessionTop title={title} onExit={() => navigate(exitTo)}>
         <Segments results={results} current={index} />
       </SessionTop>
 
@@ -154,10 +177,10 @@ function Session({ mode, listIds, onAgain }: { mode: PracticeMode; listIds: stri
           word={word}
           countdown={isLarge || !(firstTime && settings.skipCountdownFirstTime) ? settings.countdown : 0}
           onAnswer={onAnswer}
-          onMarkLearned={onMarkLearned}
+          onMarkLearned={markLearnedHandler}
         />
       ) : (
-        <ChoiceStep key={word.id} word={word} pool={choicePool} fallback={fallbackChoices} onAnswer={onAnswer} onMarkLearned={onMarkLearned} />
+        <ChoiceStep key={word.id} word={word} pool={choicePool} fallback={fallbackChoices} onAnswer={onAnswer} onMarkLearned={markLearnedHandler} />
       )}
       <PreloadVideo src={words[index + 1]?.video} />
     </main>

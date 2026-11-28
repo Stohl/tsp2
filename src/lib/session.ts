@@ -94,6 +94,44 @@ export function buildPracticeSession(lib: Library, progress: Record<string, Word
   return shuffle(picked, rng);
 }
 
+/** Minsta antal ord i Kan för att Repetera ska visas på startsidan. */
+export const REVIEW_MIN = 10;
+
+/**
+ * Ord du kan, de du inte övat på längst först (med "Repetition med intervall": de som är på tur först).
+ * Ord som lagts i Kan utan att ha övats kommer allra först.
+ */
+export function oldestLearned(lib: Library, progress: Record<string, WordProgress>, system: LearningSystem): Word[] {
+  const time = (w: Word) => {
+    const p = progress[w.id];
+    const when = system === 'spaced' && p.due ? p.due : p.last;
+    return when ? new Date(when).getTime() : 0;
+  };
+  return lib.words.filter((w) => progress[w.id]?.level === 2).sort((a, b) => time(a) - time(b));
+}
+
+/** Repetera: en omgång med bara ord du kan. De äldsta först, med lite slump bland dem. */
+export function buildReviewSession(
+  lib: Library,
+  progress: Record<string, WordProgress>,
+  opts: { system: LearningSystem; size?: number; rng?: Rng },
+): Word[] {
+  const size = opts.size ?? SESSION_SIZE;
+  const rng = opts.rng ?? Math.random;
+  const ordered = oldestLearned(lib, progress, opts.system);
+  const candidates = [...shuffle(ordered.slice(0, size * 2), rng), ...ordered.slice(size * 2)];
+  const used = new Set<string>();
+  const picked: Word[] = [];
+  for (const w of candidates) {
+    if (picked.length >= size) break;
+    const key = meaningKey(w);
+    if (used.has(key)) continue;
+    used.add(key);
+    picked.push(w);
+  }
+  return shuffle(picked, rng);
+}
+
 /** Stor övning från Lekrummet: alla ord i de valda listorna, i slumpad ordning. */
 export function buildListSession(lib: Library, wordIds: string[], rng: Rng = Math.random): Word[] {
   const unique = [...new Set(wordIds)].map((id) => lib.byId.get(id)).filter((w): w is Word => !!w);
