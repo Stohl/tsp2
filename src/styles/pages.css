@@ -2056,6 +2056,12 @@ label.row {
   color: var(--red);
 }
 
+/* Rätt ord men på fel plats i raden */
+.sr-answer.is-mixed {
+  background: var(--lemon-soft);
+  color: var(--lemon-ink);
+}
+
 .sr-chip {
   letter-spacing: 0.03em;
 }

@@ -8,7 +8,7 @@ import { buildSpellingSession, spellingChoices, SPELLING_RANGES, letterCount } f
 import { availablePhrases, buildSentenceSession, wordsThatUnlockMost } from './sentences';
 import { searchWords } from './search';
 import { seededRng } from './random';
-import { buildBlocks, buildRound, currentSign, parseGloss, spelledOut } from './signrow';
+import { buildBlocks, buildRound, currentSign, gapCount, judgeGaps, parseGloss, spelledOut } from './signrow';
 import { DISTRACTORS, blankCount, buildCloze, buildFormPool, matchTaggedWords, revealedCount, tokenize } from './cloze';
 
 const NOW = new Date('2025-11-26T12:00:00Z');
@@ -366,12 +366,28 @@ describe('tecken för tecken', () => {
     expect(blocks[0].signs.filter((s) => s.askable).map((s) => s.text)).toEqual(['MORGON', 'VARG', 'ÄTA', 'GRÄS']);
   });
 
-  it('väljer luckor bland innehållsorden, helst ord man övar på', () => {
-    const r = buildRound(blocks, 0, new Set(['00005']), seededRng(4));
-    expect(r.gaps).toHaveLength(3);
-    expect(r.gaps.map((g) => g.answer)).toContain('ÄTA');
-    for (const g of r.gaps) expect(r.chips).toContain(g.answer);
-    expect([...r.gaps].sort((a, b) => a.sign - b.sign)).toEqual(r.gaps);
+  it('väljer luckor bland innehållsorden, helst ord man övar på, och inte bredvid varandra', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const r = buildRound(blocks, 0, new Set(['00005']), seededRng(seed));
+      // fem ord (EN MORGON VARG ÄTA GRÄS) ger två luckor; pekning och bokstavering räknas inte
+      expect(r.gaps).toHaveLength(2);
+      expect(r.gaps.map((g) => g.answer)).toContain('ÄTA');
+      for (const g of r.gaps) expect(r.chips).toContain(g.answer);
+      expect([...r.gaps].sort((a, b) => a.sign - b.sign)).toEqual(r.gaps);
+      expect(r.gaps[1].sign - r.gaps[0].sign).toBeGreaterThan(1);
+    }
+    expect([1, 2, 3, 4, 5, 6, 9, 10].map(gapCount)).toEqual([1, 1, 2, 2, 2, 3, 3, 4]);
+  });
+
+  it('känner igen förväxlade och felplacerade ord', () => {
+    const gaps = [
+      { sign: 1, answer: 'VIDEO' },
+      { sign: 2, answer: 'FILM' },
+      { sign: 4, answer: 'KOPIERA' },
+    ];
+    expect(judgeGaps(gaps, ['FILM', 'VIDEO', 'KOPIERA'])).toEqual(['swapped', 'swapped', 'right']);
+    expect(judgeGaps(gaps, ['FILM', 'GRÄS', 'KOPIERA'])).toEqual(['misplaced', 'wrong', 'right']);
+    expect(judgeGaps(gaps, ['GRÄS', 'FILM', 'KOPIERA'])).toEqual(['wrong', 'right', 'right']);
   });
 
   it('visar det senast påbörjade tecknet som nu', () => {

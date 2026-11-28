@@ -4,8 +4,7 @@ import { useAsync, useLibrary, useStories } from '../../data/hooks';
 import { loadStoryTranscript } from '../../data/load';
 import type { Story, Word } from '../../data/types';
 import { useStore } from '../../state/store';
-import { buildBlocks, buildRound, currentSign, spelledOut, type SignBlock, type SignRound } from '../../lib/signrow';
-import { sameWord } from '../../lib/cloze';
+import { buildBlocks, buildRound, currentSign, judgeGaps, spelledOut, type SignBlock, type SignRound } from '../../lib/signrow';
 import { EmptyState, LoadError, SpeedButton, Spinner } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { SessionTop } from '../practice/PracticePage';
@@ -284,8 +283,24 @@ function BlockStep({
   const used = new Set(filled.filter((x): x is number => x !== null));
   const nextSlot = filled.indexOf(null);
   const complete = nextSlot === -1;
-  const right = filled.map((chip, i) => chip !== null && sameWord(round.chips[chip], round.gaps[i].answer));
+  const chosen = filled.map((chip) => (chip === null ? null : round.chips[chip]));
+  const judged = judgeGaps(round.gaps, chosen);
+  const right = judged.map((j) => j === 'right');
   const rightCount = right.filter(Boolean).length;
+  // Förklaringar: förväxlingar för sig (en rad per par), övriga fel en rad var
+  const notes: string[] = [];
+  judged.forEach((j, i) => {
+    const answer = round.gaps[i].answer;
+    const picked = chosen[i] ?? '';
+    if (j === 'swapped') {
+      const k = judged.findIndex((x, n) => n > i && x === 'swapped' && chosen[n] === answer);
+      if (k > i) notes.push(`Du blandade ihop ${answer} och ${picked}. Tryck på dem för att se skillnaden.`);
+    } else if (j === 'misplaced') {
+      notes.push(`${picked} finns i blocket men på en annan plats. Här är det ${answer}.`);
+    } else if (j === 'wrong') {
+      notes.push(`Du valde ${picked}, rätt är ${answer}.`);
+    }
+  });
   const active = player.playing ? currentSign(block, player.time) : -1;
 
   // playRange är stabil; spelaren som helhet byts ut vid varje uppdatering av tiden
@@ -363,7 +378,9 @@ function BlockStep({
                 <li key={i}>
                   <button
                     type="button"
-                    className={`sr-sign sr-answer ${right[slot] ? 'is-right' : 'is-wrong'}${isActive ? ' is-active' : ''}`}
+                    className={`sr-sign sr-answer ${
+                      judged[slot] === 'right' ? 'is-right' : judged[slot] === 'wrong' ? 'is-wrong' : 'is-mixed'
+                    }${isActive ? ' is-active' : ''}`}
                     onClick={() => replaySign(i)}
                   >
                     {s.text}
@@ -442,15 +459,11 @@ function BlockStep({
 
       {checked ? (
         <>
-          {round.gaps.some((_, i) => !right[i]) && (
+          {notes.length > 0 && (
             <ul className="cloze__mistakes">
-              {round.gaps.map((g, i) =>
-                right[i] ? null : (
-                  <li key={g.sign}>
-                    Du valde <strong>{round.chips[filled[i]!]}</strong>, rätt är <strong>{g.answer}</strong>.
-                  </li>
-                ),
-              )}
+              {notes.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
             </ul>
           )}
           <p className="signrow__translation">{block.translation}</p>

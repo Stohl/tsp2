@@ -170,10 +170,11 @@ export function buildBlocks(
   return blocks.sort((a, b) => a.start - b.start);
 }
 
-/** Antal luckor efter hur många tecken blocket har. */
-export function gapCount(signCount: number): number {
-  if (signCount <= 6) return 2;
-  if (signCount <= 12) return 3;
+/** Antal luckor efter hur många ord (inte pekningar, gester och liknande) blocket har. */
+export function gapCount(wordCount: number): number {
+  if (wordCount <= 2) return 1;
+  if (wordCount <= 5) return 2;
+  if (wordCount <= 9) return 3;
   return 4;
 }
 
@@ -200,11 +201,20 @@ export function buildRound(blocks: SignBlock[], index: number, familiar: Set<str
     candidates.filter(({ s }) => !(s.wordId && familiar.has(s.wordId))),
     rng,
   );
-  const target = Math.min(gapCount(block.signs.length), candidates.length);
-  const gaps = [...preferred, ...others]
-    .slice(0, target)
-    .sort((a, b) => a.i - b.i)
-    .map(({ s, i }) => ({ sign: i, answer: s.text }));
+  const wordCount = block.signs.filter((s) => s.kind === 'word').length;
+  const target = Math.min(gapCount(wordCount), candidates.length);
+  // Luckor bredvid varandra blir mest en gissningslek om ordningen, så de undviks om det går
+  const ordered = [...preferred, ...others];
+  const picked: typeof candidates = [];
+  for (const allowNeighbours of [false, true]) {
+    for (const c of ordered) {
+      if (picked.length >= target) break;
+      if (picked.includes(c)) continue;
+      if (!allowNeighbours && picked.some((p) => Math.abs(p.i - c.i) === 1)) continue;
+      picked.push(c);
+    }
+  }
+  const gaps = picked.sort((a, b) => a.i - b.i).map(({ s, i }) => ({ sign: i, answer: s.text }));
 
   const inBlock = new Set(block.signs.map((s) => s.text));
   const pool = [...new Set(blocks.flatMap((b) => b.signs.filter((s) => s.askable).map((s) => s.text)))].filter(
@@ -212,6 +222,23 @@ export function buildRound(blocks: SignBlock[], index: number, familiar: Set<str
   );
   const distractors = gaps.length ? shuffle(pool, rng).slice(0, SIGN_DISTRACTORS) : [];
   return { gaps, chips: shuffle([...gaps.map((g) => g.answer), ...distractors], rng) };
+}
+
+export type GapResult = 'right' | 'swapped' | 'misplaced' | 'wrong';
+
+/**
+ * Bedöm luckorna. Ett ord som hör till en annan lucka i blocket är "misplaced"; har två luckor bytt
+ * ord med varandra är båda "swapped". Båda räknas som fel men förklaras särskilt.
+ */
+export function judgeGaps(gaps: SignGap[], chosen: (string | null)[]): GapResult[] {
+  const same = (a: string | null, b: string) => !!a && a.toLocaleLowerCase('sv') === b.toLocaleLowerCase('sv');
+  return gaps.map((g, i) => {
+    const c = chosen[i];
+    if (same(c, g.answer)) return 'right';
+    const j = gaps.findIndex((other, k) => k !== i && same(c, other.answer));
+    if (j < 0) return 'wrong';
+    return same(chosen[j], g.answer) ? 'swapped' : 'misplaced';
+  });
 }
 
 /** Var tecknet som visas som "nu" sitter: det senast påbörjade tecknet i blocket. */
