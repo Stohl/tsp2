@@ -11,6 +11,43 @@ import { SPELLING_RANGES, SPELLING_SPEEDS } from '../../lib/spelling';
 import { Attribution, NavRow } from '../../components/ui';
 import { BrandMark } from '../../components/BrandMark';
 
+/** Rubrik, text och ord för ett av lägena Lär nytt och Repetera. Det dolda läget tar plats men syns inte. */
+function HeroPanel({
+  active,
+  titleId,
+  title,
+  text,
+  words,
+  to,
+  label,
+}: {
+  active: boolean;
+  titleId?: string;
+  title: string;
+  text: string;
+  words: { id: string; word: string }[];
+  to: string;
+  label: string;
+}) {
+  return (
+    <div className={`hero__panel${active ? '' : ' is-hidden'}`} aria-hidden={!active || undefined}>
+      <h1 id={titleId} className="hero__title">
+        {title}
+      </h1>
+      <p className="hero__text">{text}</p>
+      {words.length > 0 && (
+        <Link to={to} className="hero__queue" aria-label={label} tabIndex={active ? undefined : -1}>
+          {words.map((w) => (
+            <span key={w.id} className="hero__gloss">
+              {w.word}
+            </span>
+          ))}
+        </Link>
+      )}
+    </div>
+  );
+}
+
 /** Förslaget om nya ordlistor visas en gång per besök om man tackar nej. */
 let suggestionDismissed = false;
 
@@ -28,10 +65,9 @@ export function HomePage() {
   const [reviewChosen, setReviewChosen] = useState(false);
   const review = canReview && reviewChosen;
   const reviewPreview = useMemo(
-    () => (review ? oldestLearned(lib, progress, system).slice(0, 12) : []),
-    [review, lib, progress, system],
+    () => (canReview ? oldestLearned(lib, progress, system).slice(0, 12) : []),
+    [canReview, lib, progress, system],
   );
-  const shown = review ? reviewPreview : queue;
   const practiceLink = (mode: 'teckna' | 'se') => `/ova/${mode}${review ? '?repetera' : ''}`;
 
   return (
@@ -67,29 +103,31 @@ export function HomePage() {
                   </button>
                 </div>
               )}
-              <h1 id="hero-title" className="hero__title">
-                {review ? 'Repetera det du kan' : learning > 0 ? `${learning} ord att lära dig` : 'Dags att repetera'}
-              </h1>
-              <p className="hero__text">
-                {review
-                  ? `Tio av dina ${learned} ord. ${spaced ? 'De som väntar på repetition' : 'De du inte övat på längst'} kommer först:`
-                  : `${learned > 0 ? `Du har lärt dig ${learned} ord${spaced ? `, ${due} väntar på repetition` : ''}. ` : ''}${
-                      learning > 0 ? 'Nästa på tur:' : 'Du kan alla ord du valt. Lägg till fler ordlistor eller repetera.'
-                    }`}
-              </p>
-              {shown.length > 0 && (
-                <Link
-                  to={review ? '/listor/larda' : '/listor/att-lara'}
-                  className="hero__queue"
-                  aria-label={review ? 'Visa alla ord i Kan' : 'Visa alla ord i Lär mig'}
-                >
-                  {shown.map((w) => (
-                    <span key={w.id} className="hero__gloss">
-                      {w.word}
-                    </span>
-                  ))}
-                </Link>
-              )}
+              {/* Båda lägena ligger på samma plats så att rutan inte ändrar storlek när man växlar */}
+              <div className="hero__panels">
+                <HeroPanel
+                  active={!review}
+                  titleId={!review ? 'hero-title' : undefined}
+                  title={learning > 0 ? `${learning} ord att lära dig` : 'Dags att repetera'}
+                  text={`${learned > 0 ? `Du har lärt dig ${learned} ord${spaced ? `, ${due} väntar på repetition` : ''}. ` : ''}${
+                    learning > 0 ? 'Nästa på tur:' : 'Du kan alla ord du valt. Lägg till fler ordlistor eller repetera.'
+                  }`}
+                  words={queue}
+                  to="/listor/att-lara"
+                  label="Visa alla ord i Lär mig"
+                />
+                {canReview && (
+                  <HeroPanel
+                    active={review}
+                    titleId={review ? 'hero-title' : undefined}
+                    title="Repetera det du kan"
+                    text={`Tio av dina ${learned} ord. ${spaced ? 'De som väntar på repetition' : 'De du inte övat på längst'} kommer först:`}
+                    words={reviewPreview}
+                    to="/listor/larda"
+                    label="Visa alla ord i Kan"
+                  />
+                )}
+              </div>
               <div className="hero__actions">
                 <Link to={practiceLink('teckna')} className="btn btn--lemon btn--big">
                   Teckna själv

@@ -135,8 +135,21 @@
 
 .hero__mode .segmented__option[aria-checked='true'] {
   background: var(--lemon);
-  color: var(--lemon-ink);
+  /* Samma mörka text som på citronknappen, i både ljust och mörkt tema */
+  color: #17163a;
   box-shadow: none;
+}
+
+.hero__panels {
+  display: grid;
+}
+
+.hero__panel {
+  grid-area: 1 / 1;
+}
+
+.hero__panel.is-hidden {
+  visibility: hidden;
 }
 
 .hero__actions {
