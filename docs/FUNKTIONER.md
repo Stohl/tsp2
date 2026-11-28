@@ -65,6 +65,7 @@ Allt som fanns i första versionen av TSP Skolan och som finns kvar i den här v
 - Berättelsen delas i block, ett per översättning (korta repliker som "Ja." hoppas över). Blockets tecken hämtas från tecknarens Glosa_DH och visas i ordning.
 - Glosorna tolkas: ord (handform i parentes bort, bindestreck blir mellanslag, `^`/`|` blir "+"), `(pekar)` för PEK/POSS/PRO, bokstavering för `…@b`, `(beskriver)` för `@p`/FORM/`+`, `(gest)`. Hjälpglosor som `mtyp:` visas inte.
 - Ord kopplas till lexikonet på texten; vid flera varianter väljs den som korpusens lista för berättelsen anger.
+- Grammatiska glosor översätts med en liten tabell kontrollerad mot lexikonets "Glosa i STS-korpus": FUT-NEG → SKA INTE (00164), PERF-NEG → HAR INTE (05071/00064), PERF → HAR GJORT (00699), VETA-INTE → VET INTE (01695/18405). Korpusglosan visas i liten text under.
 - Luckor: 2–4 per block efter antal tecken, bara innehållsord som finns i lexikonet och förekommer en gång i blocket; ord i *Lär mig*/*Kan* först. Brickor: rätta plus tre från andra block i samma berättelse.
 - Rutan för tecknet som tecknas just nu lyser. Tryck på ett tecken spelar det igen (1 s före till strax efter); bokstavering i 0,5×. Bokstaveringar visas som rutor med ett öga som visar bokstäverna.
 - Kontrollera → rätt/fel per lucka och översättningen → Nästa block. Block utan luckor: *Visa översättningen*. Hastighet 1×/0,75×/0,5× (sparas). Resultat när man avslutar eller når slutet; ord kan öppnas i ordkortet.

@@ -326,6 +326,9 @@ describe('tecken för tecken', () => {
     expect(parseGloss('GLOSA:(?)')?.kind).toBe('unclear');
     expect(parseGloss('mtyp:men')).toBeNull();
     expect(spelledOut('BY')).toBe('B-Y');
+    expect(parseGloss('FUT-NEG')).toMatchObject({ kind: 'word', text: 'SKA INTE', gloss: 'FUT-NEG', ids: ['00164'] });
+    expect(parseGloss('VETA-INTE(5b)')).toMatchObject({ text: 'VET INTE', gloss: 'VETA-INTE' });
+    expect(parseGloss('PERF')).toMatchObject({ text: 'HAR GJORT' });
   });
 
   const classes = ['substantiv', 'verb'];

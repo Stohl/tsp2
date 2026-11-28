@@ -10,6 +10,7 @@
  *   GEST…, …@g                → (gest)
  *   FÅR(V)^POJKE              → FÅR + POJKE (sammansättning)
  *   LÅTA-VARA                 → LÅTA VARA
+ *   FUT-NEG, PERF …           → SKA INTE, HAR GJORT … (se GRAMMAR_GLOSSES)
  * Handformen i parentes tas bort. Rena hjälpglosor (wtyp:, mtyp:, GLOSA:(?)) visas inte.
  *
  * Allt är rena funktioner så att det går att testa.
@@ -26,6 +27,8 @@ export interface Sign {
   kind: SignKind;
   /** Det som visas, t.ex. "VARG", "FÅR + POJKE", "(pekar)" eller bokstäverna "BY" för en bokstavering */
   text: string;
+  /** Korpusens glosa, när den skiljer sig mycket från det som visas (t.ex. FUT-NEG för SKA INTE) */
+  gloss?: string;
   /** Tecknet i lexikonet, om glosan går att koppla till ett ord */
   wordId?: string;
   /** Kan bli en lucka */
@@ -54,6 +57,17 @@ export interface SignRound {
 
 export type TextLookup = (text: string) => Word[] | undefined;
 
+/**
+ * Grammatiska glosor som inte heter som ett ord. Betydelse och lexikon-id är kontrollerade mot
+ * Teckenspråkslexikonets uppgift "Glosa i STS-korpus" på respektive teckens sida.
+ */
+export const GRAMMAR_GLOSSES: Record<string, { text: string; ids: string[] }> = {
+  'FUT-NEG': { text: 'SKA INTE', ids: ['00164'] },
+  'PERF-NEG': { text: 'HAR INTE', ids: ['05071', '00064'] },
+  PERF: { text: 'HAR GJORT', ids: ['00699'] },
+  'VETA-INTE': { text: 'VET INTE', ids: ['01695', '18405'] },
+};
+
 const META_LABEL: Record<Exclude<SignKind, 'word' | 'spell'>, string> = {
   point: '(pekar)',
   depict: '(beskriver)',
@@ -75,9 +89,12 @@ function readable(part: string): string {
 /**
  * Tolka en glosa. `null` för hjälpglosor som inte är tecken (t.ex. "wtyp:" och "mtyp:men").
  */
-export function parseGloss(gloss: string): { kind: SignKind; text: string } | null {
+export function parseGloss(gloss: string): { kind: SignKind; text: string; gloss?: string; ids?: string[] } | null {
   const g = gloss.trim();
   if (!g) return null;
+  const base = g.replace(/\(.*?\)/g, '').replace(/@.*$/, '');
+  const grammar = GRAMMAR_GLOSSES[base];
+  if (grammar) return { kind: 'word', text: grammar.text, gloss: base, ids: grammar.ids };
   if (/^GLOSA:/i.test(g)) return { kind: 'unclear', text: META_LABEL.unclear };
   if (/^[a-zåäö]+:/.test(g)) return null;
   if (/^(PEK|POSS|PRO\d|PRO-|PRO$|OBJPRO)/.test(g)) return { kind: 'point', text: META_LABEL.point };
@@ -111,7 +128,12 @@ const isShortTranslation = (start: number, end: number, text: string) =>
   end - start < 1 || text.trim().split(/\s+/).length <= 2;
 
 /** Dela berättelsen i block, ett per översättning, med tecknaren som översättningen hör till. */
-export function buildBlocks(transcript: StoryTranscript, story: Pick<Story, 'words'>, lookup: TextLookup): SignBlock[] {
+export function buildBlocks(
+  transcript: StoryTranscript,
+  story: Pick<Story, 'words'>,
+  lookup: TextLookup,
+  hasWord: (id: string) => boolean = () => true,
+): SignBlock[] {
   const storyWords = new Set(story.words);
   const tierIndex = new Map(transcript.tiers.map((t, i) => [t, i]));
   const blocks: SignBlock[] = [];
@@ -130,13 +152,17 @@ export function buildBlocks(transcript: StoryTranscript, story: Pick<Story, 'wor
         if (!parsed) continue;
         let wordId: string | undefined;
         let askable = false;
-        if (parsed.kind === 'word') {
+        if (parsed.ids) {
+          const ids = parsed.ids.filter(hasWord);
+          wordId = ids.find((id) => storyWords.has(id)) ?? ids[0];
+          askable = !!wordId;
+        } else if (parsed.kind === 'word') {
           const single = !parsed.text.includes(' + ');
           const word = single ? findWord(parsed.text, lookup, storyWords) : undefined;
           wordId = word?.id;
           askable = !!word && parsed.text.length >= 2 && !/\d/.test(parsed.text) && !isSmallWord(parsed.text);
         }
-        signs.push({ start: s.start, end: s.end, kind: parsed.kind, text: parsed.text, wordId, askable });
+        signs.push({ start: s.start, end: s.end, kind: parsed.kind, text: parsed.text, gloss: parsed.gloss, wordId, askable });
       }
       blocks.push({ start: a.start, end: a.end, translation: a.text.trim(), signs });
     }

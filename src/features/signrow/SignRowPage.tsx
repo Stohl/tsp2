@@ -154,7 +154,10 @@ function Session({ story, transcript, onExit }: { story: Story; transcript: Para
   const updateSettings = useStore((s) => s.updateSettings);
   const markStoryWatched = useStore((s) => s.markStoryWatched);
   const player = useSegmentPlayer(speed);
-  const blocks = useMemo(() => buildBlocks(transcript, story, (t) => lib.variantsByText.get(t)), [transcript, story, lib]);
+  const blocks = useMemo(
+    () => buildBlocks(transcript, story, (t) => lib.variantsByText.get(t), (id) => lib.byId.has(id)),
+    [transcript, story, lib],
+  );
   // Ord man har i Lär mig eller Kan blir luckor i första hand
   const [familiar] = useState(() => {
     const words = useStore.getState().words;
@@ -364,6 +367,7 @@ function BlockStep({
                     onClick={() => replaySign(i)}
                   >
                     {s.text}
+                    {s.gloss && <span className="sr-gloss">{s.gloss}</span>}
                   </button>
                 </li>
               );
@@ -429,6 +433,7 @@ function BlockStep({
                 onClick={() => replaySign(i)}
               >
                 {s.text}
+                {s.gloss && <span className="sr-gloss">{s.gloss}</span>}
               </button>
             </li>
           );

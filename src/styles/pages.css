@@ -2065,3 +2065,13 @@ label.row {
   font-style: italic;
   line-height: 1.35;
 }
+
+/* Korpusens glosa under ett översatt grammatiskt tecken, t.ex. FUT-NEG under SKA INTE */
+.sr-gloss {
+  display: block;
+  margin-top: 1px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  opacity: 0.6;
+}
