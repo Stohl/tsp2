@@ -285,8 +285,10 @@ function BlockStep({
   const rightCount = right.filter(Boolean).length;
   const active = player.playing ? currentSign(block, player.time) : -1;
 
-  const playBlock = useCallback(() => player.playRange(block.start - 0.3, block.end + 0.2), [player, block]);
-  // Blocket spelas automatiskt när det visas
+  // playRange är stabil; spelaren som helhet byts ut vid varje uppdatering av tiden
+  const { playRange } = player;
+  const playBlock = useCallback(() => playRange(block.start - 0.3, block.end + 0.2), [playRange, block]);
+  // Blocket spelas automatiskt en gång när det visas
   useEffect(() => {
     playBlock();
   }, [playBlock]);
