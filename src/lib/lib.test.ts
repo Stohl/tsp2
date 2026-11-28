@@ -8,6 +8,7 @@ import { buildSpellingSession, spellingChoices, SPELLING_RANGES, letterCount } f
 import { availablePhrases, buildSentenceSession, wordsThatUnlockMost } from './sentences';
 import { searchWords } from './search';
 import { seededRng } from './random';
+import { buildBlocks, buildRound, currentSign, parseGloss, spelledOut } from './signrow';
 import { DISTRACTORS, blankCount, buildCloze, buildFormPool, matchTaggedWords, revealedCount, tokenize } from './cloze';
 
 const NOW = new Date('2025-11-26T12:00:00Z');
@@ -308,5 +309,71 @@ describe('luckor i meningar', () => {
 
   it('ger fler luckor i längre meningar', () => {
     expect([3, 5, 6, 10, 11, 20].map(blankCount)).toEqual([2, 2, 3, 3, 4, 4]);
+  });
+});
+
+describe('tecken för tecken', () => {
+  it('tolkar korpusens glosor till vanlig svenska', () => {
+    expect(parseGloss('VARG')).toEqual({ kind: 'word', text: 'VARG' });
+    expect(parseGloss('FÅR(V)^POJKE')).toEqual({ kind: 'word', text: 'FÅR + POJKE' });
+    expect(parseGloss('LÅTA-VARA')).toEqual({ kind: 'word', text: 'LÅTA VARA' });
+    expect(parseGloss('PEK')).toEqual({ kind: 'point', text: '(pekar)' });
+    expect(parseGloss('POSS')).toEqual({ kind: 'point', text: '(pekar)' });
+    expect(parseGloss('PRO1')).toEqual({ kind: 'point', text: '(pekar)' });
+    expect(parseGloss('BY@b')).toEqual({ kind: 'spell', text: 'BY' });
+    expect(parseGloss('USA@b@en')).toEqual({ kind: 'spell', text: 'USA' });
+    expect(parseGloss('GREPP(QQ)+HANTERA@p')).toEqual({ kind: 'depict', text: '(beskriver)' });
+    expect(parseGloss('GLOSA:(?)')?.kind).toBe('unclear');
+    expect(parseGloss('mtyp:men')).toBeNull();
+    expect(spelledOut('BY')).toBe('B-Y');
+  });
+
+  const classes = ['substantiv', 'verb'];
+  const rows: RawWordRow[] = [
+    ['00001', 'varg', '', 'slug', 0, [], 0],
+    ['00002', 'varg', '', 'slug', 0, [], 0],
+    ['00003', 'gräs', '', 'slug', 0, [], 0],
+    ['00004', 'morgon', '', 'slug', 0, [], 0],
+    ['00005', 'äta', '', 'slug', 1, [], 0],
+    ['00006', 'en', '', 'slug', 0, [], 0],
+  ];
+  const l = buildLibrary({ subjects: [], wordClasses: classes, words: rows }, []);
+  const transcript = {
+    tiers: ['Glosa_DH S1', 'Översättning S1'],
+    annotations: [
+      { tier: 1, start: 1, end: 6, text: 'En morgon åt vargen gräs.' },
+      { tier: 0, start: 1.1, end: 1.3, text: 'EN' },
+      { tier: 0, start: 1.5, end: 2, text: 'MORGON' },
+      { tier: 0, start: 2.2, end: 2.6, text: 'VARG' },
+      { tier: 0, start: 2.8, end: 3, text: 'PEK' },
+      { tier: 0, start: 3.2, end: 3.5, text: 'ÄTA' },
+      { tier: 0, start: 3.7, end: 4, text: 'GRÄS' },
+      { tier: 0, start: 4.2, end: 4.4, text: 'BY@b' },
+      { tier: 1, start: 7, end: 7.5, text: 'Ja.' },
+    ],
+  };
+  const blocks = buildBlocks(transcript, { words: ['00002'] }, (t) => l.variantsByText.get(t));
+
+  it('delar i block per översättning och hoppar över korta repliker', () => {
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0].signs.map((s) => s.text)).toEqual(['EN', 'MORGON', 'VARG', '(pekar)', 'ÄTA', 'GRÄS', 'BY']);
+    // VARG har två varianter i lexikonet; berättelsen använder 00002
+    expect(blocks[0].signs[2].wordId).toBe('00002');
+    // Småord och pekningar blir inte luckor
+    expect(blocks[0].signs.filter((s) => s.askable).map((s) => s.text)).toEqual(['MORGON', 'VARG', 'ÄTA', 'GRÄS']);
+  });
+
+  it('väljer luckor bland innehållsorden, helst ord man övar på', () => {
+    const r = buildRound(blocks, 0, new Set(['00005']), seededRng(4));
+    expect(r.gaps).toHaveLength(3);
+    expect(r.gaps.map((g) => g.answer)).toContain('ÄTA');
+    for (const g of r.gaps) expect(r.chips).toContain(g.answer);
+    expect([...r.gaps].sort((a, b) => a.sign - b.sign)).toEqual(r.gaps);
+  });
+
+  it('visar det senast påbörjade tecknet som nu', () => {
+    expect(currentSign(blocks[0], 2.3)).toBe(2);
+    expect(currentSign(blocks[0], 2.7)).toBe(2);
+    expect(currentSign(blocks[0], 0.5)).toBe(-1);
   });
 });

@@ -17,6 +17,7 @@ import { SentencesPage } from './features/sentences/SentencesPage';
 import { SentenceSession } from './features/sentences/SentenceSession';
 import { StoriesPage } from './features/stories/StoriesPage';
 import { StoryPlayer } from './features/stories/StoryPlayer';
+import { SignRowPage } from './features/signrow/SignRowPage';
 import { PlayroomPage } from './features/playroom/PlayroomPage';
 import { ListEditorPage } from './features/playroom/ListEditorPage';
 import { SharedListPage } from './features/playroom/SharedListPage';
@@ -67,10 +68,10 @@ function Splash() {
 }
 
 /** Vyer där navigeringen göms så att övningen får hela skärmen. */
-const FOCUS_ROUTES = ['/ova/:mode', '/bokstavering/:speed/:range', '/meningar/:level', '/berattelser/:id', '/valkommen'];
+const FOCUS_ROUTES = ['/ova/:mode', '/bokstavering/:speed/:range', '/meningar/:level', '/berattelser/:id', '/tecken/:id', '/valkommen'];
 
 const NAV: { to: string; label: string; icon: IconName; match: string[] }[] = [
-  { to: '/', label: 'Öva', icon: 'practice', match: ['/', '/bokstavering/*', '/meningar/*', '/berattelser/*', '/lekrummet/*', '/delad'] },
+  { to: '/', label: 'Öva', icon: 'practice', match: ['/', '/bokstavering/*', '/meningar/*', '/berattelser/*', '/tecken/*', '/lekrummet/*', '/delad'] },
   { to: '/listor', label: 'Ordlistor', icon: 'lists', match: ['/listor/*'] },
   { to: '/lexikon', label: 'Lexikon', icon: 'book', match: ['/lexikon/*'] },
   { to: '/installningar', label: 'Inställningar', icon: 'settings', match: ['/installningar/*', '/hjalp'] },
@@ -118,6 +119,8 @@ function Shell() {
         <Route path="/meningar/:level" element={<SentenceSession />} />
         <Route path="/berattelser" element={<StoriesPage />} />
         <Route path="/berattelser/:id" element={<StoryPlayer />} />
+        <Route path="/tecken" element={<StoriesPage exercise />} />
+        <Route path="/tecken/:id" element={<SignRowPage />} />
         <Route path="/lekrummet" element={<PlayroomPage />} />
         <Route path="/lekrummet/ny" element={<ListEditorPage />} />
         <Route path="/lekrummet/:id" element={<ListEditorPage />} />

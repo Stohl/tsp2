@@ -163,6 +163,7 @@ export function HomePage() {
               <NavRow to="/bokstavering" icon="spell" title="Bokstavering" detail="Känn igen bokstaverade ord i olika hastighet" />
               <NavRow to="/meningar" icon="chat" title="Meningar" detail="Meningar där du kan alla ord" />
               <NavRow to="/berattelser" icon="film" title="Berättelser" detail="Riktiga samtal och berättelser med glosor" />
+              <NavRow to="/tecken" icon="people" title="Tecken för tecken" detail="Fyll i tecknen i berättelser, block för block" />
               <NavRow to="/lekrummet" icon="tools" title="Lekrummet" detail="Egna ordlistor och stora övningar" />
             </div>
           </section>

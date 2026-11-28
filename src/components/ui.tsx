@@ -329,3 +329,21 @@ export function NavRow({ to, icon, title, detail, meta }: { to: string; icon?: P
     </Link>
   );
 }
+
+export const SPEEDS = [1, 0.75, 0.5];
+export const speedLabel = (s: number) => `${String(s).replace('.', ',')}×`;
+
+/** Knapp som växlar videons hastighet: 1× → 0,75× → 0,5×. */
+export function SpeedButton({ value, onChange }: { value: number; onChange: (speed: number) => void }) {
+  const next = SPEEDS[(SPEEDS.indexOf(value) + 1) % SPEEDS.length] ?? 1;
+  return (
+    <button
+      type="button"
+      className="speed-toggle"
+      aria-label={`Hastighet ${speedLabel(value)}. Byt till ${speedLabel(next)}`}
+      onClick={() => onChange(next)}
+    >
+      {speedLabel(value)}
+    </button>
+  );
+}

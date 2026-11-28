@@ -144,6 +144,8 @@ const SMALL_WORDS = new Set(
 );
 
 const isSmall = (text: string) => SMALL_WORDS.has(lower(text));
+/** Ett svenskt småord (pronomen, hjälpverb, preposition …). Används också i Tecken för tecken. */
+export const isSmallWord = isSmall;
 
 /** Gruppen ett ord jämförs inom när felaktiga brickor väljs: småord för sig, annars lexikonets ordklass. */
 function classKey(text: string, word: Word | undefined): string {

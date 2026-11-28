@@ -37,7 +37,10 @@ export const formatDuration = (seconds: number) => {
   return `${m}:${String(s).padStart(2, '0')}`;
 };
 
-export function StoriesPage() {
+/**
+ * Listan med berättelser. Används både för Berättelser (titta) och Tecken för tecken (öva block för block).
+ */
+export function StoriesPage({ exercise = false }: { exercise?: boolean }) {
   const stories = useStories();
   const progress = useStore((s) => s.words);
   const watched = useStore((s) => s.storiesWatched);
@@ -79,11 +82,18 @@ export function StoriesPage() {
 
   return (
     <main className="main">
-      <PageHeader title="Berättelser" back="/" />
-      <p className="lead">
-        Berättelser och samtal från STS-korpus, med översättningen som rullar fram i takt med videon. Börja gärna med en tecknare.
-        Tryck på Gissa i spelaren för att dölja översättningen och gissa vad som tecknas.
-      </p>
+      <PageHeader title={exercise ? 'Tecken för tecken' : 'Berättelser'} back="/" />
+      {exercise ? (
+        <p className="lead">
+          Se en berättelse block för block. Under videon står tecknen i den ordning de tecknas, och några av dem fyller du i
+          själv. Tryck på ett tecken för att se det igen. Sist i varje block får du den svenska översättningen.
+        </p>
+      ) : (
+        <p className="lead">
+          Berättelser och samtal från STS-korpus, med översättningen som rullar fram i takt med videon. Börja gärna med en
+          tecknare. Tryck på Gissa i spelaren för att dölja översättningen och gissa vad som tecknas.
+        </p>
+      )}
 
       {stories.error ? (
         <LoadError message={stories.error} retry={stories.retry} />
@@ -128,7 +138,7 @@ export function StoriesPage() {
               const share = Math.round(learnedShare(story) * 100);
               return (
                 <li key={story.id} className="story-row">
-                  <Link to={`/berattelser/${story.id}`} className="row story-row__link">
+                  <Link to={`${exercise ? '/tecken' : '/berattelser'}/${story.id}`} className="row story-row__link">
                     <span
                       className={`story-row__signers${story.signers === 1 ? ' is-one' : ''}`}
                       role="img"

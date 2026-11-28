@@ -16,7 +16,7 @@ import {
   type ClozeToken,
   type WordLookup,
 } from '../../lib/cloze';
-import { EmptyState, LoadError, Segments, Spinner } from '../../components/ui';
+import { EmptyState, LoadError, Segments, SpeedButton, Spinner } from '../../components/ui';
 import { PreloadVideo, Video } from '../../components/Video';
 import { SessionTop } from '../practice/PracticePage';
 import { SessionResults } from '../practice/SessionResults';
@@ -25,8 +25,6 @@ import { useTapGuard } from '../../components/useTapGuard';
 import { useWordSheet } from '../word/WordSheet';
 import { Icon } from '../../components/Icon';
 
-export const SENTENCE_SPEEDS = [1, 0.75, 0.5];
-const speedLabel = (s: number) => `${String(s).replace('.', ',')}×`;
 
 export function SentenceSession() {
   const { level: param } = useParams();
@@ -139,21 +137,10 @@ function Round({
   );
 }
 
-/** Knapp som växlar videons hastighet: 1× → 0,75× → 0,5×. */
 function SpeedToggle() {
   const speed = useStore((s) => s.settings.sentenceSpeed);
   const update = useStore((s) => s.updateSettings);
-  const next = SENTENCE_SPEEDS[(SENTENCE_SPEEDS.indexOf(speed) + 1) % SENTENCE_SPEEDS.length] ?? 1;
-  return (
-    <button
-      type="button"
-      className="speed-toggle"
-      aria-label={`Hastighet ${speedLabel(speed)}. Byt till ${speedLabel(next)}`}
-      onClick={() => update({ sentenceSpeed: next })}
-    >
-      {speedLabel(speed)}
-    </button>
-  );
+  return <SpeedButton value={speed} onChange={(v) => update({ sentenceSpeed: v })} />;
 }
 
 function SentenceVideo({ phrase, speed }: { phrase: Phrase; speed: number }) {

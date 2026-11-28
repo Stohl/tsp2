@@ -57,9 +57,18 @@ export function HelpPage() {
         </p>
         <h3>Berättelser</h3>
         <p>
-          Berättelser och samtal från STS-korpus med glosor och översättning som rullar i takt med videon. Scrolla i texten för att
-          spola. Under inställningarna i spelaren väljer du vad som visas, och kan dölja översättningen för att testa dig själv. Det
-          här är en testversion.
+          Berättelser och samtal från STS-korpus med översättning som rullar i takt med videon. Scrolla i texten för att spola.
+          Med <em>Gissa</em> döljs översättningen och videon pausar efter varje replik, så att du kan se igen, visa texten och
+          fortsätta. I inställningarna i spelaren väljer du vad som visas i kolumnerna.
+        </p>
+        <h3>Tecken för tecken</h3>
+        <p>
+          En berättelse delas i block, ett för varje svensk översättning. Under videon står blockets tecken i den ordning de
+          tecknas, och rutan för tecknet som tecknas just nu lyser. Några tecken är luckor som du fyller i med ordbrickorna.
+          Pekningar visas som (pekar) och beskrivande tecken som (beskriver). Bokstaveringar visas som rutor, en per bokstav, och
+          ögat visar bokstäverna. Tryck på ett tecken för att se just det igen; bokstavering spelas i halv hastighet. Efter
+          Kontrollera ser du rätt och fel och översättningen. Orden är tecknens grundbetydelse, som korpusen anger dem, och inte
+          alltid betydelsen i just sammanhanget.
         </p>
         <h3>Lekrummet</h3>
         <p>

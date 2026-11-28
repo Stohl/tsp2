@@ -33,6 +33,8 @@ export interface Settings {
   sentenceCloze: boolean;
   /** Meningar: videons hastighet (1, 0,75 eller 0,5) */
   sentenceSpeed: number;
+  /** Tecken för tecken: videons hastighet */
+  signRowSpeed: number;
 }
 
 export interface CustomList {
@@ -88,6 +90,7 @@ export const DEFAULT_SETTINGS: Settings = {
   maskMouthSpelling: true,
   sentenceCloze: true,
   sentenceSpeed: 1,
+  signRowSpeed: 1,
 };
 
 /** Standard: översättningen för tecknare 1 till vänster och tecknare 2 till höger. */

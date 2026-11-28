@@ -1908,3 +1908,160 @@ label.row {
 .step__learned.is-placeholder {
   visibility: hidden;
 }
+
+/* ------------------------------------------------------------------ Tecken för tecken */
+
+.signrow__count {
+  flex: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.signrow__video video {
+  max-height: 34dvh;
+  cursor: default;
+}
+
+.signrow__step {
+  gap: 14px;
+  padding-top: 12px;
+}
+
+.signrow__hint,
+.signrow__guess {
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+}
+
+.signrow__guess {
+  text-align: center;
+}
+
+.signrow__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sr-sign {
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: var(--t-s);
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  transition: border-color 0.12s var(--ease), box-shadow 0.12s var(--ease);
+}
+
+/* Det tecken som tecknas just nu */
+.sr-sign.is-active {
+  border-color: var(--ultra);
+  box-shadow: 0 0 0 3px var(--ultra-soft);
+}
+
+.sr-meta {
+  padding-inline: 6px;
+  background: transparent;
+  color: var(--ink-3);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.sr-gap {
+  min-width: 72px;
+  border: 2px dashed var(--ink-3);
+  background: transparent;
+  color: var(--ultra);
+}
+
+.sr-gap.is-next {
+  border-color: var(--ultra);
+  background: var(--ultra-soft);
+}
+
+.sr-gap.is-filled {
+  padding-right: 28px;
+  border-style: solid;
+  border-color: var(--ultra);
+  background: var(--ultra-soft);
+}
+
+.sr-gap-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.sr-remove {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ultra);
+  transform: translateY(-50%);
+}
+
+.sr-spell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 32px;
+  background: var(--lemon-soft);
+  color: var(--lemon-ink);
+}
+
+.sr-spell__label {
+  font-size: var(--t-xs);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.sr-boxes {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.sr-box {
+  width: 10px;
+  height: 14px;
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+  opacity: 0.7;
+}
+
+.sr-reveal {
+  color: var(--lemon-ink);
+}
+
+.sr-answer.is-right {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.sr-answer.is-wrong {
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.sr-chip {
+  letter-spacing: 0.03em;
+}
+
+.signrow__translation {
+  font-size: var(--t-l);
+  font-style: italic;
+  line-height: 1.35;
+}
