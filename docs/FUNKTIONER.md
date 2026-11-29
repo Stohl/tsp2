@@ -4,7 +4,7 @@ Allt som fanns i första versionen av TSP Skolan och som finns kvar i den här v
 
 ## Öva (startsidan)
 - **Teckna själv** – ordet visas, nedräkning (0–5 s, inställning), sedan videon. Svar: *Det kunde jag*, *Behöver öva mer*, *Jag kan det redan*. Nedräkningen hoppas över första gången man ser ett ord (inställning).
-- **Se tecknet** – videon visas, välj rätt ord av fyra. Paus efter svar (kortare vid rätt), *Jag kan det redan*.
+- **Se tecknet** – videon visas, välj rätt ord av fyra. Paus efter svar (kortare vid rätt), *Jag kan det redan*. Videon spelas en gång (alla varianter efter varandra, den övade först) och visar sedan *Spela igen*; inställningen *Upprepa videon i Se tecknet* gör att den upprepas. Rätt svar: videon stannar. Fel svar: den spelas om från första varianten och upprepas medan rätt svar visas.
 - Alla varianter av ett ord spelas efter varandra (samma ordtext = varianter).
 - En omgång = 10 ord: ord från *Lär mig* (senast övade först, sedan ordlistans prioritet) plus ett antal ord i Kan för repetition (0–5, inställning). Fylls på från den andra gruppen om det saknas ord. Ord med samma betydelse visas bara en gång per omgång.
 - Resultat efter omgången: andel rätt, ord för ord, vilka ord som flyttades till *Kan*.

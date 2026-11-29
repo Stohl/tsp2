@@ -32,7 +32,12 @@ export function HelpPage() {
           <Link to="/installningar">Inställningar</Link>.
         </p>
         <h3>Se tecknet</h3>
-        <p>Du ser videon och väljer rätt ord bland fyra. Bra för att träna igenkänning.</p>
+        <p>
+          Du ser videon och väljer rätt ord bland fyra. Bra för att träna igenkänning. Videon spelas en gång, med alla
+          varianter av tecknet efter varandra (den variant du övar på först); tryck på den för att se igen. Svarar du rätt
+          stannar videon. Svarar du fel spelas den igen och upprepas medan rätt svar visas. Under Inställningar kan du välja att
+          videon i stället upprepas hela tiden.
+        </p>
         <p>
           I båda övningarna finns <em>Jag kan det redan</em> för ord du redan kan. En omgång är tio ord: ord från Lär mig och
           några ord du kan, för repetition. På datorn kan du svara med piltangenterna (Teckna själv) eller siffrorna 1–4 (Se tecknet).

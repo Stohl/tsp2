@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Word } from '../../data/types';
 import { pickChoices } from '../../lib/session';
 import { SignVideo } from '../../components/SignVideo';
+import { useStore } from '../../state/store';
 import { useTapGuard } from '../../components/useTapGuard';
 import { AnswerFeedback } from './AnswerFeedback';
 
@@ -28,6 +29,10 @@ export function ChoiceStep({ word, pool, fallback, onAnswer, onMarkLearned }: Pr
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  const choiceLoop = useStore((s) => s.settings.choiceLoop);
+  // Rätt svar: videon stannar. Fel svar: videon spelas igen från början och upprepas medan rätt svar visas.
+  const wrong = !!picked && picked !== word.id;
+
   const choose = (id: string) => {
     if (picked || !ready()) return;
     setPicked(id);
@@ -51,7 +56,12 @@ export function ChoiceStep({ word, pool, fallback, onAnswer, onMarkLearned }: Pr
 
   return (
     <div className="step">
-      <SignVideo word={word} />
+      <SignVideo
+        word={word}
+        loop={choiceLoop || wrong}
+        paused={!!picked && !wrong}
+        restartToken={wrong ? 1 : 0}
+      />
       <h2 className="step__question">Vilket ord är det?</h2>
       <div className="choices">
         {choices.map((c, i) => {

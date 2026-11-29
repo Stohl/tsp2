@@ -76,6 +76,12 @@ export function SettingsPage() {
             onChange={(v) => update({ skipCountdownFirstTime: v })}
           />
           <Switch
+            label="Upprepa videon i Se tecknet"
+            description="Av: videon spelas en gång, med alla varianter, och du trycker på den för att se igen. Svarar du fel spelas den igen och upprepas medan rätt svar visas."
+            checked={settings.choiceLoop}
+            onChange={(v) => update({ choiceLoop: v })}
+          />
+          <Switch
             label="Föreslå nya ordlistor"
             description="När du har färre än 20 ord kvar att lära dig föreslår startsidan nästa ordlistor."
             checked={settings.askForLists}

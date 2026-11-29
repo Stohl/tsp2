@@ -35,6 +35,8 @@ export interface Settings {
   sentenceSpeed: number;
   /** Tecken för tecken: videons hastighet */
   signRowSpeed: number;
+  /** Se tecknet: spela videon om och om igen tills man svarar (annars en gång) */
+  choiceLoop: boolean;
 }
 
 export interface CustomList {
@@ -91,6 +93,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sentenceCloze: true,
   sentenceSpeed: 1,
   signRowSpeed: 1,
+  choiceLoop: false,
 };
 
 /** Standard: översättningen för tecknare 1 till vänster och tecknare 2 till höger. */

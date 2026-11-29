@@ -12,6 +12,12 @@ interface VideoProps {
   className?: string;
   /** Lägg en suddig yta över ansiktet, så att man inte kan läsa ordet på munnen (bokstavering). */
   maskMouth?: boolean;
+  /** Pausa videon (t.ex. när man har svarat) */
+  paused?: boolean;
+  /** Ändras värdet startar videon om från början */
+  restartToken?: number;
+  /** Vad som händer när man trycker på videon eller "Spela igen". Standard: spela från början. */
+  onReplay?: () => void;
 }
 
 /**
@@ -57,7 +63,18 @@ function maskStyle(box: Box): CSSProperties {
  * Teckenvideo: startar direkt utan ljud, tryck för att spela från början.
  * Visar laddning, fel med "Försök igen" och en knapp för att spela igen när videon är slut.
  */
-export function Video({ src, loop = false, speed = 1, onEnded, label, className, maskMouth = false }: VideoProps) {
+export function Video({
+  src,
+  loop = false,
+  speed = 1,
+  onEnded,
+  label,
+  className,
+  maskMouth = false,
+  paused = false,
+  restartToken = 0,
+  onReplay,
+}: VideoProps) {
   const ref = useRef<HTMLVideoElement>(null);
   const [state, setState] = useState<'loading' | 'playing' | 'ended' | 'error'>('loading');
   const [attempt, setAttempt] = useState(0);
@@ -100,6 +117,22 @@ export function Video({ src, loop = false, speed = 1, onEnded, label, className,
     v.playbackRate = speed;
     v.play().catch(() => undefined);
   };
+  /** Tryck på videon eller "Spela igen": den som använder videon kan bestämma vad som händer. */
+  const replay = () => (onReplay ? onReplay() : restart());
+
+  // Pausa utifrån, t.ex. när man har svarat
+  useEffect(() => {
+    if (paused) ref.current?.pause();
+  }, [paused, key]);
+
+  // Starta om utifrån när restartToken ändras
+  const lastToken = useRef(restartToken);
+  useEffect(() => {
+    if (restartToken === lastToken.current) return;
+    lastToken.current = restartToken;
+    restart();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [restartToken]);
 
   return (
     <div className={`video ${className ?? ''}`} data-state={state}>
@@ -107,13 +140,13 @@ export function Video({ src, loop = false, speed = 1, onEnded, label, className,
         key={key}
         ref={ref}
         src={src}
-        autoPlay
+        autoPlay={!paused}
         muted
         playsInline
         loop={loop}
         preload="auto"
         aria-label={label}
-        onClick={restart}
+        onClick={replay}
         onPlaying={() => setState('playing')}
         onLoadedMetadata={placeMask}
         onLoadedData={(e) => {
@@ -128,8 +161,8 @@ export function Video({ src, loop = false, speed = 1, onEnded, label, className,
       />
       {maskMouth && mask && state !== 'error' && <span className="video__mask" style={maskStyle(mask)} aria-hidden="true" />}
       {state === 'loading' && <span className="video__spinner" aria-label="Laddar video" />}
-      {state === 'ended' && !onEnded && (
-        <button type="button" className="video__overlay" onClick={restart}>
+      {state === 'ended' && !onEnded && !paused && (
+        <button type="button" className="video__overlay" onClick={replay}>
           <Icon name="replay" size={28} />
           <span>Spela igen</span>
         </button>
