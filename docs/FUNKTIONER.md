@@ -3,7 +3,7 @@
 Allt som fanns i första versionen av TSP Skolan och som finns kvar i den här versionen. Listan användes som checklista vid omskrivningen.
 
 ## Öva (startsidan)
-- **Teckna själv** – ordet visas, nedräkning (0–5 s, inställning), sedan videon. Svar: *Det kunde jag*, *Behöver öva mer*, *Jag kan det redan*. Nedräkningen hoppas över första gången man ser ett ord (inställning).
+- **Teckna själv** – ordet visas, nedräkning (0–5 s, inställning), sedan videon. Svar: *Det kunde jag*, *Behöver öva mer*, *Jag kan det redan*. Nedräkningen kan hoppas över första gången man ser ett ord (inställning, avstängd från början).
 - **Se tecknet** – videon visas, välj rätt ord av fyra. Paus efter svar (kortare vid rätt), *Jag kan det redan*. Videon spelas en gång (alla varianter efter varandra, den övade först) och visar sedan *Spela igen*; inställningen *Upprepa videon i Se tecknet* gör att den upprepas. Rätt svar: videon stannar (slöjan med *Spela igen* ligger kvar om videon redan var slut, så den inte blinkar). Fel svar: den spelas om från första varianten och upprepas medan rätt svar visas (5 s i stället för 1,5 s).
 - Alla varianter av ett ord spelas efter varandra (samma ordtext = varianter).
 - Varianter räknas som samma ord: när ett ord blir *Kan* – genom svar (alla system), *Jag kan det redan*, ordkortet eller *Kan dessa* i en ordlista – följer varianterna med. *Ta bort från övningen* i ordkortet tar även bort varianter som ligger i *Lär mig*.
@@ -56,7 +56,7 @@ Allt som fanns i första versionen av TSP Skolan och som finns kvar i den här v
 - Mörkt tema (eller följ systemet).
 - Fråga om nya ordlistor.
 - Antal lärda ord att repetera (0–5).
-- Tid innan videon visas (0–5 s) och hoppa över nedräkningen första gången.
+- Tid innan videon visas (0–5 s) och hoppa över nedräkningen första gången (avstängd från början).
 - Inlärningssystem.
 - Hjälp, exportera och importera framsteg, nollställ allt.
 

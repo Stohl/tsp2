@@ -87,7 +87,7 @@ export const DEFAULT_SETTINGS: Settings = {
   askForLists: true,
   reviewCount: 2,
   countdown: 3,
-  skipCountdownFirstTime: true,
+  skipCountdownFirstTime: false,
   system: 'points',
   maskMouthSpelling: true,
   sentenceCloze: true,
@@ -258,7 +258,7 @@ export const useStore = create<Store>()(
     }),
     {
       name: 'tsp-skolan',
-      version: 2,
+      version: 3,
       migrate: (persisted, version) => {
         const p = (persisted ?? {}) as Partial<SavedData>;
         // Version 2: ny standard för berättelsernas kolumner, om man hade kvar den gamla
@@ -269,6 +269,8 @@ export const useStore = create<Store>()(
             p.storyView = { ...v, ...DEFAULT_STORY_VIEW, hideTranslations: v.hideTranslations ?? false };
           }
         }
+        // Version 3: "Visa videon direkt för nya ord" är avstängd från början (den var förvirrande)
+        if (version < 3 && p.settings) p.settings = { ...p.settings, skipCountdownFirstTime: false };
         return p as SavedData;
       },
       storage: createJSONStorage(() => localStorage),
