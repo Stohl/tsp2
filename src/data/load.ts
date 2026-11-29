@@ -113,6 +113,20 @@ export function relatedWords(lib: Library, word: Word): Word[] {
   return (group ?? []).filter((w) => w.id !== word.id);
 }
 
+/**
+ * Ordet och dess varianter som ännu inte är i Kan. Används när ett ord markeras som Kan:
+ * varianterna är ofta nästan likadana, så de följer med.
+ */
+export function withVariantsNotKnown(lib: Library, wordIds: string[], progress: Record<string, { level: number } | undefined>): string[] {
+  const ids = new Set<string>();
+  for (const id of wordIds) {
+    const word = lib.byId.get(id);
+    if (!word) continue;
+    for (const w of [word, ...relatedWords(lib, word)]) if (progress[w.id]?.level !== 2) ids.add(w.id);
+  }
+  return [...ids];
+}
+
 /** Nyckel som är lika för ord som räknas som samma ord (se relatedWords). */
 export function meaningKey(word: Word): string {
   return word.meaningGroup ? `g${word.meaningGroup}` : `t${word.word.toLowerCase()}`;

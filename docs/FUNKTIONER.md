@@ -4,8 +4,9 @@ Allt som fanns i första versionen av TSP Skolan och som finns kvar i den här v
 
 ## Öva (startsidan)
 - **Teckna själv** – ordet visas, nedräkning (0–5 s, inställning), sedan videon. Svar: *Det kunde jag*, *Behöver öva mer*, *Jag kan det redan*. Nedräkningen hoppas över första gången man ser ett ord (inställning).
-- **Se tecknet** – videon visas, välj rätt ord av fyra. Paus efter svar (kortare vid rätt), *Jag kan det redan*. Videon spelas en gång (alla varianter efter varandra, den övade först) och visar sedan *Spela igen*; inställningen *Upprepa videon i Se tecknet* gör att den upprepas. Rätt svar: videon stannar. Fel svar: den spelas om från första varianten och upprepas medan rätt svar visas.
+- **Se tecknet** – videon visas, välj rätt ord av fyra. Paus efter svar (kortare vid rätt), *Jag kan det redan*. Videon spelas en gång (alla varianter efter varandra, den övade först) och visar sedan *Spela igen*; inställningen *Upprepa videon i Se tecknet* gör att den upprepas. Rätt svar: videon stannar (slöjan med *Spela igen* ligger kvar om videon redan var slut, så den inte blinkar). Fel svar: den spelas om från första varianten och upprepas medan rätt svar visas (5 s i stället för 1,5 s).
 - Alla varianter av ett ord spelas efter varandra (samma ordtext = varianter).
+- Varianter räknas som samma ord: när ett ord blir *Kan* – genom svar (alla system), *Jag kan det redan*, ordkortet eller *Kan dessa* i en ordlista – följer varianterna med. *Ta bort från övningen* i ordkortet tar även bort varianter som ligger i *Lär mig*.
 - En omgång = 10 ord: ord från *Lär mig* (senast övade först, sedan ordlistans prioritet) plus ett antal ord i Kan för repetition (0–5, inställning). Fylls på från den andra gruppen om det saknas ord. Ord med samma betydelse visas bara en gång per omgång.
 - Resultat efter omgången: andel rätt, ord för ord, vilka ord som flyttades till *Kan*.
 - **Bokstavering** – 15 rutor: hastighet 0,5× / 0,75× / 1× gånger ordlängd 2–3, 3–4, 4–5, 5–6, 6+. Tio slumpade bokstaverade ord, åtta svarsalternativ med liknande ord. Alla rätt = rutan klarmarkeras.
@@ -22,7 +23,7 @@ Allt som fanns i första versionen av TSP Skolan och som finns kvar i den här v
 - **Startguide** för nya användare.
 
 ## Inlärningssystem (inställning)
-- **Poäng** (standard): rätt +1, fel −1. Vid 5 poäng blir ordet lärt, och ord med samma betydelse följer med. Ett lärt ord som faller till 3 poäng går tillbaka till *Lär mig*.
+- **Poäng** (standard): rätt +1, fel −1. Vid 5 poäng blir ordet lärt, och ordets varianter följer med. Ett lärt ord som faller till 3 poäng går tillbaka till *Lär mig*.
 - **Kör så det ryker**: rätt = lärt direkt, fel = tillbaka till *Lär mig*.
 - **Repetition med intervall** (nytt, att testa): som Poäng, men lärda ord får ett datum för nästa repetition (1, 3, 7, 14, 30 … dagar) och repetitionen tar de ord som är mest försenade.
 

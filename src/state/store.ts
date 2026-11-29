@@ -122,10 +122,10 @@ const initialData = (): SavedData => ({
 });
 
 interface Actions {
-  /** Svar i Teckna själv / Se tecknet. `related` = ord med samma betydelse, som följer med när ordet blir lärt. */
+  /** Svar i Teckna själv / Se tecknet. `related` = ordets varianter, som följer med när ordet blir lärt. */
   answer: (wordId: string, correct: boolean, related: string[]) => { becameLearned: boolean };
-  /** "Jag kan det redan" */
-  markLearned: (wordId: string) => void;
+  /** "Jag kan det redan". Ordets varianter (`related`) följer med till Kan. */
+  markLearned: (wordId: string, related: string[]) => void;
   /** Sätt nivå för ett eller flera ord. Utan `points` används standardreglerna (se lib/learning). */
   setLevel: (wordIds: string[], level: Level, points?: number) => void;
   /**
@@ -160,8 +160,8 @@ export const useStore = create<Store>()(
         const now = new Date();
         const outcome = applyAnswer(words[wordId], correct, settings.system, now);
         const next = { ...words, [wordId]: outcome.progress };
-        // Ord med samma betydelse blir lärda samtidigt (inte i "Kör så det ryker")
-        if (outcome.becameLearned && settings.system !== 'turbo') {
+        // Varianter av ordet blir lärda samtidigt: det räcker att öva på en av dem
+        if (outcome.becameLearned) {
           for (const id of related) {
             if (next[id]?.level !== 2) next[id] = learnAlong(next[id], settings.system, now);
           }
@@ -170,9 +170,14 @@ export const useStore = create<Store>()(
         return { becameLearned: outcome.becameLearned };
       },
 
-      markLearned: (wordId) => {
+      markLearned: (wordId, related) => {
         const { words, settings } = get();
-        set({ words: { ...words, [wordId]: markLearnedRule(words[wordId], settings.system) } });
+        const now = new Date();
+        const next = { ...words, [wordId]: markLearnedRule(words[wordId], settings.system, now) };
+        for (const id of related) {
+          if (next[id]?.level !== 2) next[id] = learnAlong(next[id], settings.system, now);
+        }
+        set({ words: next });
       },
 
       setLevel: (wordIds, level, points) => {

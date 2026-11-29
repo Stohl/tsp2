@@ -35,7 +35,7 @@ export function HelpPage() {
         <p>
           Du ser videon och väljer rätt ord bland fyra. Bra för att träna igenkänning. Videon spelas en gång, med alla
           varianter av tecknet efter varandra (den variant du övar på först); tryck på den för att se igen. Svarar du rätt
-          stannar videon. Svarar du fel spelas den igen och upprepas medan rätt svar visas. Under Inställningar kan du välja att
+          stannar videon. Svarar du fel spelas den igen och upprepas medan rätt svar visas lite längre. Under Inställningar kan du välja att
           videon i stället upprepas hela tiden.
         </p>
         <p>
@@ -95,7 +95,7 @@ export function HelpPage() {
           ))}
         </ul>
         <p>
-          När ett ord flyttas till Kan följer ord med samma betydelse med. Byt system under{' '}
+          När ett ord flyttas till Kan följer dess varianter med, eftersom de ofta är nästan likadana. Byt system under{' '}
           <Link to="/installningar">Inställningar</Link>.
         </p>
       </section>
@@ -149,7 +149,7 @@ export function HelpPage() {
         <h3>Varför ser jag flera videor för samma ord?</h3>
         <p>
           Många tecken har flera varianter – olika sätt att teckna samma ord. Appen visar alla varianter efter varandra så att du lär
-          dig känna igen dem. Appen vet inte vilken variant som passar dig bäst. Tecken som är markerade som utdöda i
+          dig känna igen dem, men det räcker att öva på en: när ordet hamnar i Kan gör alla varianter det. Tecken som är markerade som utdöda i
           Teckenspråkslexikon ska vara borttagna.
         </p>
         <h3>Hur många ord behöver jag för meningar?</h3>

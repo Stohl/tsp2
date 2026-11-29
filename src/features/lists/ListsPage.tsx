@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useLibrary } from '../../data/hooks';
+import { withVariantsNotKnown } from '../../data/load';
 import { DIFFICULTIES, type Difficulty, type Word, type WordList } from '../../data/types';
 import { useStore } from '../../state/store';
 import { toast } from '../../state/toast';
@@ -162,7 +163,8 @@ function ListRow({ list, open, onToggle }: { list: WordList; open: boolean; onTo
                 aria-checked={activeBulk(list, progress) === b.id}
                 className={`bulk__option bulk__option--${b.id}`}
                 onClick={() => {
-                  setLevel(list.wordIds, b.level, b.points);
+                  // Kan: ordens varianter följer med
+                  setLevel(b.level === 2 ? withVariantsNotKnown(lib, list.wordIds, progress) : list.wordIds, b.level, b.points);
                   toast(`${list.wordIds.length} ord ${b.done}`);
                 }}
               >

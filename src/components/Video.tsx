@@ -117,8 +117,12 @@ export function Video({
     v.playbackRate = speed;
     v.play().catch(() => undefined);
   };
-  /** Tryck på videon eller "Spela igen": den som använder videon kan bestämma vad som händer. */
-  const replay = () => (onReplay ? onReplay() : restart());
+  /** Tryck på videon eller "Spela igen": den som använder videon kan bestämma vad som händer. Inte när den är pausad utifrån. */
+  const replay = () => {
+    if (paused) return;
+    if (onReplay) onReplay();
+    else restart();
+  };
 
   // Pausa utifrån, t.ex. när man har svarat
   useEffect(() => {
@@ -161,8 +165,9 @@ export function Video({
       />
       {maskMouth && mask && state !== 'error' && <span className="video__mask" style={maskStyle(mask)} aria-hidden="true" />}
       {state === 'loading' && <span className="video__spinner" aria-label="Laddar video" />}
-      {state === 'ended' && !onEnded && !paused && (
-        <button type="button" className="video__overlay" onClick={replay}>
+      {/* Pausad utifrån: slöjan ligger kvar (annars blinkar videon till) men går inte att trycka på */}
+      {state === 'ended' && !onEnded && (
+        <button type="button" className="video__overlay" onClick={replay} disabled={paused}>
           <Icon name="replay" size={28} />
           <span>Spela igen</span>
         </button>

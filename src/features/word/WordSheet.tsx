@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAsync, useLibrary } from '../../data/hooks';
-import { lexikonWordUrl, loadWordDetails, variantsOf } from '../../data/load';
+import { lexikonWordUrl, loadWordDetails, relatedWords, variantsOf, withVariantsNotKnown } from '../../data/load';
 import type { Word, WordDetails } from '../../data/types';
 import { useLevel, useStore } from '../../state/store';
 import { Icon } from '../../components/Icon';
@@ -79,6 +79,15 @@ function WordStatus({ word }: { word: Word }) {
   const system = useStore((s) => s.settings.system);
   const setLevel = useStore((s) => s.setLevel);
   const addToLearning = useStore((s) => s.addToLearning);
+  const lib = useLibrary();
+  /** Kan: varianterna följer med, de är ofta nästan likadana. */
+  const markKnown = () => setLevel(withVariantsNotKnown(lib, [word.id], useStore.getState().words), 2);
+  /** Ta bort från övningen: även varianter som ligger i Lär mig. */
+  const remove = () => {
+    const words = useStore.getState().words;
+    const learning = relatedWords(lib, word).filter((w) => words[w.id]?.level === 1);
+    setLevel([word.id, ...learning.map((w) => w.id)], 0);
+  };
 
   if (level === 0) {
     return (
@@ -86,7 +95,7 @@ function WordStatus({ word }: { word: Word }) {
         <button type="button" className="btn btn--small" onClick={() => addToLearning([word.id], { first: true })}>
           <Icon name="plus" size={16} /> Lär mig det här tecknet
         </button>
-        <button type="button" className="btn btn--text btn--small" onClick={() => setLevel([word.id], 2)}>
+        <button type="button" className="btn btn--text btn--small" onClick={markKnown}>
           Jag kan det redan
         </button>
       </div>
@@ -104,10 +113,10 @@ function WordStatus({ word }: { word: Word }) {
         </p>
         {system !== 'turbo' && <Progress value={points} max={MAX_POINTS} label="Hur nära tecknet är att flyttas till Kan" />}
         <div className="word-status__actions">
-          <button type="button" className="btn btn--quiet btn--small" onClick={() => setLevel([word.id], 2)}>
+          <button type="button" className="btn btn--quiet btn--small" onClick={markKnown}>
             Jag kan det nu
           </button>
-          <button type="button" className="btn btn--text btn--small" onClick={() => setLevel([word.id], 0)}>
+          <button type="button" className="btn btn--text btn--small" onClick={remove}>
             Ta bort från övningen
           </button>
         </div>

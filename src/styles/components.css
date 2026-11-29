@@ -515,6 +515,14 @@
   text-align: center;
 }
 
+/* Pausad efter ett svar: ser likadan ut, men går inte att trycka på (iOS tonar annars ner knappar som är avstängda) */
+.video__overlay:disabled {
+  opacity: 1;
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
+  cursor: default;
+}
+
 .video__overlay--error {
   background: var(--video-bg);
   font-weight: 500;

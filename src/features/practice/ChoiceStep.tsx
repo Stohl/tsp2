@@ -15,9 +15,9 @@ interface Props {
   onMarkLearned?: () => void;
 }
 
-/** Hur länge svaret visas innan nästa fråga (ms). Fel svar visas längre så att man hinner se rätt ord. */
+/** Hur länge svaret visas innan nästa fråga (ms). Vid fel svar spelas rätt tecken igen, så det visas längre. */
 export const PAUSE_RIGHT = 1500;
-export const PAUSE_WRONG = 3000;
+export const PAUSE_WRONG = 5000;
 
 /** Se tecknet: videon visas och man väljer rätt ord av fyra. Nästa fråga kommer automatiskt. */
 export function ChoiceStep({ word, pool, fallback, onAnswer, onMarkLearned }: Props) {

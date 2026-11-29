@@ -17,7 +17,10 @@ import { Icon } from '../../components/Icon';
 import { SessionTop } from '../practice/PracticePage';
 import { SessionResults } from '../practice/SessionResults';
 import { AnswerFeedback } from '../practice/AnswerFeedback';
-import { PAUSE_RIGHT, PAUSE_WRONG } from '../practice/ChoiceStep';
+import { PAUSE_RIGHT } from '../practice/ChoiceStep';
+
+/** Fel svar visas längre så att man hinner läsa rätt ord. (Se tecknet har längre, där spelas videon igen.) */
+const PAUSE_WRONG = 3000;
 import { useTapGuard } from '../../components/useTapGuard';
 
 

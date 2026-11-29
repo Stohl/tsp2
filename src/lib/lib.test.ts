@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildLibrary } from '../data/load';
+import { buildLibrary, withVariantsNotKnown } from '../data/load';
 import type { RawWordRow } from '../data/format';
 import type { Phrase } from '../data/types';
 import { applyAnswer, learnAlong, markLearned, setLevel, EMPTY_PROGRESS, type WordProgress } from './learning';
@@ -80,6 +80,23 @@ describe('manuella ändringar', () => {
   it('Placera i lärda ord räknas som rätt', () => {
     expect(markLearned(p({ level: 1, correct: 1 }), 'points', NOW)).toMatchObject({ level: 2, points: 5, correct: 2 });
     expect(learnAlong(undefined, 'points', NOW)).toMatchObject({ level: 2, points: 5 });
+  });
+});
+
+describe('varianter', () => {
+  const l = lib([
+    ['1', 'hus'],
+    ['2', 'hus'],
+    ['3', 'hus'],
+    ['4', 'bil', 7],
+    ['5', 'bil', 7],
+    ['6', 'båt'],
+  ]);
+
+  it('Kan tar med ordets varianter som inte redan är i Kan', () => {
+    const progress = { '2': p({ level: 2 }), '3': p({ level: 1 }) };
+    expect(withVariantsNotKnown(l, ['1'], progress).sort()).toEqual(['1', '3']);
+    expect(withVariantsNotKnown(l, ['4', '6'], {}).sort()).toEqual(['4', '5', '6']);
   });
 });
 

@@ -121,7 +121,11 @@ function Session({
   };
 
   const onMarkLearned = () => {
-    markLearned(words[index].id);
+    const word = words[index];
+    markLearned(
+      word.id,
+      relatedWords(lib, word).map((w) => w.id),
+    );
     next(true, true);
   };
 
