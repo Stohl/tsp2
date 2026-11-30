@@ -94,7 +94,31 @@ export function ChoiceStep({
   /** Byt mellan knappar och tangentbord. Textrutan får fokus direkt, så att mobilens tangentbord öppnas. */
   const switchInput = (keyboardOn: boolean) => {
     flushSync(() => updateSettings({ alphabetKeyboard: keyboardOn }));
-    if (keyboardOn) input.current?.focus();
+    if (keyboardOn) input.current?.focus({ preventScroll: true });
+  };
+
+  /**
+   * När tangentbordet öppnas skrollar iPhone så att textrutan hamnar mitt i det som syns, och då försvinner
+   * halva videon. Skrolla i stället bara så lite som behövs för att textrutan ska synas ovanför tangentbordet
+   * (oftast inte alls), så att hela videon syns.
+   */
+  const fitAboveKeyboard = () => {
+    const el = input.current;
+    const view = window.visualViewport;
+    if (!el || !view || document.activeElement !== el) return;
+    const bottom = el.getBoundingClientRect().bottom + window.scrollY;
+    window.scrollTo({ top: Math.max(0, bottom + 12 - view.height) });
+  };
+  useEffect(() => {
+    if (!keyboard) return;
+    const view = window.visualViewport;
+    view?.addEventListener('resize', fitAboveKeyboard);
+    return () => view?.removeEventListener('resize', fitAboveKeyboard);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keyboard]);
+  const onInputFocus = () => {
+    // Efter iPhones egen skrollning och när tangentbordet har kommit upp
+    for (const ms of [0, 150, 400]) setTimeout(fitAboveKeyboard, ms);
   };
 
   // Tangentbord: 1–4 väljer alternativ (handalfabetet: bokstavens tangent), Enter går vidare direkt
@@ -125,7 +149,8 @@ export function ChoiceStep({
         withVariants={withVariants}
         maskMouth={maskMouth}
       />
-      <h2 className="step__question">Vilket ord är det?</h2>
+      {/* Handalfabetet: ingen rubrik, så att videon och svaret får plats ovanför mobilens tangentbord */}
+      {!letters && <h2 className="step__question">Vilket ord är det?</h2>}
       {keyboard ? (
         <input
           ref={input}
@@ -133,6 +158,7 @@ export function ChoiceStep({
           type="text"
           value={typed}
           onChange={onType}
+          onFocus={onInputFocus}
           placeholder="Skriv bokstaven"
           aria-label="Skriv bokstaven du ser"
           autoCapitalize="characters"
