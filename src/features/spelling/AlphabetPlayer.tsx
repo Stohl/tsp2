@@ -94,9 +94,16 @@ export function AlphabetPlayer() {
         <SpeedButton value={speed} onChange={setSpeed} />
       </div>
 
-      <div className="alphabet-player__strip" role="group" aria-label="Välj bokstav">
+      <div className="letter-grid" role="group" aria-label="Välj bokstav">
         {letters.map((l, i) => (
-          <button key={l.id} type="button" aria-pressed={i === index} aria-label={`Visa ${l.word}`} onClick={() => go(i)}>
+          <button
+            key={l.id}
+            type="button"
+            className="letter-grid__key"
+            aria-pressed={i === index}
+            aria-label={`Visa ${l.word}`}
+            onClick={() => go(i)}
+          >
             {l.word}
           </button>
         ))}

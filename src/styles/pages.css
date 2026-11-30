@@ -999,28 +999,57 @@
   opacity: 0.35;
 }
 
-.alphabet-player__strip {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+/* Handalfabetet som knappar, A–Ö över hela bredden (uppspelningen och Se tecknet).
+   Åtta kolumner på mobilen så att knapparna blir stora nog att träffa, tio på bredare skärmar. */
+.letter-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 5px;
 }
 
-.alphabet-player__strip button {
-  min-width: 38px;
-  height: 38px;
-  padding: 0 6px;
-  border: 1.5px solid var(--line);
-  border-radius: var(--r-s);
-  background: var(--surface);
-  color: var(--ink-2);
-  font-weight: 650;
+@media (min-width: 520px) {
+  .letter-grid {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 6px;
+  }
 }
 
-.alphabet-player__strip button[aria-pressed='true'] {
+.letter-grid__key {
+  aspect-ratio: 1;
+  min-height: 40px;
+  padding: 0;
+  border: 2px solid var(--line);
+  border-radius: var(--r-s);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--t-m);
+  font-weight: 700;
+}
+
+@media (hover: hover) {
+  .letter-grid__key:not(:disabled):hover {
+    border-color: var(--ultra);
+  }
+}
+
+.letter-grid__key[aria-pressed='true'] {
   background: var(--ultra);
   border-color: var(--ultra);
   color: var(--on-ultra);
+}
+
+.letter-grid__key.is-right {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+
+.letter-grid__key.is-wrong {
+  border-color: var(--red);
+  background: var(--red-soft);
+}
+
+.letter-grid__key.is-faded {
+  opacity: 0.4;
 }
 
 .spell-settings {

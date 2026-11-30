@@ -226,6 +226,7 @@ function Session({
           onMarkLearned={markLearnedHandler}
           withVariants={!alphabet}
           maskMouth={alphabet && settings.maskMouthSpelling}
+          allChoices={alphabet ? lib.alphabet : undefined}
           pauseRight={alphabet ? ALPHABET_PAUSE_RIGHT : undefined}
           pauseWrong={alphabet ? ALPHABET_PAUSE_WRONG : undefined}
         />

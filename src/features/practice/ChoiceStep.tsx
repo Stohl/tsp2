@@ -17,6 +17,8 @@ interface Props {
   withVariants?: boolean;
   /** Sudda munnen, så att man läser handen (handalfabetet) */
   maskMouth?: boolean;
+  /** Visa alla dessa som svarsalternativ i ett rutnät i stället för fyra knappar (handalfabetet, A–Ö) */
+  allChoices?: Word[];
   /** Hur länge rätt och fel svar visas (ms). Handalfabetet går snabbare. */
   pauseRight?: number;
   pauseWrong?: number;
@@ -37,8 +39,10 @@ export function ChoiceStep({
   maskMouth = false,
   pauseRight = PAUSE_RIGHT,
   pauseWrong = PAUSE_WRONG,
+  allChoices,
 }: Props) {
-  const choices = useMemo(() => pickChoices(word, pool, fallback), [word, pool, fallback]);
+  const choices = useMemo(() => allChoices ?? pickChoices(word, pool, fallback), [allChoices, word, pool, fallback]);
+  const letters = !!allChoices;
   const [picked, setPicked] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const ready = useTapGuard();
@@ -57,11 +61,13 @@ export function ChoiceStep({
     timer.current = setTimeout(() => onAnswer(isRight), isRight ? pauseRight : pauseWrong);
   };
 
-  // Tangentbord: 1–4 väljer alternativ, Enter går vidare direkt
+  // Tangentbord: 1–4 väljer alternativ (handalfabetet: bokstavens tangent), Enter går vidare direkt
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const n = Number(e.key);
-      if (!picked && n >= 1 && n <= choices.length) choose(choices[n - 1].id);
+      const typed = letters && e.key.length === 1 ? choices.find((c) => c.word.toLowerCase() === e.key.toLowerCase()) : undefined;
+      if (!picked && typed) choose(typed.id);
+      else if (!picked && !letters && n >= 1 && n <= choices.length) choose(choices[n - 1].id);
       else if (picked && e.key === 'Enter') {
         clearTimeout(timer.current);
         onAnswer(correct);
@@ -82,20 +88,26 @@ export function ChoiceStep({
         maskMouth={maskMouth}
       />
       <h2 className="step__question">Vilket ord är det?</h2>
-      <div className="choices">
+      <div className={letters ? 'letter-grid' : 'choices'}>
         {choices.map((c, i) => {
           const state = !picked ? '' : c.id === word.id ? 'is-right' : c.id === picked ? 'is-wrong' : 'is-faded';
           return (
             <button
               key={c.id}
               type="button"
-              className={`choice ${state}`}
+              className={`${letters ? 'letter-grid__key' : 'choice'} ${state}`}
               disabled={!!picked}
               onClick={() => choose(c.id)}
-              aria-keyshortcuts={String(i + 1)}
+              aria-keyshortcuts={letters ? c.word : String(i + 1)}
             >
-              <span className="choice__word">{c.word}</span>
-              {c.description && <span className="choice__desc">{c.description}</span>}
+              {letters ? (
+                c.word
+              ) : (
+                <>
+                  <span className="choice__word">{c.word}</span>
+                  {c.description && <span className="choice__desc">{c.description}</span>}
+                </>
+              )}
             </button>
           );
         })}
