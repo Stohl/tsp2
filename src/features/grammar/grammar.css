@@ -429,6 +429,24 @@
   margin-bottom: 8px;
 }
 
+.gr-step__hint {
+  justify-self: center;
+  margin: 0 auto 8px;
+  width: fit-content;
+  padding: 4px 14px;
+  border-radius: var(--r-pill);
+  background: var(--ultra-soft);
+  color: var(--ultra);
+  font-weight: 700;
+}
+
+.gr-step__meaning {
+  text-align: center;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-bottom: 10px;
+}
+
 .gr-choice {
   min-height: 60px;
 }
@@ -441,6 +459,14 @@
 
 .gr-choices--list {
   grid-template-columns: minmax(0, 1fr);
+}
+
+.gr-choices--numbers {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.gr-choices--numbers .gr-choice__text {
+  font-size: var(--t-xl);
 }
 
 .gr-choices--list .gr-choice {

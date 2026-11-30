@@ -9,7 +9,7 @@ import { useTapGuard } from '../../components/useTapGuard';
 import { SessionTop } from '../practice/PracticePage';
 import { SessionResults } from '../practice/SessionResults';
 import { lessonById } from './content';
-import { buildQuestions, formCandidates, sameOrder, usableForm } from './exercises';
+import { buildQuestions, sameOrder, usableForm } from './exercises';
 import { cleanSentence } from './examples';
 import { ClipVideo, SignSequence } from './media';
 import { useGrammar } from './store';
@@ -46,9 +46,9 @@ function Runner({ lesson }: { lesson: Lesson }) {
     const tasks = exercise.tasks;
     const phrases = tasks.some((t) => t.type === 'phrase') ? await loadPhrases() : [];
     const forms = new Map<string, string>();
-    if (tasks.some((t) => t.type === 'form')) {
-      const ids = formCandidates(lib, rng, 28);
-      const details = await Promise.all(ids.map((wid) => loadWordDetails(wid).then((d) => [wid, d.form] as const)));
+    const formIds = tasks.flatMap((t) => (t.type === 'form' ? t.pool : []));
+    if (formIds.length > 0) {
+      const details = await Promise.all(formIds.map((wid) => loadWordDetails(wid).then((d) => [wid, d.form] as const)));
       for (const [wid, form] of details) if (usableForm(form)) forms.set(wid, form);
     }
     return buildQuestions(tasks, { lib, phrases, forms, rng });
@@ -201,7 +201,7 @@ function QuestionStep({
             <QuestionMedia q={q} answered={answered} />
           </div>
           <h2 className="step__question">{q.prompt}</h2>
-          <div className={`choices${q.options.some((o) => o.length > 22) ? ' gr-choices--list' : ''}`}>
+          <div className={`choices${choicesLayout(q.options)}`}>
             {q.options.map((option, i) => {
               const state = !answered ? '' : option === q.answer ? 'is-right' : option === given.given ? 'is-wrong' : 'is-faded';
               return (
@@ -251,13 +251,20 @@ function QuestionMedia({ q, answered }: { q: Question; answered: boolean }) {
       const word = lib.byId.get(q.wordId);
       return (
         <>
+          {q.hint && <p className="gr-step__hint">{q.hint}</p>}
           {q.gloss && <p className="gr-step__gloss">{q.gloss}</p>}
           {word ? <Video src={word.video} loop paused={answered} label="Tecknet" /> : null}
         </>
       );
     }
     case 'clip':
-      return <ClipVideo clipId={q.clip} loop paused={answered} />;
+      // Översättningen visas från början: frågan gäller vad handen gör, inte vad meningen betyder
+      return (
+        <>
+          <p className="gr-step__meaning">’{CLIPS[q.clip].meaning}’</p>
+          <ClipVideo clipId={q.clip} loop paused={answered} />
+        </>
+      );
     case 'sequence':
       return <SignSequence signs={q.signs} loop hideGlosses={!answered} paused={answered} />;
     case 'phrase':
@@ -267,10 +274,17 @@ function QuestionMedia({ q, answered }: { q: Question; answered: boolean }) {
   }
 }
 
+/** Långa alternativ i en kolumn, korta tal på en rad */
+function choicesLayout(options: string[]): string {
+  if (options.every((o) => o.length <= 2)) return ' gr-choices--numbers';
+  return options.some((o) => o.length > 22) ? ' gr-choices--list' : '';
+}
+
 /** Det som visas efter svaret: meningen i text, klippets översättning eller glosorna. */
 function Reveal({ q }: { q: Question }) {
   if (q.kind === 'phrase') return <p className="gr-reveal">’{cleanSentence(q.text)}’</p>;
-  if (q.kind === 'clip') return <p className="gr-reveal">’{CLIPS[q.clip].meaning}’</p>;
+  if (q.kind === 'clip') return <p className="gr-reveal gr-reveal--gloss">{CLIPS[q.clip].gloss}</p>;
+  if (q.kind === 'sign' && q.reveal) return <p className="gr-reveal">’{q.reveal}’</p>;
   if (q.kind === 'sequence') return <p className="gr-reveal gr-reveal--gloss">{q.signs.map((s) => s.gloss).join(' ')}</p>;
   return null;
 }

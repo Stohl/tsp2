@@ -11,6 +11,9 @@ import {
   buildQuestions,
   buildTask,
   isSingleSentence,
+  numberSigns,
+  numberValue,
+  PLAIN_NUMBERS,
   phraseCategory,
   sameOrder,
   scramble,
@@ -49,6 +52,8 @@ function signsInTask(task: Task): string[] {
       return task.items.flatMap((i) => i.signs.map((s) => s.id));
     case 'classify':
       return task.items.flatMap((i) => ('id' in i ? [i.id] : []));
+    case 'form':
+      return task.pool;
     default:
       return [];
   }
@@ -102,15 +107,36 @@ describe('grammatikens innehåll', () => {
     }
   });
 
-  it('har ämnen med minst fyra olika ord för sifferövningen', () => {
+  it('har siffertecken 1–5 i varje ämne i sifferövningen', () => {
     for (const task of allTasks) {
-      if (task.type !== 'subjectMeaning') continue;
-      for (const name of task.subjects) {
-        const index = lib.subjects.indexOf(name);
-        expect(index, name).toBeGreaterThanOrEqual(0);
-        const words = new Set((lib.wordsBySubject.get(index) ?? []).map((w) => w.word.toLowerCase()));
-        expect(words.size, name).toBeGreaterThanOrEqual(4);
+      if (task.type !== 'count') continue;
+      for (const [name] of task.subjects) {
+        expect(lib.subjects.indexOf(name), name).toBeGreaterThanOrEqual(0);
+        expect(numberSigns(lib, name).length, name).toBeGreaterThan(0);
       }
+    }
+    for (const [id, value] of PLAIN_NUMBERS) expect(numberValue(lib.byId.get(id)!.word), id).toBe(value);
+  });
+
+  it('läser talet ur siffertecknens ord', () => {
+    expect(numberValue('fem kronor')).toBe(5);
+    expect(numberValue('tredje plats')).toBe(3);
+    expect(numberValue('för ett år sedan')).toBe(1);
+    expect(numberValue('andra våningen')).toBe(2);
+    expect(numberValue('klockan elva')).toBeNull();
+    expect(numberValue('sex kronor')).toBeNull();
+    expect(numberValue('ungefär klockan ett')).toBeNull();
+    expect(numberValue('var tredje vecka')).toBeNull();
+    expect(numberValue('vart femte år')).toBeNull();
+    expect(numberValue('kvart i')).toBeNull();
+  });
+
+  it('har formbeskrivningar för alla tecken i handformsövningen', () => {
+    for (const task of allTasks) {
+      if (task.type !== 'form') continue;
+      const forms = task.pool.map((id) => details(id).f);
+      expect(forms.filter((f) => !usableForm(f))).toEqual([]);
+      expect(new Set(forms).size).toBe(forms.length);
     }
   });
 
@@ -124,12 +150,12 @@ describe('grammatikens innehåll', () => {
 
 describe('grammatikens övningar', () => {
   const forms = new Map<string, string>();
-  for (const w of lib.lists
-    .filter((l) => l.difficulty === 'nyborjare')
-    .flatMap((l) => l.wordIds)
-    .slice(0, 40)) {
-    const f = details(w).f;
-    if (usableForm(f)) forms.set(w, f);
+  for (const task of allTasks) {
+    if (task.type !== 'form') continue;
+    for (const id of task.pool) {
+      const f = details(id).f;
+      if (usableForm(f)) forms.set(id, f);
+    }
   }
 
   it('bygger frågor till varje lektion med övning, med rätt svar bland alternativen', () => {
@@ -138,7 +164,7 @@ describe('grammatikens övningar', () => {
         if (!lesson.exercise) continue;
         const ctx: ExerciseContext = { lib, phrases, forms, rng: seededRng(seed) };
         const questions = buildQuestions(lesson.exercise.tasks, ctx);
-        const expected = lesson.exercise.tasks.reduce((n, t) => n + t.count, 0);
+        const expected = lesson.exercise.tasks.reduce((n, t) => n + t.count + (t.type === 'count' ? t.plain : 0), 0);
         expect(questions.length, lesson.id).toBe(expected);
         for (const q of questions) {
           if (q.kind === 'order') {

@@ -73,21 +73,29 @@ export interface OrderItem {
 /**
  * En del av en övning. En omgång blandar delarna och tar count frågor från varje.
  *  signMeaning    – se ett tecken, välj betydelse bland tecknen i pool
- *  subjectMeaning – se ett tecken ur ett av lexikonets ämnen (t.ex. Siffror / Klocka), välj bland samma ämne
+ *  count          – hur många? Ett siffertecken (talet inbyggt), svara med talet 1–5. Vad tecknet handlar om står
+ *                   ovanför videon, så det enda man behöver se är handformen
  *  sequence       – se en glosmening tecken för tecken, välj betydelse
  *  order          – lägg tecknen i rätt ordning för en svensk mening
  *  classify       – se ett tecken eller klipp, välj kategori
- *  form           – se ett tecken, välj lexikonets formbeskrivning
+ *  form           – se ett tecken ur pool, välj lexikonets formbeskrivning
  *  wordClass      – se ett tecken, välj ordklass enligt lexikonet
  *  phrase         – se en mening ur lexikonet: nekad eller inte / vilken satstyp
  */
 export type Task =
   | { type: 'signMeaning'; question: string; pool: { id: string; label: string }[]; count: number }
-  | { type: 'subjectMeaning'; subjects: string[]; count: number }
+  | {
+      type: 'count';
+      /** Antal frågor med de vanliga räkneorden ETT–FEM först, så att man ser handformerna */
+      plain: number;
+      /** Lexikonets ämne och texten som visas ovanför videon, t.ex. ['Siffror / Kronor', 'Kronor'] */
+      subjects: [subject: string, label: string][];
+      count: number;
+    }
   | { type: 'sequence'; items: SequenceItem[]; count: number }
   | { type: 'order'; items: OrderItem[]; count: number }
   | { type: 'classify'; question: string; options: string[]; items: ClassifyItem[]; count: number }
-  | { type: 'form'; count: number }
+  | { type: 'form'; pool: string[]; count: number }
   | { type: 'wordClass'; count: number }
   | { type: 'phrase'; kind: PhraseKind; count: number };
 
@@ -120,7 +128,18 @@ interface QuestionBase {
 }
 
 export type Question =
-  | (QuestionBase & { kind: 'sign'; wordId: string; gloss?: string; options: string[]; answer: string; explain?: string })
+  | (QuestionBase & {
+      kind: 'sign';
+      wordId: string;
+      /** Visas stort ovanför videon */
+      gloss?: string;
+      /** Visas litet ovanför videon, t.ex. "Klockslag" */
+      hint?: string;
+      /** Visas efter svaret, t.ex. "klockan fem" */
+      reveal?: string;
+      options: string[];
+      answer: string;
+    })
   | (QuestionBase & { kind: 'clip'; clip: string; options: string[]; answer: string })
   | (QuestionBase & { kind: 'sequence'; signs: SignRef[]; options: string[]; answer: string })
   | (QuestionBase & { kind: 'phrase'; video: string; text: string; options: string[]; answer: string })
