@@ -936,6 +936,11 @@
   color: var(--ink-2);
 }
 
+.alphabet__watch {
+  width: 100%;
+  margin-bottom: 10px;
+}
+
 .alphabet__actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -952,6 +957,70 @@
   font-size: var(--t-s);
   color: var(--ink-2);
   font-variant-numeric: tabular-nums;
+}
+
+/* Handalfabetet A–Ö: bokstaven står stor över videon, på sidan där händerna inte är */
+.alphabet-player {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.alphabet-player__stage {
+  position: relative;
+  container-type: inline-size;
+}
+
+.alphabet-player__letter {
+  position: absolute;
+  right: 7%;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 24cqw;
+  font-weight: 700;
+  line-height: 1;
+  color: rgb(255 255 255 / 0.8);
+  text-shadow: 0 2px 14px rgb(0 0 0 / 0.35);
+  pointer-events: none;
+}
+
+.alphabet-player__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.alphabet-player__play {
+  min-width: 130px;
+}
+
+.alphabet-player__controls .icon-btn:disabled {
+  opacity: 0.35;
+}
+
+.alphabet-player__strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+
+.alphabet-player__strip button {
+  min-width: 38px;
+  height: 38px;
+  padding: 0 6px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-s);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-weight: 650;
+}
+
+.alphabet-player__strip button[aria-pressed='true'] {
+  background: var(--ultra);
+  border-color: var(--ultra);
+  color: var(--on-ultra);
 }
 
 .spell-settings {

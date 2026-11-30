@@ -142,9 +142,9 @@ export function buildListSession(lib: Library, wordIds: string[], rng: Rng = Mat
   return shuffle(unique, rng);
 }
 
-/** Handalfabetet (från Bokstavering): alla bokstäver i bokstavsordning, A–Ö. */
-export function buildAlphabetSession(lib: Library): Word[] {
-  return [...lib.alphabet];
+/** Handalfabetet (från Bokstavering): alla bokstäver i slumpad ordning. */
+export function buildAlphabetSession(lib: Library, rng: Rng = Math.random): Word[] {
+  return shuffle(lib.alphabet, rng);
 }
 
 /**

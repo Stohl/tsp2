@@ -124,9 +124,13 @@ export function Video({
     else restart();
   };
 
-  // Pausa utifrån, t.ex. när man har svarat
+  // Pausa utifrån, t.ex. när man har svarat, och spela vidare när pausen släpps
+  const wasPaused = useRef(paused);
   useEffect(() => {
-    if (paused) ref.current?.pause();
+    const v = ref.current;
+    if (paused) v?.pause();
+    else if (wasPaused.current) v?.play().catch(() => undefined);
+    wasPaused.current = paused;
   }, [paused, key]);
 
   // Starta om utifrån när restartToken ändras

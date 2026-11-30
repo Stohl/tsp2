@@ -105,8 +105,13 @@ describe('handalfabetet', () => {
     ],
   );
 
-  it('tar alla bokstäver i svensk bokstavsordning', () => {
-    expect(buildAlphabetSession(l).map((w) => w.word)).toEqual(['A', 'B', 'I', 'Å', 'Ö']);
+  it('har bokstäverna i svensk bokstavsordning, och övningen tar alla i slumpad ordning', () => {
+    expect(l.alphabet.map((w) => w.word)).toEqual(['A', 'B', 'I', 'Å', 'Ö']);
+    expect(
+      buildAlphabetSession(l)
+        .map((w) => w.word)
+        .sort((a, b) => a.localeCompare(b, 'sv')),
+    ).toEqual(['A', 'B', 'I', 'Å', 'Ö']);
   });
 
   it('tar bort bokstäverna ur ordlistorna, och listor som blir tomma', () => {

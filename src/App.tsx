@@ -13,6 +13,7 @@ import { WelcomePage } from './features/home/WelcomePage';
 import { PracticePage } from './features/practice/PracticePage';
 import { SpellingPage } from './features/spelling/SpellingPage';
 import { SpellingSession } from './features/spelling/SpellingSession';
+import { AlphabetPlayer } from './features/spelling/AlphabetPlayer';
 import { SentencesPage } from './features/sentences/SentencesPage';
 import { SentenceSession } from './features/sentences/SentenceSession';
 import { StoriesPage } from './features/stories/StoriesPage';
@@ -82,7 +83,7 @@ function Splash() {
 }
 
 /** Vyer där navigeringen göms så att övningen får hela skärmen. */
-const FOCUS_ROUTES = ['/ova/:mode', '/bokstavering/:speed/:range', '/meningar/:level', '/berattelser/:id', '/tecken/:id', '/valkommen'];
+const FOCUS_ROUTES = ['/ova/:mode', '/bokstavering/alfabetet', '/bokstavering/:speed/:range', '/meningar/:level', '/berattelser/:id', '/tecken/:id', '/valkommen'];
 
 const NAV: { to: string; label: string; icon: IconName; match: string[] }[] = [
   { to: '/', label: 'Öva', icon: 'practice', match: ['/', '/bokstavering/*', '/meningar/*', '/berattelser/*', '/tecken/*', '/lekrummet/*', '/delad'] },
@@ -128,6 +129,7 @@ function Shell() {
         <Route path="/valkommen" element={<WelcomePage />} />
         <Route path="/ova/:mode" element={<PracticePage />} />
         <Route path="/bokstavering" element={<SpellingPage />} />
+        <Route path="/bokstavering/alfabetet" element={<AlphabetPlayer />} />
         <Route path="/bokstavering/:speed/:range" element={<SpellingSession />} />
         <Route path="/meningar" element={<SentencesPage />} />
         <Route path="/meningar/:level" element={<SentenceSession />} />

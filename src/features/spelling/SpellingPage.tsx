@@ -25,7 +25,10 @@ export function SpellingPage() {
         <h2 id="alphabet-title" className="alphabet__title">
           Handalfabetet
         </h2>
-        <p className="alphabet__text">Alla {alphabetCount} bokstäver i ordning, från A till Ö.</p>
+        <p className="alphabet__text">Titta på alla {alphabetCount} bokstäver från A till Ö, eller öva på dem i slumpad ordning.</p>
+        <Link to="/bokstavering/alfabetet" className="btn btn--quiet alphabet__watch">
+          <Icon name="play" size={16} /> Titta på hela alfabetet
+        </Link>
         <div className="alphabet__actions">
           <div className="alphabet__action">
             <Link to="/ova/teckna?handalfabet" className="btn">
