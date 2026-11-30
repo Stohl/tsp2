@@ -26,7 +26,7 @@
   height: calc(var(--nav-h) + env(safe-area-inset-bottom));
   padding: 6px 8px env(safe-area-inset-bottom);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   background: color-mix(in srgb, var(--surface) 92%, transparent);
   backdrop-filter: blur(14px);
   border-top: 1px solid var(--line);
@@ -51,6 +51,17 @@
 
 .nav__link[aria-current='page'] {
   color: var(--ultra);
+}
+
+/* Fem menyval: på de smalaste skärmarna får etiketterna lite mindre text så att de inte går ihop */
+@media (max-width: 360px) {
+  .nav {
+    padding-inline: 4px;
+  }
+
+  .nav__link {
+    font-size: 11px;
+  }
 }
 
 .nav__link[aria-current='page'] .nav__icon {
