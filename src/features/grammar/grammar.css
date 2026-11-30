@@ -461,6 +461,14 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+.gr-choices--numbers {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.gr-choices--numbers .gr-choice__text {
+  font-size: var(--t-xl);
+}
+
 .gr-choices--list .gr-choice {
   justify-items: start;
   text-align: left;

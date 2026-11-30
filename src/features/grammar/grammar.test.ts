@@ -12,6 +12,8 @@ import {
   buildTask,
   isSingleSentence,
   numberSigns,
+  numberValue,
+  PLAIN_NUMBERS,
   phraseCategory,
   sameOrder,
   scramble,
@@ -105,16 +107,28 @@ describe('grammatikens innehåll', () => {
     }
   });
 
-  it('har sifferämnen med tecken som innehåller ett tal', () => {
+  it('har siffertecken 1–5 i varje ämne i sifferövningen', () => {
     for (const task of allTasks) {
-      if (task.type !== 'subjectMeaning') continue;
+      if (task.type !== 'count') continue;
       for (const [name] of task.subjects) {
         expect(lib.subjects.indexOf(name), name).toBeGreaterThanOrEqual(0);
-        const words = numberSigns(lib, name);
-        expect(words.length, name).toBeGreaterThanOrEqual(task.mode === 'number' ? 4 : 1);
-        for (const w of words) expect(w.word).not.toMatch(/^(kvart i|minut|gång|förra veckan|nästa vecka)$|^ungefär|^var /);
+        expect(numberSigns(lib, name).length, name).toBeGreaterThan(0);
       }
     }
+    for (const [id, value] of PLAIN_NUMBERS) expect(numberValue(lib.byId.get(id)!.word), id).toBe(value);
+  });
+
+  it('läser talet ur siffertecknens ord', () => {
+    expect(numberValue('fem kronor')).toBe(5);
+    expect(numberValue('tredje plats')).toBe(3);
+    expect(numberValue('för ett år sedan')).toBe(1);
+    expect(numberValue('andra våningen')).toBe(2);
+    expect(numberValue('klockan elva')).toBeNull();
+    expect(numberValue('sex kronor')).toBeNull();
+    expect(numberValue('ungefär klockan ett')).toBeNull();
+    expect(numberValue('var tredje vecka')).toBeNull();
+    expect(numberValue('vart femte år')).toBeNull();
+    expect(numberValue('kvart i')).toBeNull();
   });
 
   it('har formbeskrivningar för alla tecken i handformsövningen', () => {
@@ -150,7 +164,7 @@ describe('grammatikens övningar', () => {
         if (!lesson.exercise) continue;
         const ctx: ExerciseContext = { lib, phrases, forms, rng: seededRng(seed) };
         const questions = buildQuestions(lesson.exercise.tasks, ctx);
-        const expected = lesson.exercise.tasks.reduce((n, t) => n + t.count, 0);
+        const expected = lesson.exercise.tasks.reduce((n, t) => n + t.count + (t.type === 'count' ? t.plain : 0), 0);
         expect(questions.length, lesson.id).toBe(expected);
         for (const q of questions) {
           if (q.kind === 'order') {

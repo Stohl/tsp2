@@ -394,46 +394,55 @@ export const LESSONS: Lesson[] = [
     id: 'siffror',
     chapter: 'tecken',
     title: 'Siffror i tecken',
-    summary: 'En siffra kan byggas in i tecknet: klockan fem, för två år sedan, vi tre.',
+    summary: 'Ett tal kan byggas in i ett annat tecken: klockan fem, tre kronor, vi tre.',
     isof: [['teckenbildning/lexikala-tecken/bildningssatt-for-lexikala-tecken/siffertecken', 'Siffertecken']],
     sections: [
       {
         text: [
-          'Siffertecken är dels tecknen för räkneorden – TRE, TIO, FÖRSTA – dels tecken där ett tal är inbyggt. Handformen för talet, oftast ett till åtta, sätts ihop med rörelsen från ett annat tecken. Resultatet är ett nytt tecken som visar antalet.',
+          'Räkneorden har var sin handform. Ofta syns talet direkt: handen visar lika många fingrar.',
+          'Handformen för ett tal kan sedan sättas ihop med rörelsen från ett annat tecken. Då blir det ett nytt tecken, där talet är inbyggt. Det kallas siffertecken.',
         ],
         examples: [
-          { type: 'sign', id: '01088', gloss: 'KLOCKAN-FEM', meaning: 'klockan fem' },
-          { type: 'sign', id: '01182', gloss: 'FEM-KRONOR', meaning: 'fem kronor' },
-          { type: 'sign', id: '01580', gloss: 'FÖR-TVÅ-ÅR-SEDAN', meaning: 'för två år sedan' },
-          { type: 'sign', id: '01337', gloss: 'OM-TVÅ-VECKOR', meaning: 'om två veckor' },
+          { type: 'sign', id: '11879', gloss: 'TVÅ', meaning: 'två' },
+          { type: 'sign', id: '11882', gloss: 'FEM', meaning: 'fem' },
+        ],
+      },
+      {
+        heading: 'Så byggs de ihop',
+        text: ['Titta på handen i det första tecknet och sedan i det andra. Handformen är densamma – det är rörelsen som är ny.'],
+        examples: [
+          { type: 'sequence', signs: [s('11882', 'FEM'), s('01088', 'KLOCKAN-FEM')], meaning: 'fem → klockan fem' },
+          { type: 'sequence', signs: [s('11879', 'TVÅ'), s('01580', 'FÖR-TVÅ-ÅR-SEDAN')], meaning: 'två → för två år sedan' },
+          { type: 'sequence', signs: [s('11880', 'TRE'), s('01206', 'TREDJE-PLATS')], meaning: 'tre → tredje plats' },
         ],
       },
       {
         heading: 'Var syns talen?',
         text: [
-          'Det är särskilt vanligt i tidsuttryck – år, månader, veckor, dagar och timmar, bakåt och framåt i tiden. Men talet byggs också in i tecken för klockslag, kronor, gånger, placeringar, våningar och nummer. Det kan till och med byggas in i pronomen: VI-TRE, DE-FYRA.',
+          'Talet byggs in i tecken för klockslag, kronor, gånger, placeringar och våningar, och i tidsuttryck: år, månader, veckor, dagar och timmar, bakåt och framåt i tiden. Det kan till och med byggas in i pronomen: VI-TRE, DE-FYRA.',
         ],
         examples: [
-          { type: 'sign', id: '01206', gloss: 'TREDJE-PLATS', meaning: 'tredje plats' },
+          { type: 'sign', id: '01182', gloss: 'FEM-KRONOR', meaning: 'fem kronor' },
+          { type: 'sign', id: '01337', gloss: 'OM-TVÅ-VECKOR', meaning: 'om två veckor' },
           { type: 'sign', id: '17819', gloss: 'VI-TRE', meaning: 'vi tre' },
         ],
       },
       {
         heading: 'Samma handform, olika betydelse',
         text: [
-          'Tecken med samma handform skiljs åt av rörelsen. Med handformen för ett kan man säga ett, första plats, klockan ett eller en krona – rörelsen avgör vilket. Siffertecken kan också riktas mot en plats i rummet, precis som pronomen.',
+          'Med samma handform kan man alltså säga många saker. Handformen för ett finns i ett, första plats, klockan ett och en krona – rörelsen avgör vilket. Siffertecken kan också riktas mot en plats i rummet, precis som pronomen.',
         ],
       },
     ],
     exercise: {
-      title: 'Rörelsen och talet',
+      title: 'Hur många?',
       intro:
-        'Två saker i taget. Först rörelsen: handlar tecknet om klockslag, kronor eller veckor? Sedan talet: vad tecknet handlar om står ovanför videon, och du väljer vilket tal.',
+        'Du behöver inte kunna tecknen. Titta på handen och räkna – talet syns i handformen. Vad tecknet handlar om står ovanför videon.',
       tasks: [
         {
-          type: 'subjectMeaning',
-          mode: 'kind',
-          count: 5,
+          type: 'count',
+          plain: 3,
+          count: 7,
           subjects: [
             ['Siffror / Klocka', 'Klockslag'],
             ['Siffror / Kronor', 'Kronor'],
@@ -443,18 +452,6 @@ export const LESSONS: Lesson[] = [
             ['Siffror / Gånger', 'Antal gånger'],
             ['Siffror / Våning', 'Våning'],
             ['Siffror / Timmar', 'Timmar'],
-          ],
-        },
-        {
-          type: 'subjectMeaning',
-          mode: 'number',
-          count: 5,
-          subjects: [
-            ['Siffror / Klocka', 'Klockslag'],
-            ['Siffror / Kronor', 'Kronor'],
-            ['Siffror / Placering', 'Placering'],
-            ['Siffror / Våning', 'Våning'],
-            ['Siffror / Gånger', 'Antal gånger'],
           ],
         },
       ],

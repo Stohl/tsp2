@@ -201,7 +201,7 @@ function QuestionStep({
             <QuestionMedia q={q} answered={answered} />
           </div>
           <h2 className="step__question">{q.prompt}</h2>
-          <div className={`choices${q.options.some((o) => o.length > 22) ? ' gr-choices--list' : ''}`}>
+          <div className={`choices${choicesLayout(q.options)}`}>
             {q.options.map((option, i) => {
               const state = !answered ? '' : option === q.answer ? 'is-right' : option === given.given ? 'is-wrong' : 'is-faded';
               return (
@@ -272,6 +272,12 @@ function QuestionMedia({ q, answered }: { q: Question; answered: boolean }) {
     default:
       return null;
   }
+}
+
+/** Långa alternativ i en kolumn, korta tal på en rad */
+function choicesLayout(options: string[]): string {
+  if (options.every((o) => o.length <= 2)) return ' gr-choices--numbers';
+  return options.some((o) => o.length > 22) ? ' gr-choices--list' : '';
 }
 
 /** Det som visas efter svaret: meningen i text, klippets översättning eller glosorna. */

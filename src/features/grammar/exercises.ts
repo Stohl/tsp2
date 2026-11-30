@@ -48,8 +48,8 @@ export function buildTask(task: Task, ctx: ExerciseContext): Question[] {
   switch (task.type) {
     case 'signMeaning':
       return signMeaning(task.question, task.pool, task.count, ctx);
-    case 'subjectMeaning':
-      return task.mode === 'kind' ? subjectKind(task.subjects, task.count, ctx) : subjectNumber(task.subjects, task.count, ctx);
+    case 'count':
+      return countQuestions(task.plain, task.subjects, task.count, ctx);
     case 'sequence':
       return shuffle(task.items, ctx.rng)
         .slice(0, task.count)
@@ -134,76 +134,94 @@ function signMeaning(question: string, pool: { id: string; label: string }[], co
     });
 }
 
-/** Ord som innehåller ett tal, t.ex. "klockan fem", "tredje plats" – inte "kvart i" eller "förra veckan". */
-const NUMBER_WORD =
-  /\b(en|ett|två|tre|fyra|fem|sex|sju|åtta|nio|tio|elva|tolv|första|andra|tredje|fjärde|femte|sjätte|sjunde|åttonde)\b/i;
+/** Räkneorden ETT–FEM i lexikonet: ord-id och tal. */
+export const PLAIN_NUMBERS: [id: string, value: number][] = [
+  ['02852', 1],
+  ['11879', 2],
+  ['11880', 3],
+  ['11881', 4],
+  ['11882', 5],
+];
 
-/** Sifferteckenen i ett av lexikonets ämnen, ett per ordtext och bara de som innehåller ett tal. */
+export const COUNT_OPTIONS = ['1', '2', '3', '4', '5'];
+
+const NUMBER_VALUES: Record<string, number> = {
+  en: 1,
+  ett: 1,
+  första: 1,
+  två: 2,
+  andra: 2,
+  tre: 3,
+  tredje: 3,
+  fyra: 4,
+  fjärde: 4,
+  fem: 5,
+  femte: 5,
+};
+
+/**
+ * Talet 1–5 i ett siffertecken, läst ur ordet: "fem kronor" → 5, "tredje plats" → 3. Null för större tal, för ord utan
+ * tal och för ungefärliga klockslag och upprepningar ("var tredje vecka"), där handformen inte bara visar talet.
+ */
+export function numberValue(word: string): number | null {
+  if (/^(ungefär|vart? |varannan|varje)/i.test(word)) return null;
+  // Ordvis och inte med \b, som inte räknar å, ä och ö som bokstäver
+  const found = new Set(
+    word
+      .toLowerCase()
+      .split(/[^\p{L}]+/u)
+      .flatMap((token) => (token in NUMBER_VALUES ? [NUMBER_VALUES[token]] : [])),
+  );
+  return found.size === 1 ? [...found][0] : null;
+}
+
+/** Sifferteckenen 1–5 i ett av lexikonets ämnen, ett per ordtext. */
 export function numberSigns(lib: Library, subject: string): Word[] {
   const index = lib.subjects.indexOf(subject);
   const words = index >= 0 ? (lib.wordsBySubject.get(index) ?? []) : [];
-  // Inte ungefärliga klockslag eller upprepningar ("var tredje vecka"): där är det mer än talet som ändras
-  const plain = (w: Word) => NUMBER_WORD.test(w.word) && !/^(ungefär|var |varannan|varje)/i.test(w.word);
-  return uniqueByText(words.filter((w) => plain(w) && !lib.letterIds.has(w.id)));
+  return uniqueByText(words.filter((w) => numberValue(w.word) !== null && !lib.letterIds.has(w.id)));
 }
 
-/** Vad handlar tecknet om – klockslag, kronor, veckor …? Talet spelar ingen roll, bara rörelsen. */
-function subjectKind(subjects: [string, string][], count: number, ctx: ExerciseContext): Question[] {
-  const groups = subjects
-    .map(([name, label]) => ({ label, words: numberSigns(ctx.lib, name) }))
-    .filter((g) => g.words.length > 0);
-  if (groups.length < 4) return [];
-  const labels = groups.map((g) => g.label);
-  // Ett tecken per ämne i tur och ordning, så att det blir en jämn blandning
-  return shuffle(groups, ctx.rng)
-    .slice(0, count)
-    .map((group) => {
-      const target = shuffle(group.words, ctx.rng)[0];
-      const wrong = shuffle(
-        labels.filter((l) => l !== group.label),
-        ctx.rng,
-      ).slice(0, 3);
-      return {
-        kind: 'sign',
-        prompt: 'Vad handlar tecknet om?',
-        label: target.word,
-        wordId: target.id,
-        reveal: target.word,
-        options: withAnswer(group.label, wrong, ctx.rng),
-        answer: group.label,
-      };
-    });
-}
+/**
+ * Hur många? Först några av räkneorden ETT–FEM, sedan siffertecken ur olika ämnen. Ämnet står ovanför videon, och
+ * svaret är bara talet – man behöver inte kunna tecknen för klockslag eller kronor, bara se handformen.
+ */
+function countQuestions(plain: number, subjects: [string, string][], count: number, ctx: ExerciseContext): Question[] {
+  const question = (wordId: string, value: number, hint: string): Question => {
+    const word = ctx.lib.byId.get(wordId)!;
+    return {
+      kind: 'sign',
+      prompt: 'Hur många?',
+      label: word.word,
+      hint,
+      reveal: word.word,
+      wordId,
+      options: COUNT_OPTIONS,
+      answer: String(value),
+    };
+  };
+  const out = shuffle(
+    PLAIN_NUMBERS.filter(([id]) => ctx.lib.byId.has(id)),
+    ctx.rng,
+  )
+    .slice(0, plain)
+    .map(([id, value]) => question(id, value, 'Ett tal'));
 
-/** Ämnet står ovanför videon (t.ex. "Klockslag"), så det som ska läsas av är talet. */
-function subjectNumber(subjects: [string, string][], count: number, ctx: ExerciseContext): Question[] {
   const groups = shuffle(
-    subjects.map(([name, label]) => ({ label, words: numberSigns(ctx.lib, name) })).filter((g) => g.words.length >= 4),
+    subjects
+      .map(([name, label]) => ({ label, words: shuffle(numberSigns(ctx.lib, name), ctx.rng) }))
+      .filter((g) => g.words.length > 0),
     ctx.rng,
   );
-  if (groups.length === 0) return [];
-  const used = new Set<string>();
-  const out: Question[] = [];
-  for (let i = 0; out.length < count && i < count * 4; i++) {
-    const group = groups[i % groups.length];
-    const target = shuffle(group.words, ctx.rng).find((w) => !used.has(w.id));
-    if (!target) continue;
-    used.add(target.id);
-    const wrong = shuffle(
-      group.words.filter((w) => w.id !== target.id),
-      ctx.rng,
-    )
-      .slice(0, 3)
-      .map((w) => w.word);
-    out.push({
-      kind: 'sign',
-      prompt: 'Vad betyder tecknet?',
-      label: target.word,
-      hint: group.label,
-      wordId: target.id,
-      options: withAnswer(target.word, wrong, ctx.rng),
-      answer: target.word,
-    });
+  // Ett tecken per ämne i tur och ordning, så att det blir en blandning
+  for (let round = 0, added = 0; added < count && round < count; round++) {
+    for (const group of groups) {
+      if (added >= count) break;
+      const w = group.words[round];
+      if (!w) continue;
+      out.push(question(w.id, numberValue(w.word)!, group.label));
+      added++;
+    }
   }
   return out;
 }

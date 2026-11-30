@@ -73,8 +73,8 @@ export interface OrderItem {
 /**
  * En del av en övning. En omgång blandar delarna och tar count frågor från varje.
  *  signMeaning    – se ett tecken, välj betydelse bland tecknen i pool
- *  subjectMeaning – se ett tecken ur ett av lexikonets ämnen (t.ex. Siffror / Klocka). mode 'kind': välj vilket ämne
- *                   (klockslag, kronor …). mode 'number': ämnet står ovanför videon, välj bland tecknen i samma ämne
+ *  count          – hur många? Ett siffertecken (talet inbyggt), svara med talet 1–5. Vad tecknet handlar om står
+ *                   ovanför videon, så det enda man behöver se är handformen
  *  sequence       – se en glosmening tecken för tecken, välj betydelse
  *  order          – lägg tecknen i rätt ordning för en svensk mening
  *  classify       – se ett tecken eller klipp, välj kategori
@@ -84,7 +84,14 @@ export interface OrderItem {
  */
 export type Task =
   | { type: 'signMeaning'; question: string; pool: { id: string; label: string }[]; count: number }
-  | { type: 'subjectMeaning'; mode: 'kind' | 'number'; subjects: [subject: string, label: string][]; count: number }
+  | {
+      type: 'count';
+      /** Antal frågor med de vanliga räkneorden ETT–FEM först, så att man ser handformerna */
+      plain: number;
+      /** Lexikonets ämne och texten som visas ovanför videon, t.ex. ['Siffror / Kronor', 'Kronor'] */
+      subjects: [subject: string, label: string][];
+      count: number;
+    }
   | { type: 'sequence'; items: SequenceItem[]; count: number }
   | { type: 'order'; items: OrderItem[]; count: number }
   | { type: 'classify'; question: string; options: string[]; items: ClassifyItem[]; count: number }
