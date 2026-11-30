@@ -1065,8 +1065,8 @@
   gap: 8px;
 }
 
-.alphabet-player__play {
-  min-width: 130px;
+.alphabet-player__auto {
+  min-width: 168px;
 }
 
 .alphabet-player__controls .icon-btn:disabled {

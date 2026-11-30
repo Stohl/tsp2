@@ -9,14 +9,15 @@ import { SessionTop } from '../practice/PracticePage';
 /**
  * /bokstavering/alfabetet: hela handalfabetet, A–Ö, spelas upp bokstav för bokstav. Bokstaven står stor och
  * halvgenomskinlig över videon, så att man inte behöver titta bort från handen.
+ * Autospela på: nästa bokstav kommer när videon är slut, och efter Ö börjar den om på A.
+ * Autospela av: samma bokstav upprepas tills man byter. (Ingen paus, videorna är bara ett par sekunder.)
  */
 export function AlphabetPlayer() {
   const lib = useLibrary();
   const navigate = useNavigate();
   const letters = lib.alphabet;
   const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState(true);
-  const [finished, setFinished] = useState(false);
+  const [auto, setAuto] = useState(true);
   const [speed, setSpeed] = useState(1);
   /** Ökas när man väljer samma bokstav igen, så att den spelas från början */
   const [restart, setRestart] = useState(0);
@@ -27,24 +28,11 @@ export function AlphabetPlayer() {
     if (i < 0 || i > last) return;
     if (i === index) setRestart((r) => r + 1);
     setIndex(i);
-    setFinished(false);
-    setPlaying(true);
   };
 
-  const toggle = () => {
-    if (finished) go(0);
-    else setPlaying((p) => !p);
-  };
+  const onEnded = () => setIndex((i) => (i + 1) % letters.length);
 
-  const onEnded = () => {
-    if (index < last) setIndex(index + 1);
-    else {
-      setFinished(true);
-      setPlaying(false);
-    }
-  };
-
-  // Tangentbord: mellanslag spelar/pausar, pilarna byter bokstav
+  // Tangentbord: mellanslag slår på/av autospela, pilarna byter bokstav
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target instanceof HTMLElement ? e.target : null;
@@ -52,7 +40,7 @@ export function AlphabetPlayer() {
       // Mellanslag på en knapp trycker på knappen, som vanligt
       if (e.key === ' ' && !target?.closest('button, a')) {
         e.preventDefault();
-        toggle();
+        setAuto((a) => !a);
       } else if (e.key === 'ArrowRight') go(index + 1);
       else if (e.key === 'ArrowLeft') go(index - 1);
     };
@@ -70,9 +58,9 @@ export function AlphabetPlayer() {
         <Video
           src={letter.video}
           speed={speed}
-          paused={!playing}
+          loop={!auto}
           restartToken={restart}
-          onEnded={onEnded}
+          onEnded={auto ? onEnded : undefined}
           label={`Bokstaven ${letter.word}`}
         />
         <span className="video-letter" aria-hidden="true">
@@ -84,9 +72,14 @@ export function AlphabetPlayer() {
         <button type="button" className="icon-btn" aria-label="Föregående bokstav" disabled={index === 0} onClick={() => go(index - 1)}>
           <Icon name="back" />
         </button>
-        <button type="button" className="btn alphabet-player__play" onClick={toggle}>
-          <Icon name={finished ? 'replay' : playing ? 'pause' : 'play'} size={18} />
-          {finished ? 'Börja om' : playing ? 'Pausa' : 'Spela'}
+        <button
+          type="button"
+          className={`btn alphabet-player__auto${auto ? '' : ' btn--quiet'}`}
+          aria-pressed={auto}
+          onClick={() => setAuto((a) => !a)}
+        >
+          <Icon name={auto ? 'check' : 'replay'} size={18} />
+          {auto ? 'Autospela på' : 'Autospela av'}
         </button>
         <button type="button" className="icon-btn" aria-label="Nästa bokstav" disabled={index === last} onClick={() => go(index + 1)}>
           <Icon name="forward" />
