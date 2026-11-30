@@ -51,12 +51,15 @@ export function ChoiceStep({
   const letters = !!allChoices;
   const [picked, setPicked] = useState<string | null>(null);
   const [typed, setTyped] = useState('');
+  /** Handalfabetet: felaktiga bokstäver man har valt. Man går vidare först när man svarar rätt. */
+  const [missed, setMissed] = useState<string[]>([]);
   // Ny fråga utan att steget byts ut (handalfabetet): börja om
   const [stepWord, setStepWord] = useState(word.id);
   if (stepWord !== word.id) {
     setStepWord(word.id);
     setPicked(null);
     setTyped('');
+    setMissed([]);
   }
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const ready = useTapGuard(500, word.id);
@@ -69,13 +72,20 @@ export function ChoiceStep({
 
   const choiceLoop = useStore((s) => s.settings.choiceLoop);
   // Rätt svar: videon stannar. Fel svar: videon spelas igen från början och upprepas medan rätt svar visas.
-  const wrong = !!picked && picked !== word.id;
+  // Handalfabetet: videon upprepas alltid, och vid fel visas rätt bokstav tills man har svarat rätt.
+  const wrong = letters ? missed.length > 0 : !!picked && picked !== word.id;
 
   const choose = (id: string) => {
     if (picked || !ready()) return;
-    setPicked(id);
     const isRight = id === word.id;
-    timer.current = setTimeout(() => onAnswer(isRight), isRight ? pauseRight : pauseWrong);
+    if (letters && !isRight) {
+      setMissed((m) => (m.includes(id) ? m : [...m, id]));
+      return;
+    }
+    setPicked(id);
+    // Handalfabetet: rätt bara om första svaret var rätt
+    const firstTry = isRight && missed.length === 0;
+    timer.current = setTimeout(() => onAnswer(firstTry), isRight ? pauseRight : pauseWrong);
   };
 
   /** Textrutan: sista tecknet som skrevs är svaret */
@@ -132,7 +142,7 @@ export function ChoiceStep({
       else if (!picked && !letters && n >= 1 && n <= choices.length) choose(choices[n - 1].id);
       else if (picked && e.key === 'Enter') {
         clearTimeout(timer.current);
-        onAnswer(correct);
+        onAnswer(letters ? correct && missed.length === 0 : correct);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -143,8 +153,8 @@ export function ChoiceStep({
     <div className={`step${letters ? ' step--letters' : ''}`}>
       <SignVideo
         word={word}
-        loop={choiceLoop || wrong}
-        paused={!!picked && !wrong}
+        loop={letters || choiceLoop || wrong}
+        paused={letters ? !!picked : !!picked && !wrong}
         restartToken={wrong ? 1 : 0}
         withVariants={withVariants}
         maskMouth={maskMouth}
@@ -154,7 +164,7 @@ export function ChoiceStep({
       {keyboard ? (
         <input
           ref={input}
-          className={`letter-input${picked ? (correct ? ' is-right' : ' is-wrong') : ''}`}
+          className={`letter-input${correct ? ' is-right' : typed && wrong ? ' is-wrong' : ''}`}
           type="text"
           value={typed}
           onChange={onType}
@@ -170,7 +180,21 @@ export function ChoiceStep({
       ) : (
         <div className={letters ? 'letter-grid' : 'choices'}>
           {choices.map((c, i) => {
-            const state = !picked ? '' : c.id === word.id ? 'is-right' : c.id === picked ? 'is-wrong' : 'is-faded';
+            const state = letters
+              ? c.id === word.id && (picked || wrong)
+                ? 'is-right'
+                : missed.includes(c.id)
+                  ? 'is-wrong'
+                  : picked
+                    ? 'is-faded'
+                    : ''
+              : !picked
+                ? ''
+                : c.id === word.id
+                  ? 'is-right'
+                  : c.id === picked
+                    ? 'is-wrong'
+                    : 'is-faded';
             return (
               <button
                 key={c.id}
@@ -196,6 +220,12 @@ export function ChoiceStep({
       <div className="step__after">
         {picked ? (
           <AnswerFeedback correct={correct} answer={word.word} duration={correct ? pauseRight : pauseWrong} />
+        ) : letters && wrong ? (
+          <AnswerFeedback
+            correct={false}
+            answer={word.word}
+            hint={keyboard ? 'Skriv den för att gå vidare' : 'Tryck på den för att gå vidare'}
+          />
         ) : letters ? (
           <button type="button" className="btn btn--text btn--small step__switch" onClick={() => switchInput(!keyboard)}>
             {keyboard ? 'Svara med knapparna' : 'Svara med tangentbordet'}

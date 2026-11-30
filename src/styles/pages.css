@@ -443,6 +443,11 @@
   letter-spacing: 0.03em;
 }
 
+.feedback__hint {
+  font-size: var(--t-s);
+  color: var(--ink-2);
+}
+
 .feedback__timer {
   width: 100%;
   max-width: 240px;

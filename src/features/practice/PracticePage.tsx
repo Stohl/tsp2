@@ -21,11 +21,11 @@ export const MODE_TITLES: Record<PracticeMode, string> = {
 
 /**
  * Handalfabetet går snabbare: högst 2 s nedräkning i Teckna själv, och i Se tecknet kommer nästa bokstav
- * direkt efter rätt svar (rätt bokstav blinkar grönt en kort stund). Vid fel visas rätt bokstav en kort stund.
+ * direkt efter rätt svar (rätt bokstav blinkar grönt en kort stund). Vid fel visas rätt bokstav, och man
+ * går vidare när man har svarat rätt (se ChoiceStep).
  */
 const ALPHABET_COUNTDOWN = 2;
 const ALPHABET_PAUSE_RIGHT = 300;
-const ALPHABET_PAUSE_WRONG = 1500;
 
 /**
  * /ova/teckna och /ova/se. Med ?listor=a,b körs en stor övning med alla ord i listorna (från Lekrummet),
@@ -229,7 +229,6 @@ function Session({
           maskMouth={alphabet && settings.maskMouthSpelling}
           allChoices={alphabet ? lib.alphabet : undefined}
           pauseRight={alphabet ? ALPHABET_PAUSE_RIGHT : undefined}
-          pauseWrong={alphabet ? ALPHABET_PAUSE_WRONG : undefined}
         />
       )}
       <PreloadVideo src={words[index + 1]?.video} />
