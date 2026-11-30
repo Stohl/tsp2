@@ -11,6 +11,7 @@ import {
   buildQuestions,
   buildTask,
   isSingleSentence,
+  numberSigns,
   phraseCategory,
   sameOrder,
   scramble,
@@ -49,6 +50,8 @@ function signsInTask(task: Task): string[] {
       return task.items.flatMap((i) => i.signs.map((s) => s.id));
     case 'classify':
       return task.items.flatMap((i) => ('id' in i ? [i.id] : []));
+    case 'form':
+      return task.pool;
     default:
       return [];
   }
@@ -102,15 +105,24 @@ describe('grammatikens innehåll', () => {
     }
   });
 
-  it('har ämnen med minst fyra olika ord för sifferövningen', () => {
+  it('har sifferämnen med tecken som innehåller ett tal', () => {
     for (const task of allTasks) {
       if (task.type !== 'subjectMeaning') continue;
-      for (const name of task.subjects) {
-        const index = lib.subjects.indexOf(name);
-        expect(index, name).toBeGreaterThanOrEqual(0);
-        const words = new Set((lib.wordsBySubject.get(index) ?? []).map((w) => w.word.toLowerCase()));
-        expect(words.size, name).toBeGreaterThanOrEqual(4);
+      for (const [name] of task.subjects) {
+        expect(lib.subjects.indexOf(name), name).toBeGreaterThanOrEqual(0);
+        const words = numberSigns(lib, name);
+        expect(words.length, name).toBeGreaterThanOrEqual(task.mode === 'number' ? 4 : 1);
+        for (const w of words) expect(w.word).not.toMatch(/^(kvart i|minut|gång|förra veckan|nästa vecka)$|^ungefär|^var /);
       }
+    }
+  });
+
+  it('har formbeskrivningar för alla tecken i handformsövningen', () => {
+    for (const task of allTasks) {
+      if (task.type !== 'form') continue;
+      const forms = task.pool.map((id) => details(id).f);
+      expect(forms.filter((f) => !usableForm(f))).toEqual([]);
+      expect(new Set(forms).size).toBe(forms.length);
     }
   });
 
@@ -124,12 +136,12 @@ describe('grammatikens innehåll', () => {
 
 describe('grammatikens övningar', () => {
   const forms = new Map<string, string>();
-  for (const w of lib.lists
-    .filter((l) => l.difficulty === 'nyborjare')
-    .flatMap((l) => l.wordIds)
-    .slice(0, 40)) {
-    const f = details(w).f;
-    if (usableForm(f)) forms.set(w, f);
+  for (const task of allTasks) {
+    if (task.type !== 'form') continue;
+    for (const id of task.pool) {
+      const f = details(id).f;
+      if (usableForm(f)) forms.set(id, f);
+    }
   }
 
   it('bygger frågor till varje lektion med övning, med rätt svar bland alternativen', () => {

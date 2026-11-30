@@ -209,7 +209,39 @@ export const LESSONS: Lesson[] = [
     exercise: {
       title: 'Vilken beskrivning passar?',
       intro: 'Titta på tecknet och välj lexikonets beskrivning. Titta på handformen, var tecknet görs och hur det rör sig.',
-      tasks: [{ type: 'form', count: 8 }],
+      tasks: [
+        {
+          type: 'form',
+          count: 8,
+          // Tecken där handformen syns tydligt och beskrivningarna skiljer sig åt
+          pool: [
+            '02158', // bil
+            '01090', // snäll
+            '00165', // glad
+            '00222', // hund
+            '03410', // skriva
+            '02584', // tänka
+            '02659', // näsa
+            '00696', // hus
+            '03253', // sova
+            '02246', // cykla
+            '00666', // simma
+            '00610', // bok
+            '00344', // katt
+            '01267', // äta
+            '01353', // lärare
+            '15383', // ledsen
+            '03043', // tallrik
+            '06832', // köpa
+            '02667', // öra
+            '00607', // stor
+            '00625', // hjälpa
+            '00721', // ge
+            '12313', // fundera
+            '01655', // orolig
+          ],
+        },
+      ],
     },
   },
   {
@@ -394,21 +426,35 @@ export const LESSONS: Lesson[] = [
       },
     ],
     exercise: {
-      title: 'Vad betyder tecknet?',
-      intro: 'Titta på handformen – hur många? – och på rörelsen – klockslag, kronor, veckor eller år?',
+      title: 'Rörelsen och talet',
+      intro:
+        'Två saker i taget. Först rörelsen: handlar tecknet om klockslag, kronor eller veckor? Sedan talet: vad tecknet handlar om står ovanför videon, och du väljer vilket tal.',
       tasks: [
         {
           type: 'subjectMeaning',
-          count: 10,
+          mode: 'kind',
+          count: 5,
           subjects: [
-            'Siffror / Klocka',
-            'Siffror / Kronor',
-            'Siffror / Veckor',
-            'Siffror / År',
-            'Siffror / Placering',
-            'Siffror / Gånger',
-            'Siffror / Dagar',
-            'Siffror / Våning',
+            ['Siffror / Klocka', 'Klockslag'],
+            ['Siffror / Kronor', 'Kronor'],
+            ['Siffror / Veckor', 'Veckor'],
+            ['Siffror / År', 'År'],
+            ['Siffror / Placering', 'Placering'],
+            ['Siffror / Gånger', 'Antal gånger'],
+            ['Siffror / Våning', 'Våning'],
+            ['Siffror / Timmar', 'Timmar'],
+          ],
+        },
+        {
+          type: 'subjectMeaning',
+          mode: 'number',
+          count: 5,
+          subjects: [
+            ['Siffror / Klocka', 'Klockslag'],
+            ['Siffror / Kronor', 'Kronor'],
+            ['Siffror / Placering', 'Placering'],
+            ['Siffror / Våning', 'Våning'],
+            ['Siffror / Gånger', 'Antal gånger'],
           ],
         },
       ],
@@ -439,12 +485,12 @@ export const LESSONS: Lesson[] = [
       {
         heading: 'Bokstaverade tecken',
         text: [
-          'Vissa tecken började som ett bokstaverat svenskt ord. Med tiden har bokstaveringen slipats till ett vanligt tecken, ofta med bara två handformer kvar. En del bokstaverade tecken används för att betona, andra bygger på förkortningar.',
+          'Vissa tecken började som ett bokstaverat svenskt ord. Med tiden har bokstaveringen slipats till ett vanligt tecken, ofta med bara två handformer kvar. Några av de vanligaste är JA, NU och TYP. En del bokstaverade tecken används för att betona, andra bygger på förkortningar.',
         ],
         examples: [
-          { type: 'sign', id: '00083', gloss: 'BRA@b', meaning: 'bra' },
+          { type: 'sign', id: '09027', gloss: 'JA@b', meaning: 'ja' },
           { type: 'sign', id: '03965', gloss: 'NU@b', meaning: 'nu' },
-          { type: 'sign', id: '01793', gloss: 'ÖL@b', meaning: 'öl' },
+          { type: 'sign', id: '05434', gloss: 'TYP@b', meaning: 'typ' },
         ],
       },
       {
@@ -479,10 +525,11 @@ export const LESSONS: Lesson[] = [
             { id: '04608', gloss: 'SJUKHUS', answer: 'Sammansättning' },
             { id: '10529', gloss: 'HÖGSKOLA', answer: 'Sammansättning' },
             { id: '00630', gloss: 'DÖVFÖRENING', answer: 'Sammansättning' },
-            { id: '00083', gloss: 'BRA', answer: 'Bokstaverat tecken' },
-            { id: '03965', gloss: 'NU', answer: 'Bokstaverat tecken' },
-            { id: '01793', gloss: 'ÖL', answer: 'Bokstaverat tecken' },
             { id: '09027', gloss: 'JA', answer: 'Bokstaverat tecken' },
+            { id: '03965', gloss: 'NU', answer: 'Bokstaverat tecken' },
+            { id: '05434', gloss: 'TYP', answer: 'Bokstaverat tecken' },
+            { id: '08984', gloss: 'IN', answer: 'Bokstaverat tecken' },
+            { id: '08479', gloss: 'NY', answer: 'Bokstaverat tecken' },
             { id: '04457', gloss: 'MÅNDAG', answer: 'Initialtecken' },
             { id: '07357', gloss: 'ONSDAG', answer: 'Initialtecken' },
             { id: '01416', gloss: 'SÖNDAG', answer: 'Initialtecken' },
@@ -538,7 +585,7 @@ export const LESSONS: Lesson[] = [
     ],
     exercise: {
       title: 'Vad visar handen?',
-      intro: 'Klipp ur fablerna i STS-korpus. Titta på handen som föreställer något.',
+      intro: 'Klipp ur fablerna i STS-korpus. Översättningen står ovanför klippet – titta på handen som föreställer något.',
       tasks: [
         {
           type: 'classify',

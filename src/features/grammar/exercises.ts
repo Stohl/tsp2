@@ -11,7 +11,7 @@ export interface ExerciseContext {
   lib: Library;
   /** Lexikonets meningar (behövs bara för uppgifter av typen phrase) */
   phrases: Phrase[];
-  /** Formbeskrivningar (ord-id → beskrivning) för uppgifter av typen form */
+  /** Formbeskrivningar (ord-id → beskrivning) för tecknen i uppgifter av typen form, hämtade i förväg */
   forms: Map<string, string>;
   rng: Rng;
 }
@@ -49,7 +49,7 @@ export function buildTask(task: Task, ctx: ExerciseContext): Question[] {
     case 'signMeaning':
       return signMeaning(task.question, task.pool, task.count, ctx);
     case 'subjectMeaning':
-      return subjectMeaning(task.subjects, task.count, ctx);
+      return task.mode === 'kind' ? subjectKind(task.subjects, task.count, ctx) : subjectNumber(task.subjects, task.count, ctx);
     case 'sequence':
       return shuffle(task.items, ctx.rng)
         .slice(0, task.count)
@@ -103,7 +103,7 @@ export function buildTask(task: Task, ctx: ExerciseContext): Question[] {
               },
         );
     case 'form':
-      return formQuestions(task.count, ctx);
+      return formQuestions(task.pool, task.count, ctx);
     case 'wordClass':
       return wordClassQuestions(task.count, ctx);
     case 'phrase':
@@ -134,26 +134,63 @@ function signMeaning(question: string, pool: { id: string; label: string }[], co
     });
 }
 
-/** Ett tecken ur ett av lexikonets ämnen, med svarsalternativ ur samma ämne (t.ex. klockslag mot klockslag). */
-function subjectMeaning(subjects: string[], count: number, ctx: ExerciseContext): Question[] {
+/** Ord som innehåller ett tal, t.ex. "klockan fem", "tredje plats" – inte "kvart i" eller "förra veckan". */
+const NUMBER_WORD =
+  /\b(en|ett|två|tre|fyra|fem|sex|sju|åtta|nio|tio|elva|tolv|första|andra|tredje|fjärde|femte|sjätte|sjunde|åttonde)\b/i;
+
+/** Sifferteckenen i ett av lexikonets ämnen, ett per ordtext och bara de som innehåller ett tal. */
+export function numberSigns(lib: Library, subject: string): Word[] {
+  const index = lib.subjects.indexOf(subject);
+  const words = index >= 0 ? (lib.wordsBySubject.get(index) ?? []) : [];
+  // Inte ungefärliga klockslag eller upprepningar ("var tredje vecka"): där är det mer än talet som ändras
+  const plain = (w: Word) => NUMBER_WORD.test(w.word) && !/^(ungefär|var |varannan|varje)/i.test(w.word);
+  return uniqueByText(words.filter((w) => plain(w) && !lib.letterIds.has(w.id)));
+}
+
+/** Vad handlar tecknet om – klockslag, kronor, veckor …? Talet spelar ingen roll, bara rörelsen. */
+function subjectKind(subjects: [string, string][], count: number, ctx: ExerciseContext): Question[] {
   const groups = subjects
-    .map((name) => {
-      const index = ctx.lib.subjects.indexOf(name);
-      const words = index >= 0 ? (ctx.lib.wordsBySubject.get(index) ?? []) : [];
-      return uniqueByText(words);
-    })
-    .filter((g) => g.length >= 4);
+    .map(([name, label]) => ({ label, words: numberSigns(ctx.lib, name) }))
+    .filter((g) => g.words.length > 0);
+  if (groups.length < 4) return [];
+  const labels = groups.map((g) => g.label);
+  // Ett tecken per ämne i tur och ordning, så att det blir en jämn blandning
+  return shuffle(groups, ctx.rng)
+    .slice(0, count)
+    .map((group) => {
+      const target = shuffle(group.words, ctx.rng)[0];
+      const wrong = shuffle(
+        labels.filter((l) => l !== group.label),
+        ctx.rng,
+      ).slice(0, 3);
+      return {
+        kind: 'sign',
+        prompt: 'Vad handlar tecknet om?',
+        label: target.word,
+        wordId: target.id,
+        reveal: target.word,
+        options: withAnswer(group.label, wrong, ctx.rng),
+        answer: group.label,
+      };
+    });
+}
+
+/** Ämnet står ovanför videon (t.ex. "Klockslag"), så det som ska läsas av är talet. */
+function subjectNumber(subjects: [string, string][], count: number, ctx: ExerciseContext): Question[] {
+  const groups = shuffle(
+    subjects.map(([name, label]) => ({ label, words: numberSigns(ctx.lib, name) })).filter((g) => g.words.length >= 4),
+    ctx.rng,
+  );
   if (groups.length === 0) return [];
-  const order = shuffle(groups, ctx.rng);
   const used = new Set<string>();
   const out: Question[] = [];
   for (let i = 0; out.length < count && i < count * 4; i++) {
-    const group = order[i % order.length];
-    const target = shuffle(group, ctx.rng).find((w) => !used.has(w.id));
+    const group = groups[i % groups.length];
+    const target = shuffle(group.words, ctx.rng).find((w) => !used.has(w.id));
     if (!target) continue;
     used.add(target.id);
     const wrong = shuffle(
-      group.filter((w) => w.id !== target.id),
+      group.words.filter((w) => w.id !== target.id),
       ctx.rng,
     )
       .slice(0, 3)
@@ -162,6 +199,7 @@ function subjectMeaning(subjects: string[], count: number, ctx: ExerciseContext)
       kind: 'sign',
       prompt: 'Vad betyder tecknet?',
       label: target.word,
+      hint: group.label,
       wordId: target.id,
       options: withAnswer(target.word, wrong, ctx.rng),
       answer: target.word,
@@ -188,23 +226,11 @@ export function usableForm(form: string | undefined): form is string {
   return !!form && !form.includes('//') && !form.startsWith('Bokstaveras') && form.length <= 140;
 }
 
-/**
- * Ord att hämta formbeskrivningar för: vanliga ord ur de första ordlistorna. Beskrivningarna ligger i separata filer,
- * så sidan hämtar dem för ett slumpat urval innan frågorna byggs.
- */
-export function formCandidates(lib: Library, rng: Rng, n = 24): string[] {
-  const early = lib.lists.filter((l) => l.difficulty === 'nyborjare' || l.difficulty === 'lite_erfaren');
-  const ids = uniqueByText(
-    early
-      .flatMap((l) => l.wordIds)
-      .map((id) => lib.byId.get(id))
-      .filter((w): w is Word => !!w),
-  ).map((w) => w.id);
-  return shuffle(ids, rng).slice(0, n);
-}
-
-function formQuestions(count: number, ctx: ExerciseContext): Question[] {
-  const entries = [...ctx.forms.entries()].filter(([id, f]) => ctx.lib.byId.has(id) && usableForm(f));
+function formQuestions(pool: string[], count: number, ctx: ExerciseContext): Question[] {
+  const entries = pool.flatMap((id) => {
+    const f = ctx.forms.get(id);
+    return ctx.lib.byId.has(id) && usableForm(f) ? [[id, f] as [string, string]] : [];
+  });
   if (entries.length < 4) return [];
   const distinct = new Map<string, string>();
   for (const [id, f] of entries) if (![...distinct.values()].includes(f)) distinct.set(id, f);
