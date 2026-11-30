@@ -47,7 +47,11 @@ function Editor({ existing }: { existing?: CustomList }) {
 
   const selected = new Set(wordIds);
   const q = normalize(query);
-  const wordHits = useMemo(() => (q.length >= MIN_SEARCH_LENGTH ? searchWords(lib.words, q).slice(0, 12) : []), [lib, q]);
+  // Bokstäverna övas med handalfabetet under Bokstavering, inte i egna listor
+  const wordHits = useMemo(
+    () => (q.length >= MIN_SEARCH_LENGTH ? searchWords(lib.words, q).filter((w) => !lib.letterIds.has(w.id)).slice(0, 12) : []),
+    [lib, q],
+  );
   const listHits = q.length >= MIN_SEARCH_LENGTH ? lib.lists.filter((l) => l.name.toLocaleLowerCase('sv').includes(q)).slice(0, 5) : [];
 
   const toggle = (wid: string) => setWordIds((ids) => (ids.includes(wid) ? ids.filter((x) => x !== wid) : [...ids, wid]));

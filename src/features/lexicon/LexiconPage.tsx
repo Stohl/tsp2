@@ -46,7 +46,8 @@ export function LexiconPage() {
     return null;
   }, [lib, deferredQuery, subject]);
 
-  const addable = results?.filter((w) => (progress[w.id]?.level ?? 0) === 0) ?? [];
+  // Bokstäverna läggs inte i Lär mig (de övas med handalfabetet under Bokstavering)
+  const addable = results?.filter((w) => (progress[w.id]?.level ?? 0) === 0 && !lib.letterIds.has(w.id)) ?? [];
   const tooShort = query.trim().length > 0 && normalize(query).length < MIN_SEARCH_LENGTH;
 
   return (

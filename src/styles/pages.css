@@ -936,6 +936,24 @@
   color: var(--ink-2);
 }
 
+.alphabet__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.alphabet__action {
+  display: grid;
+  gap: 6px;
+  text-align: center;
+}
+
+.alphabet__result {
+  font-size: var(--t-s);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
 .spell-settings {
   max-width: 560px;
   margin-bottom: 20px;
@@ -1317,6 +1335,16 @@
 .word-status--learning {
   background: var(--lemon-soft);
   color: var(--lemon-ink);
+}
+
+.word-status--letter {
+  background: var(--surface-2);
+  border: 1.5px solid var(--line);
+  padding-bottom: 14px;
+}
+
+.word-status__link {
+  justify-self: start;
 }
 
 .word-status--known {

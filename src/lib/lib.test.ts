@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { buildLibrary, withVariantsNotKnown } from '../data/load';
+import { buildLibrary, relatedWords, variantsOf, withVariantsNotKnown } from '../data/load';
 import type { RawWordRow } from '../data/format';
 import type { Phrase } from '../data/types';
 import { applyAnswer, learnAlong, markLearned, setLevel, EMPTY_PROGRESS, type WordProgress } from './learning';
-import { ALPHABET_LIST, buildAlphabetSession, buildPracticeSession, buildReviewSession, pickChoices, learningQueue } from './session';
+import { buildAlphabetSession, buildPracticeSession, buildReviewSession, pickChoices, learningQueue } from './session';
 import { buildSpellingSession, spellingChoices, SPELLING_RANGES, letterCount } from './spelling';
 import { availablePhrases, buildSentenceSession, wordsThatUnlockMost } from './sentences';
 import { searchWords } from './search';
@@ -84,20 +84,50 @@ describe('manuella ändringar', () => {
 });
 
 describe('handalfabetet', () => {
-  it('tar bara listans bokstäver, i svensk bokstavsordning', () => {
-    const l = lib(
-      [
-        ['1', 'Ö'],
-        ['2', 'B'],
-        ['3', 'Å'],
-        ['4', 'A'],
-        ['5', 'Ä'],
-        ['6', 'Z'],
-        ['7', 'hus'],
+  // Bokstäverna känns igen på ämnet "Handalfabetet" i lexikonet
+  const l = buildLibrary(
+    {
+      subjects: ['Handalfabetet', 'Annat'],
+      wordClasses: [],
+      words: [
+        ['1', 'Ö', '', 'slug', -1, [0], 0],
+        ['2', 'B', '', 'slug', -1, [0], 0],
+        ['3', 'Å', '', 'slug', -1, [0], 0],
+        ['4', 'A', '', 'slug', -1, [0], 0],
+        ['5', 'I', '', 'slug', -1, [0], 9],
+        ['6', 'i', '', 'slug', -1, [1], 9],
+        ['7', 'hus', '', 'slug', -1, [1], 0],
       ],
-      [{ id: ALPHABET_LIST, priority: 1, wordIds: ['1', '2', '3', '4', '5', '6'] }],
-    );
-    expect(buildAlphabetSession(l).map((w) => w.word)).toEqual(['A', 'B', 'Z', 'Å', 'Ä', 'Ö']);
+    },
+    [
+      { id: 'abc', name: 'abc', description: '', difficulty: 'nyborjare', priority: 1, wordIds: ['1', '2', '3', '4', '5'] },
+      { id: 'blandat', name: 'blandat', description: '', difficulty: 'nyborjare', priority: 2, wordIds: ['5', '6', '7'] },
+    ],
+  );
+
+  it('tar alla bokstäver i svensk bokstavsordning', () => {
+    expect(buildAlphabetSession(l).map((w) => w.word)).toEqual(['A', 'B', 'I', 'Å', 'Ö']);
+  });
+
+  it('tar bort bokstäverna ur ordlistorna, och listor som blir tomma', () => {
+    expect(l.lists.map((x) => x.id)).toEqual(['blandat']);
+    expect(l.listById.get('blandat')!.wordIds).toEqual(['6', '7']);
+  });
+
+  it('räknar inte bokstäver som varianter av andra ord', () => {
+    const letterI = l.byId.get('5')!;
+    const wordI = l.byId.get('6')!;
+    expect(variantsOf(l, wordI).map((w) => w.id)).toEqual(['6']);
+    expect(relatedWords(l, wordI)).toEqual([]);
+    expect(variantsOf(l, letterI).map((w) => w.id)).toEqual(['5']);
+    expect(relatedWords(l, letterI)).toEqual([]);
+  });
+
+  it('tar inte med bokstäver i vanliga omgångar', () => {
+    const progress = { '5': p({ level: 1 }), '6': p({ level: 1 }), '2': p({ level: 2 }) };
+    expect(learningQueue(l, progress).map((w) => w.id)).toEqual(['6']);
+    const session = buildPracticeSession(l, progress, { reviewCount: 2, system: 'points', rng: () => 0.5 });
+    expect(session.map((w) => w.id)).toEqual(['6']);
   });
 });
 

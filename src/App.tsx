@@ -41,11 +41,25 @@ export function App() {
 
   return (
     <LibraryContext.Provider value={library.data}>
+      <ForgetLetters letterIds={library.data.letterIds} />
       <HashRouter>
         <Shell />
       </HashRouter>
     </LibraryContext.Provider>
   );
+}
+
+/**
+ * Bokstäverna övas bara med handalfabetet under Bokstavering och hör inte till Lär mig/Kan.
+ * Framsteg för dem (från tidigare versioner, gamla ordlistor eller en import) tas bort.
+ */
+function ForgetLetters({ letterIds }: { letterIds: Set<string> }) {
+  const words = useStore((s) => s.words);
+  const forgetWords = useStore((s) => s.forgetWords);
+  useEffect(() => {
+    forgetWords(letterIds);
+  }, [words, letterIds, forgetWords]);
+  return null;
 }
 
 function useThemeAttribute() {

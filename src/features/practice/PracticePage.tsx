@@ -74,6 +74,7 @@ function Session({
   const answer = useStore((s) => s.answer);
   const markLearned = useStore((s) => s.markLearned);
   const recordListSession = useStore((s) => s.recordListSession);
+  const recordAlphabet = useStore((s) => s.recordAlphabet);
   const isLarge = listIds.length > 0;
   const exitTo = isLarge ? '/lekrummet' : alphabet ? '/bokstavering' : '/';
 
@@ -119,6 +120,8 @@ function Session({
   };
   useEffect(() => {
     if (done) record();
+    // Handalfabetet: en hel omgång sparas som senaste resultat (visas på Bokstavering)
+    if (done && alphabet) recordAlphabet(mode, results.filter(Boolean).length, words.length);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -133,6 +136,8 @@ function Session({
 
   const onAnswer = (correct: boolean) => {
     const word = words[index];
+    // Bokstäverna hör inte till Lär mig/Kan
+    if (alphabet) return next(correct, false);
     const { becameLearned } = answer(
       word.id,
       correct,
@@ -187,8 +192,8 @@ function Session({
   // Ett ord man aldrig övat och inte lagt i Kan visas direkt (om inställningen är på)
   const p = progress[word.id];
   const firstTime = !p?.correct && !p?.incorrect && !p?.points && (p?.level ?? 0) < 2;
-  // "Jag kan det redan" behövs inte för ord som redan är i Kan
-  const markLearnedHandler = (p?.level ?? 0) < 2 ? onMarkLearned : undefined;
+  // "Jag kan det redan" behövs inte för ord som redan är i Kan, och inte för bokstäverna
+  const markLearnedHandler = !alphabet && (p?.level ?? 0) < 2 ? onMarkLearned : undefined;
 
   return (
     <main className="main session">

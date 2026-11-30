@@ -26,7 +26,7 @@ const lastPracticed = (p: WordProgress | undefined) => (p?.last ? new Date(p.las
  */
 export function learningQueue(lib: Library, progress: Record<string, WordProgress>): Word[] {
   return lib.words
-    .filter((w) => progress[w.id]?.level === 1)
+    .filter((w) => progress[w.id]?.level === 1 && !lib.letterIds.has(w.id))
     .sort((a, b) => {
       const t = lastPracticed(progress[b.id]) - lastPracticed(progress[a.id]);
       if (t !== 0) return t;
@@ -44,7 +44,7 @@ export function reviewQueue(
   now: Date,
   rng: Rng,
 ): { due: Word[]; rest: Word[] } {
-  const learned = lib.words.filter((w) => progress[w.id]?.level === 2);
+  const learned = lib.words.filter((w) => progress[w.id]?.level === 2 && !lib.letterIds.has(w.id));
   if (system !== 'spaced') {
     const shuffled = shuffle(learned, rng);
     return { due: shuffled, rest: [] };
@@ -107,7 +107,7 @@ export function oldestLearned(lib: Library, progress: Record<string, WordProgres
     const when = system === 'spaced' && p.due ? p.due : p.last;
     return when ? new Date(when).getTime() : 0;
   };
-  return lib.words.filter((w) => progress[w.id]?.level === 2).sort((a, b) => time(a) - time(b));
+  return lib.words.filter((w) => progress[w.id]?.level === 2 && !lib.letterIds.has(w.id)).sort((a, b) => time(a) - time(b));
 }
 
 /** Repetera: en omgång med bara ord du kan. De äldsta först, med lite slump bland dem. */
@@ -134,20 +134,17 @@ export function buildReviewSession(
 
 /** Stor övning från Lekrummet: alla ord i de valda listorna, i slumpad ordning. */
 export function buildListSession(lib: Library, wordIds: string[], rng: Rng = Math.random): Word[] {
-  const unique = [...new Set(wordIds)].map((id) => lib.byId.get(id)).filter((w): w is Word => !!w);
+  // Bokstäver i egna listor hoppas över: de övas med handalfabetet under Bokstavering
+  const unique = [...new Set(wordIds)]
+    .filter((id) => !lib.letterIds.has(id))
+    .map((id) => lib.byId.get(id))
+    .filter((w): w is Word => !!w);
   return shuffle(unique, rng);
 }
 
-/** Appens ordlista med handalfabetet. */
-export const ALPHABET_LIST = 'n1_handalfabetet';
-
 /** Handalfabetet (från Bokstavering): alla bokstäver i bokstavsordning, A–Ö. */
 export function buildAlphabetSession(lib: Library): Word[] {
-  const ids = lib.listById.get(ALPHABET_LIST)?.wordIds ?? [];
-  return [...new Set(ids)]
-    .map((id) => lib.byId.get(id))
-    .filter((w): w is Word => !!w)
-    .sort((a, b) => a.word.localeCompare(b.word, 'sv'));
+  return [...lib.alphabet];
 }
 
 /**

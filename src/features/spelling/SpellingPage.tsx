@@ -4,7 +4,6 @@ import { useStore } from '../../state/store';
 import { SPELLING_RANGES, SPELLING_SPEEDS, spellingBoxId, speedLabel, wordsInRange } from '../../lib/spelling';
 import { Attribution, PageHeader, Switch } from '../../components/ui';
 import { Icon } from '../../components/Icon';
-import { ALPHABET_LIST } from '../../lib/session';
 
 export function SpellingPage() {
   const lib = useLibrary();
@@ -12,7 +11,12 @@ export function SpellingPage() {
   const masked = useStore((s) => s.settings.maskMouthSpelling);
   const update = useStore((s) => s.updateSettings);
   const total = SPELLING_SPEEDS.length * SPELLING_RANGES.length;
-  const alphabetCount = lib.listById.get(ALPHABET_LIST)?.wordIds.length ?? 29;
+  const alphabetCount = lib.alphabet.length;
+  const alphabetResults = useStore((s) => s.alphabetResults);
+  const lastResult = (mode: 'teckna' | 'se') => {
+    const r = alphabetResults[mode];
+    return r ? `Senast ${r.correct} av ${r.total}` : 'Inte gjord än';
+  };
 
   return (
     <main className="main">
@@ -22,13 +26,19 @@ export function SpellingPage() {
           Handalfabetet
         </h2>
         <p className="alphabet__text">Alla {alphabetCount} bokstäver i ordning, från A till Ö.</p>
-        <div className="actions actions--split">
-          <Link to="/ova/teckna?handalfabet" className="btn">
-            Teckna själv
-          </Link>
-          <Link to="/ova/se?handalfabet" className="btn btn--quiet">
-            Se tecknet
-          </Link>
+        <div className="alphabet__actions">
+          <div className="alphabet__action">
+            <Link to="/ova/teckna?handalfabet" className="btn">
+              Teckna själv
+            </Link>
+            <span className="alphabet__result">{lastResult('teckna')}</span>
+          </div>
+          <div className="alphabet__action">
+            <Link to="/ova/se?handalfabet" className="btn btn--quiet">
+              Se tecknet
+            </Link>
+            <span className="alphabet__result">{lastResult('se')}</span>
+          </div>
         </div>
       </section>
 

@@ -56,16 +56,27 @@ export function buildLibrary(wordsFile: WordsFile, listsFile: ListsFile): Librar
   }));
 
   const byId = new Map(words.map((w) => [w.id, w]));
+  const alphabetSubject = wordsFile.subjects.indexOf('Handalfabetet');
+  const alphabet = words
+    .filter((w) => w.subjects.includes(alphabetSubject))
+    .sort((a, b) => a.word.localeCompare(b.word, 'sv'));
+  const letterIds = new Set(alphabet.map((w) => w.id));
+
   const wordsBySubject = new Map<number, Word[]>();
   const variantsByText = new Map<string, Word[]>();
   const meaningGroups = new Map<number, Word[]>();
   for (const w of words) {
     for (const s of w.subjects) push(wordsBySubject, s, w);
+    // Bokstäverna är inte varianter av andra ord (lexikonet grupperar t.ex. bokstaven I med prepositionen "i")
+    if (letterIds.has(w.id)) continue;
     push(variantsByText, w.word.toLowerCase(), w);
     if (w.meaningGroup) push(meaningGroups, w.meaningGroup, w);
   }
 
-  const lists: WordList[] = listsFile.map((l) => ({ ...l, wordIds: l.wordIds.filter((id) => byId.has(id)) }));
+  // Bokstäverna tas bort ur ordlistorna (de övas under Bokstavering), och listor som blir tomma försvinner
+  const lists: WordList[] = listsFile
+    .map((l) => ({ ...l, wordIds: l.wordIds.filter((id) => byId.has(id) && !letterIds.has(id)) }))
+    .filter((l) => l.wordIds.length > 0);
   const listById = new Map(lists.map((l) => [l.id, l]));
   const priorityByWord = new Map<string, number>();
   for (const l of lists) {
@@ -89,6 +100,8 @@ export function buildLibrary(wordsFile: WordsFile, listsFile: ListsFile): Librar
     listById,
     priorityByWord,
     spellingWords,
+    alphabet,
+    letterIds,
   };
 }
 
@@ -100,6 +113,7 @@ function push<K, V>(map: Map<K, V[]>, key: K, value: V) {
 
 /** Alla varianter av ett ord (samma ordtext), med ordet självt först. */
 export function variantsOf(lib: Library, word: Word): Word[] {
+  if (lib.letterIds.has(word.id)) return [word];
   const all = lib.variantsByText.get(word.word.toLowerCase()) ?? [word];
   return [word, ...all.filter((w) => w.id !== word.id)];
 }
@@ -109,6 +123,7 @@ export function variantsOf(lib: Library, word: Word): Word[] {
  * annars ord med samma ordtext. Ordet självt ingår inte.
  */
 export function relatedWords(lib: Library, word: Word): Word[] {
+  if (lib.letterIds.has(word.id)) return [];
   const group = word.meaningGroup ? lib.meaningGroups.get(word.meaningGroup) : lib.variantsByText.get(word.word.toLowerCase());
   return (group ?? []).filter((w) => w.id !== word.id);
 }

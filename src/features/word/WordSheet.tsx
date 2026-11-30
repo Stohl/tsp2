@@ -89,6 +89,18 @@ function WordStatus({ word }: { word: Word }) {
     setLevel([word.id, ...learning.map((w) => w.id)], 0);
   };
 
+  // Bokstäverna hör inte till Lär mig/Kan: de övas med handalfabetet under Bokstavering
+  if (lib.letterIds.has(word.id)) {
+    return (
+      <div className="word-status word-status--letter">
+        <p className="word-status__text">Bokstäverna övar du med handalfabetet under Bokstavering, från A till Ö.</p>
+        <Link to="/bokstavering" className="btn btn--small btn--quiet word-status__link">
+          Öva handalfabetet
+        </Link>
+      </div>
+    );
+  }
+
   if (level === 0) {
     return (
       <div className="word-status__actions">

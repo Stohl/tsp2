@@ -77,6 +77,12 @@ export interface Library {
   /** ord-id → lägsta prioritet bland ordlistorna ordet finns i */
   priorityByWord: Map<string, number>;
   spellingWords: Word[];
+  /**
+   * Handalfabetet (ämnet "Handalfabetet" i lexikonet), A–Ö. Bokstäverna övas bara under Bokstavering och hör inte
+   * till Lär mig/Kan: de finns inte i ordlistorna och räknas inte som varianter av andra ord.
+   */
+  alphabet: Word[];
+  letterIds: Set<string>;
 }
 
 export const DIFFICULTIES: { id: Difficulty; label: string; description: string }[] = [
