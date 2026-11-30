@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AlphabetLeaderboard, formatSeconds } from './AlphabetLeaderboard';
 import { useLibrary } from '../../data/hooks';
 import { useStore } from '../../state/store';
 import { SPELLING_RANGES, SPELLING_SPEEDS, spellingBoxId, speedLabel, wordsInRange } from '../../lib/spelling';
-import { Attribution, PageHeader, Switch } from '../../components/ui';
+import { Attribution, PageHeader, Sheet, Switch } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 
 export function SpellingPage() {
@@ -13,6 +15,8 @@ export function SpellingPage() {
   const total = SPELLING_SPEEDS.length * SPELLING_RANGES.length;
   const alphabetCount = lib.alphabet.length;
   const alphabetResults = useStore((s) => s.alphabetResults);
+  const best = useStore((s) => s.alphabetTimes[0]);
+  const [topOpen, setTopOpen] = useState(false);
   const lastResult = (mode: 'teckna' | 'se') => {
     const r = alphabetResults[mode];
     return r ? `Senast ${r.correct} av ${r.total}` : 'Inte gjord än';
@@ -41,9 +45,18 @@ export function SpellingPage() {
               Se tecknet
             </Link>
             <span className="alphabet__result">{lastResult('se')}</span>
+            {best && (
+              <button type="button" className="alphabet__best" onClick={() => setTopOpen(true)}>
+                Bästa tid {formatSeconds(best.ms)}
+              </button>
+            )}
           </div>
         </div>
       </section>
+      <Sheet open={topOpen} onClose={() => setTopOpen(false)} title="Handalfabetet, Se tecknet">
+        <p className="alphabet__top-intro">De tio snabbaste omgångarna. Varje fel ger en sekund extra.</p>
+        <AlphabetLeaderboard />
+      </Sheet>
 
       <p className="lead">
         Många ord bokstaveras i teckenspråk, och det kan gå fort. Välj hastighet och ordlängd. Har du alla rätt i en omgång blir

@@ -18,6 +18,8 @@ interface VideoProps {
   restartToken?: number;
   /** Vad som händer när man trycker på videon eller "Spela igen". Standard: spela från början. */
   onReplay?: () => void;
+  /** Videon har börjat spela (t.ex. för att ta tid) */
+  onPlaying?: () => void;
 }
 
 /**
@@ -74,6 +76,7 @@ export function Video({
   paused = false,
   restartToken = 0,
   onReplay,
+  onPlaying,
 }: VideoProps) {
   const ref = useRef<HTMLVideoElement>(null);
   const [state, setState] = useState<'loading' | 'playing' | 'ended' | 'error'>('loading');
@@ -155,7 +158,10 @@ export function Video({
         preload="auto"
         aria-label={label}
         onClick={replay}
-        onPlaying={() => setState('playing')}
+        onPlaying={() => {
+          setState('playing');
+          onPlaying?.();
+        }}
         onLoadedMetadata={placeMask}
         onLoadedData={(e) => {
           e.currentTarget.playbackRate = speed;

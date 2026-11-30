@@ -75,7 +75,7 @@ export function AlphabetPlayer() {
           onEnded={onEnded}
           label={`Bokstaven ${letter.word}`}
         />
-        <span className="alphabet-player__letter" aria-hidden="true">
+        <span className="video-letter" aria-hidden="true">
           {letter.word}
         </span>
       </div>

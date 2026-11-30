@@ -17,6 +17,8 @@ interface SignVideoProps {
   restartToken?: number;
   /** Sudda munnen (bokstavering och handalfabetet) */
   maskMouth?: boolean;
+  /** Videon har börjat spela */
+  onPlaying?: () => void;
 }
 
 /**
@@ -31,6 +33,7 @@ export function SignVideo({
   paused = false,
   restartToken = 0,
   maskMouth = false,
+  onPlaying,
 }: SignVideoProps) {
   const lib = useLibrary();
   const variants = withVariants ? variantsOf(lib, word) : [word];
@@ -65,6 +68,7 @@ export function SignVideo({
         paused={paused}
         restartToken={replays}
         maskMouth={maskMouth}
+        onPlaying={onPlaying}
         onReplay={many ? replayAll : undefined}
         onEnded={many && (loop || !last) ? () => setIndex((i) => (i + 1) % variants.length) : undefined}
         label={`Tecknet för ${word.word}${many ? `, variant ${index + 1} av ${variants.length}` : ''}`}

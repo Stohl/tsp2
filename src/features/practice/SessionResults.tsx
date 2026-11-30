@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { Word } from '../../data/types';
 import { Icon } from '../../components/Icon';
 import { useWordSheet } from '../word/WordSheet';
@@ -18,13 +19,15 @@ interface Props {
   onDone: () => void;
   /** Extra meddelande, t.ex. att en bokstaveringsruta klarades */
   message?: string;
+  /** Visas under rubriken, t.ex. tiden och topplistan för handalfabetet */
+  children?: ReactNode;
 }
 
 /**
  * Resultat efter en omgång. Ska rymmas på en mobilskärm: orden visas i två kolumner
  * och knapparna ligger alltid kvar längst ner.
  */
-export function SessionResults({ title, items, onAgain, onDone, message }: Props) {
+export function SessionResults({ title, items, onAgain, onDone, message, children }: Props) {
   const openWord = useWordSheet();
   const right = items.filter((i) => i.correct).length;
   const share = items.length ? Math.round((right / items.length) * 100) : 0;
@@ -46,6 +49,8 @@ export function SessionResults({ title, items, onAgain, onDone, message }: Props
         </div>
         {notes && <p className="results__message">{notes}</p>}
       </header>
+
+      {children}
 
       <ul className={`results__list${words ? ' results__list--words' : ''}`}>
         {items.map((item, i) => {

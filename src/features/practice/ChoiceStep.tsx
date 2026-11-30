@@ -11,7 +11,8 @@ interface Props {
   word: Word;
   pool: Word[];
   fallback: Word[];
-  onAnswer: (correct: boolean) => void;
+  /** `time`: handalfabetet, hur lång tid det tog att svara rätt och hur många fel man gjorde innan */
+  onAnswer: (correct: boolean, time?: AnswerTime) => void;
   /** Saknas för ord som redan är i Kan; knappen döljs men tar samma plats */
   onMarkLearned?: () => void;
   /** Visa ordets varianter i videon (standard). Handalfabetet visar bara bokstaven. */
@@ -23,6 +24,13 @@ interface Props {
   /** Hur länge rätt och fel svar visas (ms). Handalfabetet går snabbare. */
   pauseRight?: number;
   pauseWrong?: number;
+}
+
+export interface AnswerTime {
+  /** Från att videon började spela till rätt svar */
+  ms: number;
+  /** Felaktiga bokstäver innan rätt svar */
+  misses: number;
 }
 
 /** Hur länge svaret visas innan nästa fråga (ms). Vid fel svar spelas rätt tecken igen, så det visas längre. */
@@ -63,6 +71,18 @@ export function ChoiceStep({
   }
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const ready = useTapGuard(500, word.id);
+  // Tid för handalfabetets topplista: från att videon börjar spela (eller frågan visas) till rätt svar
+  const shownAt = useRef(performance.now());
+  const startedAt = useRef<number | null>(null);
+  const answerTime = useRef<AnswerTime | undefined>();
+  useEffect(() => {
+    shownAt.current = performance.now();
+    startedAt.current = null;
+    answerTime.current = undefined;
+  }, [word.id]);
+  const onVideoPlaying = () => {
+    startedAt.current ??= performance.now();
+  };
   const correct = picked === word.id;
   const keyboard = useStore((s) => letters && s.settings.alphabetKeyboard);
   const updateSettings = useStore((s) => s.updateSettings);
@@ -85,7 +105,8 @@ export function ChoiceStep({
     setPicked(id);
     // Handalfabetet: rätt bara om första svaret var rätt
     const firstTry = isRight && missed.length === 0;
-    timer.current = setTimeout(() => onAnswer(firstTry), isRight ? pauseRight : pauseWrong);
+    if (letters) answerTime.current = { ms: performance.now() - (startedAt.current ?? shownAt.current), misses: missed.length };
+    timer.current = setTimeout(() => onAnswer(firstTry, answerTime.current), isRight ? pauseRight : pauseWrong);
   };
 
   /** Textrutan: sista tecknet som skrevs är svaret */
@@ -142,7 +163,7 @@ export function ChoiceStep({
       else if (!picked && !letters && n >= 1 && n <= choices.length) choose(choices[n - 1].id);
       else if (picked && e.key === 'Enter') {
         clearTimeout(timer.current);
-        onAnswer(letters ? correct && missed.length === 0 : correct);
+        onAnswer(letters ? correct && missed.length === 0 : correct, answerTime.current);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -151,14 +172,25 @@ export function ChoiceStep({
 
   return (
     <div className={`step${letters ? ' step--letters' : ''}`}>
-      <SignVideo
-        word={word}
-        loop={letters || choiceLoop || wrong}
-        paused={letters ? !!picked : !!picked && !wrong}
-        restartToken={wrong ? 1 : 0}
-        withVariants={withVariants}
-        maskMouth={maskMouth}
-      />
+      <div className="step__stage">
+        <SignVideo
+          word={word}
+          loop={letters || choiceLoop || wrong}
+          paused={letters ? !!picked : !!picked && !wrong}
+          // Handalfabetet: videon är kort och fortsätter bara, den börjar inte om vid fel
+          restartToken={!letters && wrong ? 1 : 0}
+          withVariants={withVariants}
+          maskMouth={maskMouth}
+          onPlaying={letters ? onVideoPlaying : undefined}
+        />
+        {/* Handalfabetet: rätt bokstav stort över videon vid fel, där den alltid syns (även med mobilens tangentbord) */}
+        {letters && wrong && (
+          <span className="video-letter video-letter--answer" role="status">
+            <span className="video-letter__label">Rätt svar</span>
+            {word.word}
+          </span>
+        )}
+      </div>
       {/* Handalfabetet: ingen rubrik, så att videon och svaret får plats ovanför mobilens tangentbord */}
       {!letters && <h2 className="step__question">Vilket ord är det?</h2>}
       {keyboard ? (
@@ -219,13 +251,11 @@ export function ChoiceStep({
       )}
       <div className="step__after">
         {picked ? (
-          <AnswerFeedback correct={correct} answer={word.word} duration={correct ? pauseRight : pauseWrong} />
+          // Med tangentbordet syns svaret i textrutan (grön), texten här skulle hamna bakom tangentbordet
+          !keyboard && <AnswerFeedback correct={correct} answer={word.word} duration={correct ? pauseRight : pauseWrong} />
         ) : letters && wrong ? (
-          <AnswerFeedback
-            correct={false}
-            answer={word.word}
-            hint={keyboard ? 'Skriv den för att gå vidare' : 'Tryck på den för att gå vidare'}
-          />
+          // Rätt svar står över videon. Med tangentbordet skulle texten här ändå hamna bakom det.
+          !keyboard && <p className="feedback__hint">Tryck på den gröna bokstaven för att gå vidare</p>
         ) : letters ? (
           <button type="button" className="btn btn--text btn--small step__switch" onClick={() => switchInput(!keyboard)}>
             {keyboard ? 'Svara med knapparna' : 'Svara med tangentbordet'}

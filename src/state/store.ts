@@ -84,7 +84,20 @@ export interface SavedData {
   guideSeen: boolean;
   /** Handalfabetet under Bokstavering: senaste hela omgången per övning */
   alphabetResults: Partial<Record<'teckna' | 'se', AlphabetResult>>;
+  /** Handalfabetet i Se tecknet: de tio snabbaste hela omgångarna, snabbast först */
+  alphabetTimes: AlphabetTime[];
 }
+
+export interface AlphabetTime {
+  /** Total tid i millisekunder, inklusive en sekund extra per fel */
+  ms: number;
+  errors: number;
+  /** ÅÅÅÅ-MM-DD */
+  date: string;
+}
+
+/** Antal platser på topplistan för handalfabetet */
+export const ALPHABET_TOP = 10;
 
 export interface AlphabetResult {
   correct: number;
@@ -132,6 +145,7 @@ const initialData = (): SavedData => ({
   storyView: { ...DEFAULT_STORY_VIEW },
   guideSeen: false,
   alphabetResults: {},
+  alphabetTimes: [],
 });
 
 interface Actions {
@@ -153,6 +167,8 @@ interface Actions {
   setSpellingDone: (boxId: string) => void;
   /** Handalfabetet: spara resultatet av en hel omgång */
   recordAlphabet: (mode: 'teckna' | 'se', correct: number, total: number) => void;
+  /** Handalfabetet i Se tecknet: spara tiden för en hel omgång. Ger platsen på topplistan (0 = första), eller -1. */
+  recordAlphabetTime: (ms: number, errors: number) => number;
   /** Glöm framstegen för ord (bokstäverna hör inte till Lär mig/Kan). Gör inget om inget av dem finns. */
   forgetWords: (wordIds: Iterable<string>) => void;
   setSentenceResult: (phraseId: string, understood: boolean) => void;
@@ -264,6 +280,13 @@ export const useStore = create<Store>()(
       recordAlphabet: (mode, correct, total) =>
         set({ alphabetResults: { ...get().alphabetResults, [mode]: { correct, total, date: today() } } }),
 
+      recordAlphabetTime: (ms, errors) => {
+        const entry: AlphabetTime = { ms, errors, date: today() };
+        const list = [...get().alphabetTimes, entry].sort((a, b) => a.ms - b.ms).slice(0, ALPHABET_TOP);
+        set({ alphabetTimes: list });
+        return list.indexOf(entry);
+      },
+
       forgetWords: (wordIds) => {
         const words = get().words;
         const present = [...wordIds].filter((id) => id in words);
@@ -314,6 +337,7 @@ export const useStore = create<Store>()(
         storyView: s.storyView,
         guideSeen: s.guideSeen,
         alphabetResults: s.alphabetResults,
+        alphabetTimes: s.alphabetTimes,
       }),
       // Nya inställningar som inte fanns när datan sparades får sina standardvärden
       merge: (persisted, current) => {
@@ -345,6 +369,7 @@ export function exportData(): SavedData & { app: string; exported: string } {
     storyView: s.storyView,
     guideSeen: s.guideSeen,
     alphabetResults: s.alphabetResults,
+    alphabetTimes: s.alphabetTimes,
   };
 }
 
@@ -366,6 +391,7 @@ export function parseImport(data: unknown): SavedData {
     storyView: { ...DEFAULT_STORY_VIEW, ...d.storyView },
     guideSeen: d.guideSeen ?? true,
     alphabetResults: d.alphabetResults ?? base.alphabetResults,
+    alphabetTimes: Array.isArray(d.alphabetTimes) ? d.alphabetTimes : base.alphabetTimes,
   };
 }
 

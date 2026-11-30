@@ -11,6 +11,8 @@ import { PreloadVideo } from '../../components/Video';
 import { FlashcardStep } from './FlashcardStep';
 import { ChoiceStep } from './ChoiceStep';
 import { SessionResults, type ResultItem } from './SessionResults';
+import type { AnswerTime } from './ChoiceStep';
+import { AlphabetScore } from '../spelling/AlphabetLeaderboard';
 
 export type PracticeMode = 'teckna' | 'se';
 
@@ -75,6 +77,11 @@ function Session({
   const markLearned = useStore((s) => s.markLearned);
   const recordListSession = useStore((s) => s.recordListSession);
   const recordAlphabet = useStore((s) => s.recordAlphabet);
+  const recordAlphabetTime = useStore((s) => s.recordAlphabetTime);
+  // Handalfabetet i Se tecknet: summerad tid och antal fel, och platsen på topplistan när omgången är klar
+  const timing = useRef({ ms: 0, errors: 0 });
+  const [score, setScore] = useState<{ ms: number; errors: number; place: number } | null>(null);
+  const timeRecorded = useRef(false);
   const isLarge = listIds.length > 0;
   const exitTo = isLarge ? '/lekrummet' : alphabet ? '/bokstavering' : '/';
 
@@ -122,6 +129,13 @@ function Session({
     if (done) record();
     // Handalfabetet: en hel omgång sparas som senaste resultat (visas på Bokstavering)
     if (done && alphabet) recordAlphabet(mode, results.filter(Boolean).length, words.length);
+    // Tiden: en sekund extra per fel. Bara hela omgångar kommer med på topplistan.
+    if (done && alphabet && mode === 'se' && !timeRecorded.current) {
+      timeRecorded.current = true;
+      const { ms, errors } = timing.current;
+      const total = Math.round(ms + errors * 1000);
+      setScore({ ms: total, errors, place: recordAlphabetTime(total, errors) });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -134,10 +148,16 @@ function Session({
     setIndex((i) => i + 1);
   };
 
-  const onAnswer = (correct: boolean) => {
+  const onAnswer = (correct: boolean, time?: AnswerTime) => {
     const word = words[index];
     // Bokstäverna hör inte till Lär mig/Kan
-    if (alphabet) return next(correct, false);
+    if (alphabet) {
+      if (time) {
+        timing.current.ms += time.ms;
+        timing.current.errors += time.misses;
+      }
+      return next(correct, false);
+    }
     const { becameLearned } = answer(
       word.id,
       correct,
@@ -182,7 +202,9 @@ function Session({
           items={items}
           onAgain={isLarge ? undefined : onAgain}
           onDone={() => navigate(exitTo)}
-        />
+        >
+          {score && <AlphabetScore {...score} />}
+        </SessionResults>
       </main>
     );
   }
