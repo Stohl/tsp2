@@ -218,7 +218,8 @@ function Session({
         />
       ) : (
         <ChoiceStep
-          key={word.id}
+          // Handalfabetet: samma steg för alla bokstäver, så att textrutan behåller fokus (tangentbordet stängs inte)
+          key={alphabet ? 'alphabet' : word.id}
           word={word}
           pool={choicePool}
           fallback={fallbackChoices}

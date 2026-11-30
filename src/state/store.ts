@@ -37,6 +37,8 @@ export interface Settings {
   signRowSpeed: number;
   /** Se tecknet: spela videon om och om igen tills man svarar (annars en gång) */
   choiceLoop: boolean;
+  /** Handalfabetet i Se tecknet: svara med mobilens tangentbord i stället för bokstavsknapparna */
+  alphabetKeyboard: boolean;
 }
 
 export interface CustomList {
@@ -103,6 +105,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sentenceSpeed: 1,
   signRowSpeed: 1,
   choiceLoop: false,
+  alphabetKeyboard: false,
 };
 
 /** Standard: översättningen för tecknare 1 till vänster och tecknare 2 till höger. */

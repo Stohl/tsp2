@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { flushSync } from 'react-dom';
 import type { Word } from '../../data/types';
 import { pickChoices } from '../../lib/session';
 import { SignVideo } from '../../components/SignVideo';
@@ -28,7 +29,12 @@ interface Props {
 export const PAUSE_RIGHT = 1500;
 export const PAUSE_WRONG = 5000;
 
-/** Se tecknet: videon visas och man väljer rätt ord av fyra. Nästa fråga kommer automatiskt. */
+/**
+ * Se tecknet: videon visas och man väljer rätt ord av fyra. Nästa fråga kommer automatiskt.
+ * Med handalfabetet (`allChoices`) visas alla bokstäver som knappar, eller en textruta för mobilens tangentbord.
+ * Då ligger steget kvar mellan bokstäverna (byts inte ut), så att textrutan behåller fokus och tangentbordet
+ * inte stängs mellan frågorna.
+ */
 export function ChoiceStep({
   word,
   pool,
@@ -44,9 +50,20 @@ export function ChoiceStep({
   const choices = useMemo(() => allChoices ?? pickChoices(word, pool, fallback), [allChoices, word, pool, fallback]);
   const letters = !!allChoices;
   const [picked, setPicked] = useState<string | null>(null);
+  const [typed, setTyped] = useState('');
+  // Ny fråga utan att steget byts ut (handalfabetet): börja om
+  const [stepWord, setStepWord] = useState(word.id);
+  if (stepWord !== word.id) {
+    setStepWord(word.id);
+    setPicked(null);
+    setTyped('');
+  }
   const timer = useRef<ReturnType<typeof setTimeout>>();
-  const ready = useTapGuard();
+  const ready = useTapGuard(500, word.id);
   const correct = picked === word.id;
+  const keyboard = useStore((s) => letters && s.settings.alphabetKeyboard);
+  const updateSettings = useStore((s) => s.updateSettings);
+  const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -61,9 +78,30 @@ export function ChoiceStep({
     timer.current = setTimeout(() => onAnswer(isRight), isRight ? pauseRight : pauseWrong);
   };
 
+  /** Textrutan: sista tecknet som skrevs är svaret */
+  const onType = (e: ChangeEvent<HTMLInputElement>) => {
+    if (picked) return;
+    const letter = e.target.value.slice(-1).toUpperCase();
+    const hit = choices.find((c) => c.word.toUpperCase() === letter);
+    if (!hit || !ready()) {
+      setTyped('');
+      return;
+    }
+    setTyped(letter);
+    choose(hit.id);
+  };
+
+  /** Byt mellan knappar och tangentbord. Textrutan får fokus direkt, så att mobilens tangentbord öppnas. */
+  const switchInput = (keyboardOn: boolean) => {
+    flushSync(() => updateSettings({ alphabetKeyboard: keyboardOn }));
+    if (keyboardOn) input.current?.focus();
+  };
+
   // Tangentbord: 1–4 väljer alternativ (handalfabetet: bokstavens tangent), Enter går vidare direkt
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // I textrutan sköts svaret av onType (annars räknas tangenten två gånger)
+      if (e.target instanceof HTMLInputElement && e.key !== 'Enter') return;
       const n = Number(e.key);
       const typed = letters && e.key.length === 1 ? choices.find((c) => c.word.toLowerCase() === e.key.toLowerCase()) : undefined;
       if (!picked && typed) choose(typed.id);
@@ -78,7 +116,7 @@ export function ChoiceStep({
   });
 
   return (
-    <div className="step">
+    <div className={`step${letters ? ' step--letters' : ''}`}>
       <SignVideo
         word={word}
         loop={choiceLoop || wrong}
@@ -88,33 +126,54 @@ export function ChoiceStep({
         maskMouth={maskMouth}
       />
       <h2 className="step__question">Vilket ord är det?</h2>
-      <div className={letters ? 'letter-grid' : 'choices'}>
-        {choices.map((c, i) => {
-          const state = !picked ? '' : c.id === word.id ? 'is-right' : c.id === picked ? 'is-wrong' : 'is-faded';
-          return (
-            <button
-              key={c.id}
-              type="button"
-              className={`${letters ? 'letter-grid__key' : 'choice'} ${state}`}
-              disabled={!!picked}
-              onClick={() => choose(c.id)}
-              aria-keyshortcuts={letters ? c.word : String(i + 1)}
-            >
-              {letters ? (
-                c.word
-              ) : (
-                <>
-                  <span className="choice__word">{c.word}</span>
-                  {c.description && <span className="choice__desc">{c.description}</span>}
-                </>
-              )}
-            </button>
-          );
-        })}
-      </div>
+      {keyboard ? (
+        <input
+          ref={input}
+          className={`letter-input${picked ? (correct ? ' is-right' : ' is-wrong') : ''}`}
+          type="text"
+          value={typed}
+          onChange={onType}
+          placeholder="Skriv bokstaven"
+          aria-label="Skriv bokstaven du ser"
+          autoCapitalize="characters"
+          autoCorrect="off"
+          autoComplete="off"
+          spellCheck={false}
+          enterKeyHint="next"
+        />
+      ) : (
+        <div className={letters ? 'letter-grid' : 'choices'}>
+          {choices.map((c, i) => {
+            const state = !picked ? '' : c.id === word.id ? 'is-right' : c.id === picked ? 'is-wrong' : 'is-faded';
+            return (
+              <button
+                key={c.id}
+                type="button"
+                className={`${letters ? 'letter-grid__key' : 'choice'} ${state}`}
+                disabled={!!picked}
+                onClick={() => choose(c.id)}
+                aria-keyshortcuts={letters ? c.word : String(i + 1)}
+              >
+                {letters ? (
+                  c.word
+                ) : (
+                  <>
+                    <span className="choice__word">{c.word}</span>
+                    {c.description && <span className="choice__desc">{c.description}</span>}
+                  </>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
       <div className="step__after">
         {picked ? (
           <AnswerFeedback correct={correct} answer={word.word} duration={correct ? pauseRight : pauseWrong} />
+        ) : letters ? (
+          <button type="button" className="btn btn--text btn--small step__switch" onClick={() => switchInput(!keyboard)}>
+            {keyboard ? 'Svara med knapparna' : 'Svara med tangentbordet'}
+          </button>
         ) : (
           <button
             type="button"

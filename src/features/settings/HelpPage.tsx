@@ -46,7 +46,8 @@ export function HelpPage() {
         <p>
           Många ord bokstaveras. Träna på att känna igen dem i tre hastigheter och fem ordlängder, från 2–3 bokstäver till 6 eller
           fler. Alla rätt i en omgång gör rutan grön – klara alla 15! Överst finns också handalfabetet: titta på alla bokstäver från A till Ö,
-          en i taget med bokstaven stor över videon, eller öva med Teckna själv och Se tecknet i slumpad ordning och lite snabbare takt. Bokstäverna hör inte till Lär mig och Kan
+          en i taget med bokstaven stor över videon, eller öva med Teckna själv och Se tecknet i slumpad ordning och lite snabbare takt. I Se
+          tecknet kan du svara med bokstavsknapparna eller med mobilens tangentbord. Bokstäverna hör inte till Lär mig och Kan
           och finns inte i ordlistorna, så de kommer aldrig med i de vanliga övningarna. Senaste resultatet visas under knapparna.
         </p>
         <h3>Meningar</h3>
