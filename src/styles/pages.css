@@ -916,6 +916,26 @@
 
 /* ------------------------------------------------------------------ Bokstavering */
 
+/* Handalfabetet överst på Bokstavering: Teckna själv och Se tecknet med bara bokstäverna */
+.alphabet {
+  max-width: 560px;
+  margin-bottom: 24px;
+  padding: 18px 20px 20px;
+  border-radius: var(--r-l);
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+}
+
+.alphabet__title {
+  font-size: var(--t-l);
+  font-weight: 650;
+}
+
+.alphabet__text {
+  margin: 4px 0 14px;
+  color: var(--ink-2);
+}
+
 .spell-settings {
   max-width: 560px;
   margin-bottom: 20px;

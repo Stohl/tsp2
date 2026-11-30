@@ -10,10 +10,12 @@ interface Props {
   onAnswer: (correct: boolean) => void;
   /** Saknas för ord som redan är i Kan; knappen döljs men tar samma plats */
   onMarkLearned?: () => void;
+  /** Visa ordets varianter i videon (standard). Handalfabetet visar bara bokstaven. */
+  withVariants?: boolean;
 }
 
 /** Teckna själv: ordet visas, man tecknar under nedräkningen och jämför sedan med videon. */
-export function FlashcardStep({ word, countdown, onAnswer, onMarkLearned }: Props) {
+export function FlashcardStep({ word, countdown, onAnswer, onMarkLearned, withVariants = true }: Props) {
   const [revealed, setRevealed] = useState(countdown <= 0);
   const [left, setLeft] = useState(countdown);
   const ready = useTapGuard();
@@ -54,7 +56,7 @@ export function FlashcardStep({ word, countdown, onAnswer, onMarkLearned }: Prop
       </div>
 
       {revealed ? (
-        <SignVideo word={word} />
+        <SignVideo word={word} withVariants={withVariants} />
       ) : (
         <div className="countdown" style={{ ['--duration' as string]: `${countdown}s` }}>
           <p className="countdown__prompt">Teckna ordet</p>

@@ -4,7 +4,7 @@ import { useLibrary } from '../../data/hooks';
 import { relatedWords } from '../../data/load';
 import type { Library, Word } from '../../data/types';
 import { useStore } from '../../state/store';
-import { buildListSession, buildPracticeSession, buildReviewSession } from '../../lib/session';
+import { buildAlphabetSession, buildListSession, buildPracticeSession, buildReviewSession } from '../../lib/session';
 import { EmptyState, Segments } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { PreloadVideo } from '../../components/Video';
@@ -21,7 +21,7 @@ export const MODE_TITLES: Record<PracticeMode, string> = {
 
 /**
  * /ova/teckna och /ova/se. Med ?listor=a,b körs en stor övning med alla ord i listorna (från Lekrummet),
- * med ?repetera bara ord du kan.
+ * med ?repetera bara ord du kan och med ?handalfabet hela handalfabetet i bokstavsordning (från Bokstavering).
  */
 export function PracticePage() {
   const { mode } = useParams();
@@ -30,12 +30,14 @@ export function PracticePage() {
   if (mode !== 'teckna' && mode !== 'se') return <Navigate to="/" replace />;
   const listIds = params.get('listor')?.split(',').filter(Boolean) ?? [];
   const review = params.has('repetera');
+  const alphabet = params.has('handalfabet');
   return (
     <Session
-      key={`${mode}-${round}-${listIds.join()}-${review}`}
+      key={`${mode}-${round}-${listIds.join()}-${review}-${alphabet}`}
       mode={mode}
       listIds={listIds}
       review={review}
+      alphabet={alphabet}
       onAgain={() => setRound((r) => r + 1)}
     />
   );
@@ -50,11 +52,13 @@ function Session({
   mode,
   listIds,
   review,
+  alphabet,
   onAgain,
 }: {
   mode: PracticeMode;
   listIds: string[];
   review: boolean;
+  alphabet: boolean;
   onAgain: () => void;
 }) {
   const lib = useLibrary();
@@ -63,22 +67,31 @@ function Session({
   const markLearned = useStore((s) => s.markLearned);
   const recordListSession = useStore((s) => s.recordListSession);
   const isLarge = listIds.length > 0;
-  const exitTo = isLarge ? '/lekrummet' : '/';
+  const exitTo = isLarge ? '/lekrummet' : alphabet ? '/bokstavering' : '/';
 
   // Orden väljs en gång när övningen startar och ändras inte under tiden.
   const [words] = useState<Word[]>(() => {
     const { words: progress, settings } = useStore.getState();
     if (isLarge) return buildListSession(lib, wordsForLists(lib, listIds));
+    if (alphabet) return buildAlphabetSession(lib);
     if (review) return buildReviewSession(lib, progress, { system: settings.system });
     return buildPracticeSession(lib, progress, { reviewCount: settings.reviewCount, system: settings.system });
   });
-  const title = review ? `${MODE_TITLES[mode]}, repetition` : MODE_TITLES[mode];
-  /** Ord som används som felaktiga svarsalternativ i Se tecknet. */
+  const title = review
+    ? `${MODE_TITLES[mode]}, repetition`
+    : alphabet
+      ? `${MODE_TITLES[mode]}, handalfabetet`
+      : MODE_TITLES[mode];
+  /** Ord som används som felaktiga svarsalternativ i Se tecknet. Handalfabetet: bara andra bokstäver. */
   const choicePool = useMemo(() => {
+    if (alphabet) return words;
     const progress = useStore.getState().words;
     return [...words, ...lib.words.filter((w) => (progress[w.id]?.level ?? 0) > 0)];
-  }, [lib, words]);
-  const fallbackChoices = useMemo(() => lib.lists.flatMap((l) => l.wordIds.map((id) => lib.byId.get(id)!)), [lib]);
+  }, [lib, words, alphabet]);
+  const fallbackChoices = useMemo(
+    () => (alphabet ? words : lib.lists.flatMap((l) => l.wordIds.map((id) => lib.byId.get(id)!))),
+    [lib, words, alphabet],
+  );
 
   const [index, setIndex] = useState(0);
   const [results, setResults] = useState<(boolean | null)[]>(() => words.map(() => null));
@@ -179,12 +192,22 @@ function Session({
         <FlashcardStep
           key={word.id}
           word={word}
-          countdown={isLarge || !(firstTime && settings.skipCountdownFirstTime) ? settings.countdown : 0}
+          countdown={isLarge || alphabet || !(firstTime && settings.skipCountdownFirstTime) ? settings.countdown : 0}
           onAnswer={onAnswer}
           onMarkLearned={markLearnedHandler}
+          withVariants={!alphabet}
         />
       ) : (
-        <ChoiceStep key={word.id} word={word} pool={choicePool} fallback={fallbackChoices} onAnswer={onAnswer} onMarkLearned={markLearnedHandler} />
+        <ChoiceStep
+          key={word.id}
+          word={word}
+          pool={choicePool}
+          fallback={fallbackChoices}
+          onAnswer={onAnswer}
+          onMarkLearned={markLearnedHandler}
+          withVariants={!alphabet}
+          maskMouth={alphabet && settings.maskMouthSpelling}
+        />
       )}
       <PreloadVideo src={words[index + 1]?.video} />
     </main>

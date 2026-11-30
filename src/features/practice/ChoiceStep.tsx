@@ -13,6 +13,10 @@ interface Props {
   onAnswer: (correct: boolean) => void;
   /** Saknas för ord som redan är i Kan; knappen döljs men tar samma plats */
   onMarkLearned?: () => void;
+  /** Visa ordets varianter i videon (standard). Handalfabetet visar bara bokstaven. */
+  withVariants?: boolean;
+  /** Sudda munnen, så att man läser handen (handalfabetet) */
+  maskMouth?: boolean;
 }
 
 /** Hur länge svaret visas innan nästa fråga (ms). Vid fel svar spelas rätt tecken igen, så det visas längre. */
@@ -20,7 +24,7 @@ export const PAUSE_RIGHT = 1500;
 export const PAUSE_WRONG = 5000;
 
 /** Se tecknet: videon visas och man väljer rätt ord av fyra. Nästa fråga kommer automatiskt. */
-export function ChoiceStep({ word, pool, fallback, onAnswer, onMarkLearned }: Props) {
+export function ChoiceStep({ word, pool, fallback, onAnswer, onMarkLearned, withVariants = true, maskMouth = false }: Props) {
   const choices = useMemo(() => pickChoices(word, pool, fallback), [word, pool, fallback]);
   const [picked, setPicked] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>();
@@ -61,6 +65,8 @@ export function ChoiceStep({ word, pool, fallback, onAnswer, onMarkLearned }: Pr
         loop={choiceLoop || wrong}
         paused={!!picked && !wrong}
         restartToken={wrong ? 1 : 0}
+        withVariants={withVariants}
+        maskMouth={maskMouth}
       />
       <h2 className="step__question">Vilket ord är det?</h2>
       <div className="choices">

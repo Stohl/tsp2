@@ -15,13 +15,23 @@ interface SignVideoProps {
   paused?: boolean;
   /** Ändras värdet spelas videon om från första varianten */
   restartToken?: number;
+  /** Sudda munnen (bokstavering och handalfabetet) */
+  maskMouth?: boolean;
 }
 
 /**
  * Teckenvideo för ett ord. Har ordet flera varianter (samma ordtext) spelas de efter varandra, med ordets
  * egen variant först, och man kan välja variant med knapparna under videon.
  */
-export function SignVideo({ word, speed = 1, withVariants = true, loop = true, paused = false, restartToken = 0 }: SignVideoProps) {
+export function SignVideo({
+  word,
+  speed = 1,
+  withVariants = true,
+  loop = true,
+  paused = false,
+  restartToken = 0,
+  maskMouth = false,
+}: SignVideoProps) {
   const lib = useLibrary();
   const variants = withVariants ? variantsOf(lib, word) : [word];
   const [index, setIndex] = useState(0);
@@ -54,6 +64,7 @@ export function SignVideo({ word, speed = 1, withVariants = true, loop = true, p
         loop={loop && !many}
         paused={paused}
         restartToken={replays}
+        maskMouth={maskMouth}
         onReplay={many ? replayAll : undefined}
         onEnded={many && (loop || !last) ? () => setIndex((i) => (i + 1) % variants.length) : undefined}
         label={`Tecknet för ${word.word}${many ? `, variant ${index + 1} av ${variants.length}` : ''}`}

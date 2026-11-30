@@ -45,7 +45,8 @@ export function HelpPage() {
         <h3>Bokstavering</h3>
         <p>
           Många ord bokstaveras. Träna på att känna igen dem i tre hastigheter och fem ordlängder, från 2–3 bokstäver till 6 eller
-          fler. Alla rätt i en omgång gör rutan grön – klara alla 15!
+          fler. Alla rätt i en omgång gör rutan grön – klara alla 15! Överst finns också Teckna själv och Se tecknet med bara
+          handalfabetet, alla bokstäver i ordning från A till Ö. Svaren räknas som i de vanliga övningarna.
         </p>
         <h3>Meningar</h3>
         <p>

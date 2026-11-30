@@ -138,6 +138,18 @@ export function buildListSession(lib: Library, wordIds: string[], rng: Rng = Mat
   return shuffle(unique, rng);
 }
 
+/** Appens ordlista med handalfabetet. */
+export const ALPHABET_LIST = 'n1_handalfabetet';
+
+/** Handalfabetet (från Bokstavering): alla bokstäver i bokstavsordning, A–Ö. */
+export function buildAlphabetSession(lib: Library): Word[] {
+  const ids = lib.listById.get(ALPHABET_LIST)?.wordIds ?? [];
+  return [...new Set(ids)]
+    .map((id) => lib.byId.get(id))
+    .filter((w): w is Word => !!w)
+    .sort((a, b) => a.word.localeCompare(b.word, 'sv'));
+}
+
 /**
  * Fyra svarsalternativ till Se tecknet: rätt ord och tre andra med olika ordtext.
  * Alternativen tas i första hand från `pool` (ord man övar på), annars från `fallback`.

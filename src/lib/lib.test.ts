@@ -3,7 +3,7 @@ import { buildLibrary, withVariantsNotKnown } from '../data/load';
 import type { RawWordRow } from '../data/format';
 import type { Phrase } from '../data/types';
 import { applyAnswer, learnAlong, markLearned, setLevel, EMPTY_PROGRESS, type WordProgress } from './learning';
-import { buildPracticeSession, buildReviewSession, pickChoices, learningQueue } from './session';
+import { ALPHABET_LIST, buildAlphabetSession, buildPracticeSession, buildReviewSession, pickChoices, learningQueue } from './session';
 import { buildSpellingSession, spellingChoices, SPELLING_RANGES, letterCount } from './spelling';
 import { availablePhrases, buildSentenceSession, wordsThatUnlockMost } from './sentences';
 import { searchWords } from './search';
@@ -80,6 +80,24 @@ describe('manuella ändringar', () => {
   it('Placera i lärda ord räknas som rätt', () => {
     expect(markLearned(p({ level: 1, correct: 1 }), 'points', NOW)).toMatchObject({ level: 2, points: 5, correct: 2 });
     expect(learnAlong(undefined, 'points', NOW)).toMatchObject({ level: 2, points: 5 });
+  });
+});
+
+describe('handalfabetet', () => {
+  it('tar bara listans bokstäver, i svensk bokstavsordning', () => {
+    const l = lib(
+      [
+        ['1', 'Ö'],
+        ['2', 'B'],
+        ['3', 'Å'],
+        ['4', 'A'],
+        ['5', 'Ä'],
+        ['6', 'Z'],
+        ['7', 'hus'],
+      ],
+      [{ id: ALPHABET_LIST, priority: 1, wordIds: ['1', '2', '3', '4', '5', '6'] }],
+    );
+    expect(buildAlphabetSession(l).map((w) => w.word)).toEqual(['A', 'B', 'Z', 'Å', 'Ä', 'Ö']);
   });
 });
 
