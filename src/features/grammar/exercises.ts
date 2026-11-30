@@ -74,7 +74,9 @@ export function buildTask(task: Task, ctx: ExerciseContext): Question[] {
           label: item.meaning,
           meaning: item.meaning,
           signs: item.signs,
-          tiles: scramble(item.signs, ctx.rng),
+          also: item.also,
+          note: item.note,
+          tiles: scramble(item.signs, ctx.rng, item.also),
         }));
     case 'classify':
       return shuffle(
@@ -381,14 +383,20 @@ function fillWrong(answer: string, wrong: string[], others: string[], n: number,
   return out.slice(0, n);
 }
 
-/** Blanda brickorna, men aldrig så att de redan ligger i rätt ordning. */
-export function scramble(signs: SignRef[], rng: Rng): SignRef[] {
+/** Blanda brickorna, men aldrig så att de redan ligger i en ordning som räknas som rätt. */
+export function scramble(signs: SignRef[], rng: Rng, also: SignRef[][] = []): SignRef[] {
   if (signs.length < 2) return [...signs];
-  for (let i = 0; i < 20; i++) {
+  const accepted = [signs, ...also];
+  for (let i = 0; i < 30; i++) {
     const s = shuffle(signs, rng);
-    if (!sameOrder(s, signs)) return s;
+    if (!accepted.some((a) => sameOrder(s, a))) return s;
   }
   return [...signs].reverse();
+}
+
+/** Är ordningen rätt – den vanliga eller någon av de andra som också godtas? */
+export function acceptedOrder(chosen: SignRef[], signs: SignRef[], also: SignRef[][] = []): boolean {
+  return [signs, ...also].some((a) => sameOrder(chosen, a));
 }
 
 export function sameOrder(a: SignRef[], b: SignRef[]): boolean {

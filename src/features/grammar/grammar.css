@@ -496,6 +496,12 @@
   line-height: 1.4;
 }
 
+.gr-reveal--note {
+  font-weight: 500;
+  color: var(--ink-2);
+  max-width: 40ch;
+}
+
 .gr-reveal--gloss {
   letter-spacing: 0.03em;
   font-weight: 750;

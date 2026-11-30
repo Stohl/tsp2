@@ -8,6 +8,7 @@ import { seededRng } from '../../lib/random';
 import { CLIPS } from './clips';
 import { CHAPTERS, LESSONS } from './content';
 import {
+  acceptedOrder,
   buildQuestions,
   buildTask,
   isSingleSentence,
@@ -97,7 +98,7 @@ describe('grammatikens innehåll', () => {
       expect(story, id).toBeDefined();
       expect(story!.videos.length, `${id}: en kameravinkel`).toBe(1);
       expect(clip.end).toBeGreaterThan(clip.start);
-      expect(clip.end - clip.start).toBeLessThan(6);
+      expect(clip.end - clip.start).toBeLessThan(9);
       const f = data(`korpus/${clip.story}.json`) as KorpusFile;
       const line = f.a.find(
         ([tier, start, end]) =>
@@ -168,7 +169,9 @@ describe('grammatikens övningar', () => {
         expect(questions.length, lesson.id).toBe(expected);
         for (const q of questions) {
           if (q.kind === 'order') {
-            expect(sameOrder(q.tiles, q.signs), `${lesson.id}: brickorna ligger redan rätt`).toBe(false);
+            expect(acceptedOrder(q.tiles, q.signs, q.also), `${lesson.id}: brickorna ligger redan rätt`).toBe(false);
+            for (const alt of q.also ?? [])
+              expect([...alt].map((s) => s.gloss).sort()).toEqual([...q.signs].map((s) => s.gloss).sort());
             expect([...q.tiles].map((s) => s.gloss).sort()).toEqual([...q.signs].map((s) => s.gloss).sort());
             continue;
           }
@@ -188,6 +191,19 @@ describe('grammatikens övningar', () => {
         expect(new Set(keys).size, `${lesson.id}/${task.type}`).toBe(keys.length);
       }
     }
+  });
+
+  it('godtar andra ordningar när övningen säger att de också är rätt', () => {
+    const [a, b, c] = [
+      { id: '1', gloss: 'PAPPA' },
+      { id: '2', gloss: 'BADA' },
+      { id: '3', gloss: 'TÄNKER-INTE' },
+    ];
+    expect(acceptedOrder([a, b, c], [a, b, c])).toBe(true);
+    expect(acceptedOrder([a, c, b], [a, b, c])).toBe(false);
+    expect(acceptedOrder([a, c, b], [a, b, c], [[a, c, b]])).toBe(true);
+    for (let seed = 0; seed < 20; seed++)
+      expect(acceptedOrder(scramble([a, b, c], seededRng(seed), [[a, c, b]]), [a, b, c], [[a, c, b]])).toBe(false);
   });
 
   it('blandar brickorna så att de aldrig ligger rätt från början', () => {

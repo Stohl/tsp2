@@ -68,6 +68,10 @@ export interface OrderItem {
   meaning: string;
   /** Tecknen i rätt ordning */
   signs: SignRef[];
+  /** Andra ordningar som också räknas som rätt */
+  also?: SignRef[][];
+  /** Visas efter svaret, t.ex. om varför flera ordningar går */
+  note?: string;
 }
 
 /**
@@ -143,4 +147,4 @@ export type Question =
   | (QuestionBase & { kind: 'clip'; clip: string; options: string[]; answer: string })
   | (QuestionBase & { kind: 'sequence'; signs: SignRef[]; options: string[]; answer: string })
   | (QuestionBase & { kind: 'phrase'; video: string; text: string; options: string[]; answer: string })
-  | (QuestionBase & { kind: 'order'; meaning: string; signs: SignRef[]; tiles: SignRef[] });
+  | (QuestionBase & { kind: 'order'; meaning: string; signs: SignRef[]; also?: SignRef[][]; note?: string; tiles: SignRef[] });
