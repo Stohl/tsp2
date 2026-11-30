@@ -1,0 +1,551 @@
+/* ------------------------------------------------------------------ Grammatik
+   Allt här har prefixet gr- och används bara av grammatiken. Färger och mått kommer från tokens.css. */
+
+.gr-chapter__desc {
+  color: var(--ink-2);
+  font-size: var(--t-s);
+  margin: -6px 0 12px;
+}
+
+.gr-about p {
+  color: var(--ink-2);
+  max-width: 62ch;
+  margin-bottom: 12px;
+}
+
+/* ------------------------------------------------------------------ Lektion */
+
+.gr-lesson__chapter {
+  color: var(--ultra);
+  font-size: var(--t-s);
+  font-weight: 650;
+  margin: -12px 0 4px;
+}
+
+.gr-lesson__summary {
+  font-size: var(--t-l);
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+.gr-section {
+  margin-top: 32px;
+}
+
+.gr-section__title {
+  font-size: var(--t-l);
+  margin-bottom: 10px;
+}
+
+.gr-text {
+  max-width: 62ch;
+  line-height: 1.55;
+  margin-bottom: 12px;
+}
+
+.gr-terms {
+  display: grid;
+  gap: 2px;
+  margin: 4px 0 16px;
+  border-radius: var(--r-m);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.gr-terms__row {
+  display: grid;
+  gap: 2px;
+  padding: 10px 14px;
+}
+
+.gr-terms__row + .gr-terms__row {
+  border-top: 1px solid var(--line);
+}
+
+.gr-terms dt {
+  font-weight: 700;
+}
+
+.gr-terms dd {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--t-s);
+  line-height: 1.45;
+}
+
+@media (min-width: 600px) {
+  .gr-terms__row {
+    grid-template-columns: 11em 1fr;
+    gap: 12px;
+    align-items: baseline;
+  }
+}
+
+.gr-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* ------------------------------------------------------------------ Exempel */
+
+/* Enskilda tecken två i bredd (fyra på bredare skärm); meningar, klipp och öppnade videor tar hela raden */
+.gr-examples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 8px 0 4px;
+}
+
+.gr-ex--sequence,
+.gr-ex--sentence,
+.gr-ex--clip,
+.gr-ex[data-open] {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 640px) {
+  .gr-examples {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .gr-ex--sequence,
+  .gr-ex--sentence,
+  .gr-ex--clip,
+  .gr-ex[data-open] {
+    grid-column: span 2;
+  }
+}
+
+.gr-ex {
+  margin: 0;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--r-l);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.gr-ex__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+
+.gr-ex__poster {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 14px 6px 6px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .gr-ex__poster:hover {
+    background: var(--ultra-soft);
+  }
+}
+
+.gr-ex__play {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--btn);
+  color: var(--on-ultra);
+}
+
+.gr-ex--clip .video {
+  aspect-ratio: 16 / 9;
+}
+
+.gr-ex__media .video {
+  border-radius: calc(var(--r-l) - 6px);
+}
+
+.gr-ex__caption {
+  display: grid;
+  gap: 4px;
+}
+
+.gr-ex__gloss {
+  font-weight: 750;
+  letter-spacing: 0.03em;
+  font-size: var(--t-m);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.gr-ex__gloss--muted {
+  color: var(--ink-2);
+  font-size: var(--t-s);
+  font-weight: 650;
+}
+
+.gr-ex__meaning {
+  color: var(--ink-2);
+}
+
+.gr-ex__sentence {
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.gr-ex__note {
+  font-size: var(--t-s);
+  line-height: 1.4;
+}
+
+.gr-ex__form {
+  font-size: var(--t-s);
+  color: var(--ink-2);
+  line-height: 1.4;
+}
+
+.gr-ex__form-label {
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.gr-ex__source {
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+}
+
+.gr-ex__more {
+  justify-self: start;
+  padding-inline: 0;
+  min-height: 32px;
+}
+
+/* ------------------------------------------------------------------ Glosmening och klipp */
+
+.gr-seq {
+  display: grid;
+  gap: 8px;
+}
+
+.gr-seq__stage {
+  position: relative;
+}
+
+.gr-seq__replay {
+  border-radius: var(--r-l);
+}
+
+.gr-seq__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gr-seq__glosses {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gr-seq__glosses li {
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-weight: 700;
+  font-size: var(--t-s);
+  letter-spacing: 0.03em;
+  transition:
+    background 0.15s var(--ease),
+    color 0.15s var(--ease);
+}
+
+.gr-seq__glosses li[aria-current='true'] {
+  background: var(--ultra);
+  color: var(--on-ultra);
+}
+
+.gr-seq__glosses.is-hidden li {
+  padding: 6px;
+}
+
+.gr-seq__dot {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+.gr-seq__glosses.is-hidden li[aria-current='true'] .gr-seq__dot {
+  opacity: 1;
+}
+
+.gr-clip {
+  aspect-ratio: 16 / 9;
+}
+
+/* ------------------------------------------------------------------ Övning */
+
+.gr-practice {
+  display: grid;
+  gap: 16px;
+  margin-top: 36px;
+  padding: 20px;
+  border-radius: var(--r-l);
+  background: var(--ultra-soft);
+}
+
+@media (min-width: 640px) {
+  .gr-practice {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+}
+
+.gr-practice__kicker {
+  color: var(--ultra);
+  font-weight: 700;
+  font-size: var(--t-s);
+}
+
+.gr-practice__title {
+  font-size: var(--t-l);
+  margin: 2px 0 6px;
+}
+
+.gr-practice__intro,
+.gr-practice__result {
+  color: var(--ink-2);
+  font-size: var(--t-s);
+  line-height: 1.45;
+}
+
+.gr-practice__result {
+  margin-top: 6px;
+  font-weight: 600;
+}
+
+.gr-isof__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.gr-isof__list a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ultra);
+  font-weight: 600;
+}
+
+.gr-pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 36px 0 20px;
+}
+
+.gr-pager__link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 48%;
+  padding: 10px 12px;
+  border-radius: var(--r-m);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.gr-pager__link--next {
+  margin-left: auto;
+  text-align: right;
+}
+
+.gr-pager__label {
+  display: block;
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+
+/* Startsidan för en övning */
+.gr-start {
+  display: grid;
+  gap: 12px;
+  padding-top: 24px;
+}
+
+.gr-start__kicker {
+  color: var(--ultra);
+  font-weight: 650;
+}
+
+.gr-start__title {
+  font-size: var(--t-xxl);
+  line-height: 1.1;
+}
+
+.gr-start__intro {
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
+.gr-start__count {
+  font-weight: 650;
+  margin-bottom: 8px;
+}
+
+.gr-step__gloss {
+  text-align: center;
+  font-weight: 750;
+  letter-spacing: 0.03em;
+  font-size: var(--t-xl);
+  margin-bottom: 8px;
+}
+
+.gr-choice {
+  min-height: 60px;
+}
+
+.gr-choice__text {
+  font-weight: 650;
+  font-size: var(--t-m);
+  line-height: 1.3;
+}
+
+.gr-choices--list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.gr-choices--list .gr-choice {
+  justify-items: start;
+  text-align: left;
+  min-height: 54px;
+  padding: 10px 14px;
+}
+
+.gr-choices--list .gr-choice__text {
+  font-size: var(--t-s);
+}
+
+.gr-feedback__answer {
+  color: var(--ink);
+}
+
+.gr-after {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+
+.gr-reveal {
+  text-align: center;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.gr-reveal--gloss {
+  letter-spacing: 0.03em;
+  font-weight: 750;
+}
+
+/* Lägg tecknen i ordning */
+.gr-order__task {
+  text-align: center;
+  padding: 8px 0;
+}
+
+.gr-order__label {
+  color: var(--ink-2);
+  font-weight: 650;
+  font-size: var(--t-s);
+}
+
+.gr-order__meaning {
+  font-size: var(--t-xl);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.gr-order__slots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  min-height: 62px;
+  padding: 8px;
+  border-radius: var(--r-m);
+  border: 2px dashed var(--line);
+}
+
+.gr-order__slots.is-right {
+  border-style: solid;
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+
+.gr-order__slots.is-wrong {
+  border-style: solid;
+  border-color: var(--red);
+  background: var(--red-soft);
+}
+
+.gr-order__slot {
+  width: 72px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.gr-order__placed {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--ultra);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.gr-order__placed:disabled {
+  border-color: transparent;
+  opacity: 1;
+}
+
+.gr-order__tiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.gr-order__tiles .cloze__chip {
+  letter-spacing: 0.03em;
+}

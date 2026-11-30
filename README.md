@@ -41,7 +41,7 @@ src/
   state/         All sparad data i en enda store (localStorage-nyckeln "tsp-skolan")
   components/    Återanvända delar: video, knappar, dialoger, reglage
   features/      En mapp per del av appen: home, practice, spelling, sentences, stories,
-                 playroom, lists, lexicon, word, settings
+                 playroom, lists, lexicon, word, settings, grammar
   styles/        tokens.css (färger, typsnitt), base.css, components.css, pages.css
 scripts/
   build-data.ts  Gör om originaldatan till kompakta filer i public/data/

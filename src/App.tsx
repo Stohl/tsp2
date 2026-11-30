@@ -26,6 +26,9 @@ import { ListsPage } from './features/lists/ListsPage';
 import { LexiconPage } from './features/lexicon/LexiconPage';
 import { SettingsPage } from './features/settings/SettingsPage';
 import { HelpPage } from './features/settings/HelpPage';
+import { GrammarPage } from './features/grammar/GrammarPage';
+import { LessonPage } from './features/grammar/LessonPage';
+import { ExercisePage } from './features/grammar/ExercisePage';
 
 export function App() {
   const library = useAsync(loadLibrary);
@@ -83,12 +86,13 @@ function Splash() {
 }
 
 /** Vyer där navigeringen göms så att övningen får hela skärmen. */
-const FOCUS_ROUTES = ['/ova/:mode', '/bokstavering/alfabetet', '/bokstavering/:speed/:range', '/meningar/:level', '/berattelser/:id', '/tecken/:id', '/valkommen'];
+const FOCUS_ROUTES = ['/ova/:mode', '/bokstavering/alfabetet', '/bokstavering/:speed/:range', '/meningar/:level', '/berattelser/:id', '/tecken/:id', '/valkommen', '/grammatik/:lesson/ova'];
 
 const NAV: { to: string; label: string; icon: IconName; match: string[] }[] = [
   { to: '/', label: 'Öva', icon: 'practice', match: ['/', '/bokstavering/*', '/meningar/*', '/berattelser/*', '/tecken/*', '/lekrummet/*', '/delad'] },
   { to: '/listor', label: 'Ordlistor', icon: 'lists', match: ['/listor/*'] },
   { to: '/lexikon', label: 'Lexikon', icon: 'book', match: ['/lexikon/*'] },
+  { to: '/grammatik', label: 'Grammatik', icon: 'grammar', match: ['/grammatik/*'] },
   { to: '/installningar', label: 'Inställningar', icon: 'settings', match: ['/installningar/*', '/hjalp'] },
 ];
 
@@ -144,6 +148,9 @@ function Shell() {
         <Route path="/listor" element={<ListsPage />} />
         <Route path="/listor/:tab" element={<ListsPage />} />
         <Route path="/lexikon" element={<LexiconPage />} />
+        <Route path="/grammatik" element={<GrammarPage />} />
+        <Route path="/grammatik/:lesson" element={<LessonPage />} />
+        <Route path="/grammatik/:lesson/ova" element={<ExercisePage />} />
         <Route path="/installningar" element={<SettingsPage />} />
         <Route path="/hjalp" element={<HelpPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
