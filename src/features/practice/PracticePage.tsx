@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-r
 import { useLibrary } from '../../data/hooks';
 import { relatedWords } from '../../data/load';
 import type { Library, Word } from '../../data/types';
-import { useStore } from '../../state/store';
+import { ALPHABET_PENALTY_MS, useStore } from '../../state/store';
 import { buildAlphabetSession, buildListSession, buildPracticeSession, buildReviewSession } from '../../lib/session';
 import { EmptyState, Segments } from '../../components/ui';
 import { Icon } from '../../components/Icon';
@@ -129,11 +129,11 @@ function Session({
     if (done) record();
     // Handalfabetet: en hel omgång sparas som senaste resultat (visas på Bokstavering)
     if (done && alphabet) recordAlphabet(mode, results.filter(Boolean).length, words.length);
-    // Tiden: en sekund extra per fel. Bara hela omgångar kommer med på topplistan.
+    // Tiden: tre sekunder extra per fel. Bara hela omgångar kommer med på topplistan.
     if (done && alphabet && mode === 'se' && !timeRecorded.current) {
       timeRecorded.current = true;
       const { ms, errors } = timing.current;
-      const total = Math.round(ms + errors * 1000);
+      const total = Math.round(ms + errors * ALPHABET_PENALTY_MS);
       setScore({ ms: total, errors, place: recordAlphabetTime(total, errors) });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

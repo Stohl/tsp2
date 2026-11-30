@@ -48,7 +48,7 @@ export function HelpPage() {
           fler. Alla rätt i en omgång gör rutan grön – klara alla 15! Överst finns också handalfabetet: titta på alla bokstäver från A till Ö,
           en i taget med bokstaven stor över videon, eller öva med Teckna själv och Se tecknet i slumpad ordning och lite snabbare takt. I Se
           tecknet kan du svara med bokstavsknapparna eller med mobilens tangentbord. Svarar du fel visas rätt bokstav över
-          videon tills du har svarat rätt. Tiden tas, med en sekund extra per fel, och de tio snabbaste omgångarna hamnar på
+          videon tills du har svarat rätt. Tiden tas, med tre sekunder extra per fel, och de tio snabbaste omgångarna hamnar på
           en topplista. Bokstäverna hör inte till Lär mig och Kan
           och finns inte i ordlistorna, så de kommer aldrig med i de vanliga övningarna. Senaste resultatet visas under knapparna.
         </p>

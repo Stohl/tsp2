@@ -54,7 +54,7 @@ export function SpellingPage() {
         </div>
       </section>
       <Sheet open={topOpen} onClose={() => setTopOpen(false)} title="Handalfabetet, Se tecknet">
-        <p className="alphabet__top-intro">De tio snabbaste omgångarna. Varje fel ger en sekund extra.</p>
+        <p className="alphabet__top-intro">De tio snabbaste omgångarna. Varje fel ger tre sekunder extra.</p>
         <AlphabetLeaderboard />
       </Sheet>
 

@@ -1,4 +1,4 @@
-import { ALPHABET_TOP, useStore } from '../../state/store';
+import { ALPHABET_PENALTY_MS, ALPHABET_TOP, useStore } from '../../state/store';
 
 /** 41,3 s */
 export const formatSeconds = (ms: number) => `${(ms / 1000).toFixed(1).replace('.', ',')} s`;
@@ -40,7 +40,7 @@ export function AlphabetScore({ ms, errors, place }: { ms: number; errors: numbe
     <div className="alphabet-score">
       <p className="alphabet-score__time">{formatSeconds(ms)}</p>
       <p className="alphabet-score__detail">
-        {errors === 0 ? 'Inga fel!' : `Varav ${errors} s för ${errors} fel.`}{' '}
+        {errors === 0 ? 'Inga fel!' : `Varav ${(errors * ALPHABET_PENALTY_MS) / 1000} s för ${errors} fel.`}{' '}
         {place === 0 ? 'Nytt rekord!' : place > 0 ? `Plats ${place + 1} på topplistan.` : 'Utanför topp 10 den här gången.'}
       </p>
       <AlphabetLeaderboard highlight={place >= 0 ? place : undefined} />

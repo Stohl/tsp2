@@ -89,7 +89,7 @@ export interface SavedData {
 }
 
 export interface AlphabetTime {
-  /** Total tid i millisekunder, inklusive en sekund extra per fel */
+  /** Total tid i millisekunder, inklusive straffet per fel (ALPHABET_PENALTY_MS) */
   ms: number;
   errors: number;
   /** ÅÅÅÅ-MM-DD */
@@ -98,6 +98,8 @@ export interface AlphabetTime {
 
 /** Antal platser på topplistan för handalfabetet */
 export const ALPHABET_TOP = 10;
+/** Tid som läggs till för varje fel i handalfabetet (Se tecknet) */
+export const ALPHABET_PENALTY_MS = 3000;
 
 export interface AlphabetResult {
   correct: number;
@@ -310,7 +312,7 @@ export const useStore = create<Store>()(
     }),
     {
       name: 'tsp-skolan',
-      version: 3,
+      version: 4,
       migrate: (persisted, version) => {
         const p = (persisted ?? {}) as Partial<SavedData>;
         // Version 2: ny standard för berättelsernas kolumner, om man hade kvar den gamla
@@ -323,6 +325,12 @@ export const useStore = create<Store>()(
         }
         // Version 3: "Visa videon direkt för nya ord" är avstängd från början (den var förvirrande)
         if (version < 3 && p.settings) p.settings = { ...p.settings, skipCountdownFirstTime: false };
+        // Version 4: fel i handalfabetet ger 3 s i stället för 1 s, så äldre tider räknas om för att kunna jämföras
+        if (version < 4 && Array.isArray(p.alphabetTimes)) {
+          p.alphabetTimes = (p.alphabetTimes as AlphabetTime[])
+            .map((t) => ({ ...t, ms: t.ms + t.errors * (ALPHABET_PENALTY_MS - 1000) }))
+            .sort((a, b) => a.ms - b.ms);
+        }
         return p as SavedData;
       },
       storage: createJSONStorage(() => localStorage),
