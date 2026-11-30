@@ -17,6 +17,9 @@ interface Props {
   withVariants?: boolean;
   /** Sudda munnen, så att man läser handen (handalfabetet) */
   maskMouth?: boolean;
+  /** Hur länge rätt och fel svar visas (ms). Handalfabetet går snabbare. */
+  pauseRight?: number;
+  pauseWrong?: number;
 }
 
 /** Hur länge svaret visas innan nästa fråga (ms). Vid fel svar spelas rätt tecken igen, så det visas längre. */
@@ -24,7 +27,17 @@ export const PAUSE_RIGHT = 1500;
 export const PAUSE_WRONG = 5000;
 
 /** Se tecknet: videon visas och man väljer rätt ord av fyra. Nästa fråga kommer automatiskt. */
-export function ChoiceStep({ word, pool, fallback, onAnswer, onMarkLearned, withVariants = true, maskMouth = false }: Props) {
+export function ChoiceStep({
+  word,
+  pool,
+  fallback,
+  onAnswer,
+  onMarkLearned,
+  withVariants = true,
+  maskMouth = false,
+  pauseRight = PAUSE_RIGHT,
+  pauseWrong = PAUSE_WRONG,
+}: Props) {
   const choices = useMemo(() => pickChoices(word, pool, fallback), [word, pool, fallback]);
   const [picked, setPicked] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>();
@@ -41,7 +54,7 @@ export function ChoiceStep({ word, pool, fallback, onAnswer, onMarkLearned, with
     if (picked || !ready()) return;
     setPicked(id);
     const isRight = id === word.id;
-    timer.current = setTimeout(() => onAnswer(isRight), isRight ? PAUSE_RIGHT : PAUSE_WRONG);
+    timer.current = setTimeout(() => onAnswer(isRight), isRight ? pauseRight : pauseWrong);
   };
 
   // Tangentbord: 1–4 väljer alternativ, Enter går vidare direkt
@@ -89,7 +102,7 @@ export function ChoiceStep({ word, pool, fallback, onAnswer, onMarkLearned, with
       </div>
       <div className="step__after">
         {picked ? (
-          <AnswerFeedback correct={correct} answer={word.word} duration={correct ? PAUSE_RIGHT : PAUSE_WRONG} />
+          <AnswerFeedback correct={correct} answer={word.word} duration={correct ? pauseRight : pauseWrong} />
         ) : (
           <button
             type="button"

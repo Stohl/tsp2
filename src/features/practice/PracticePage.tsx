@@ -20,6 +20,14 @@ export const MODE_TITLES: Record<PracticeMode, string> = {
 };
 
 /**
+ * Handalfabetet går snabbare: högst 2 s nedräkning i Teckna själv, och i Se tecknet kommer nästa bokstav
+ * direkt efter rätt svar (rätt bokstav blinkar grönt en kort stund). Vid fel visas rätt bokstav en kort stund.
+ */
+const ALPHABET_COUNTDOWN = 2;
+const ALPHABET_PAUSE_RIGHT = 300;
+const ALPHABET_PAUSE_WRONG = 1500;
+
+/**
  * /ova/teckna och /ova/se. Med ?listor=a,b körs en stor övning med alla ord i listorna (från Lekrummet),
  * med ?repetera bara ord du kan och med ?handalfabet hela handalfabetet i bokstavsordning (från Bokstavering).
  */
@@ -192,7 +200,13 @@ function Session({
         <FlashcardStep
           key={word.id}
           word={word}
-          countdown={isLarge || alphabet || !(firstTime && settings.skipCountdownFirstTime) ? settings.countdown : 0}
+          countdown={
+            alphabet
+              ? Math.min(settings.countdown, ALPHABET_COUNTDOWN)
+              : isLarge || !(firstTime && settings.skipCountdownFirstTime)
+                ? settings.countdown
+                : 0
+          }
           onAnswer={onAnswer}
           onMarkLearned={markLearnedHandler}
           withVariants={!alphabet}
@@ -207,6 +221,8 @@ function Session({
           onMarkLearned={markLearnedHandler}
           withVariants={!alphabet}
           maskMouth={alphabet && settings.maskMouthSpelling}
+          pauseRight={alphabet ? ALPHABET_PAUSE_RIGHT : undefined}
+          pauseWrong={alphabet ? ALPHABET_PAUSE_WRONG : undefined}
         />
       )}
       <PreloadVideo src={words[index + 1]?.video} />
