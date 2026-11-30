@@ -77,7 +77,7 @@ export function SettingsPage() {
           />
           <Switch
             label="Upprepa videon i Se tecknet"
-            description="Av: videon spelas en gång, med alla varianter, och du trycker på den för att se igen. Svarar du fel spelas den igen och upprepas medan rätt svar visas."
+            description="Av: videon spelas en gång, med alla varianter, och du trycker på den för att se igen. Svarar du fel spelas den igen och upprepas medan rätt svar visas. På: videon stannar aldrig. Det kan hjälpa om svarsknapparna ibland inte reagerar på iPhone, eftersom Safari kan missa ett tryck som kommer precis när videon tar slut."
             checked={settings.choiceLoop}
             onChange={(v) => update({ choiceLoop: v })}
           />
