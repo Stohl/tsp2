@@ -689,19 +689,21 @@ export const LESSONS: Lesson[] = [
           { type: 'sign', id: '02531', gloss: 'KOMPIS', meaning: 'kompis', form: true },
           { type: 'sign', id: '17327', gloss: 'KOMPISAR', meaning: 'kompisar', note: 'Samma tecken, upprepat.', form: true },
           { type: 'sequence', signs: [MÅNGA, HUND], meaning: 'många hundar' },
-          { type: 'sequence', signs: [TRE, KATT], meaning: 'tre katter' },
+          { type: 'clip', clip: 'tva-vanner', note: 'TVÅ före VÄN – räkneordet kommer före, och VÄN ändras inte.' },
         ],
       },
       {
         heading: 'Adjektiv',
         text: [
           'Ett adjektiv kan stå före substantivet, SNÄLL KATT – ’en snäll katt’ – eller vara det man säger om något, KATT SNÄLL – ’katten är snäll’. Ordet ”är” behövs inte.',
+          'Men ordningen avgör inte alltid. I STS-korpus betyder substantiv + adjektiv oftast ’X är Y’, men ungefär vart åttonde gång beskriver adjektivet ändå substantivet – BY LITEN kan betyda ’en liten by’. Då är det sammanhanget och ansiktet som avgör.',
           'För att förstärka ett adjektiv ändrar man rörelsen. Den blir långsammare och mer utdragen, ofta efter en kort paus. Så blir röd ’illröd’ och stor ’jättestor’.',
           'Jämförelse görs nästan alltid med MER före adjektivet: MER DYR betyder ’dyrare’. Bara några få tecken har en egen jämförelseform.',
         ],
         examples: [
           { type: 'sequence', signs: [SNÄLL, KATT], meaning: 'en snäll katt' },
           { type: 'sequence', signs: [KATT, SNÄLL], meaning: 'katten är snäll' },
+          { type: 'clip', clip: 'liten-van', note: 'LITEN före VÄN: ’min lilla vän’.' },
           { type: 'sign', id: '00607', gloss: 'STOR', meaning: 'stor' },
           { type: 'sign', id: '01702', gloss: 'JÄTTESTOR', meaning: 'jättestor' },
           { type: 'sequence', signs: [MER, DYR], meaning: 'dyrare' },
@@ -727,10 +729,22 @@ export const LESSONS: Lesson[] = [
           type: 'sequence',
           count: 6,
           items: [
-            { signs: [SNÄLL, PAPPA], answer: 'en snäll pappa', wrong: ['pappa är snäll', 'pappa är inte snäll'] },
-            { signs: [PAPPA, SNÄLL], answer: 'pappa är snäll', wrong: ['en snäll pappa', 'snälla pappor'] },
-            { signs: [STOR, KATT], answer: 'en stor katt', wrong: ['katten är stor', 'många katter'] },
-            { signs: [KATT, STOR], answer: 'katten är stor', wrong: ['en stor katt', 'katten är större'] },
+            {
+              signs: [SNÄLL, PAPPA],
+              answer: 'en snäll pappa',
+              wrong: ['en snäll mamma', 'pappa är inte snäll', 'en glad pappa'],
+            },
+            {
+              signs: [PAPPA, SNÄLL],
+              answer: 'pappa är snäll',
+              wrong: ['mamma är snäll', 'pappa är inte snäll', 'pappa är glad'],
+            },
+            { signs: [STOR, KATT], answer: 'en stor katt', wrong: ['en stor hund', 'många katter', 'katten är inte stor'] },
+            {
+              signs: [KATT, STOR],
+              answer: 'katten är stor',
+              wrong: ['hunden är stor', 'katten är inte stor', 'katten är snäll'],
+            },
             { signs: [MÅNGA, HUND], answer: 'många hundar', wrong: ['en stor hund', 'hunden är snäll'] },
             { signs: [MER, DYR], answer: 'dyrare', wrong: ['jättedyr', 'inte dyr'] },
             { signs: [TRE, KATT], answer: 'tre katter', wrong: ['tredje katten', 'katten är tre år'] },
@@ -794,13 +808,13 @@ export const LESSONS: Lesson[] = [
         heading: 'Min, din, hans',
         text: [
           'Possessiva pronomen visar vem något tillhör. MIN görs mot det egna bröstet. DIN, HANS och HENNES är samma tecken, riktat mot den det gäller. I flertal sveper tecknet: VÅR, ER, DERAS.',
-          'Kommer tecknet efter ett substantiv fungerar det som svenskans genitiv-s: PAPPA POSS BIL betyder ’pappas bil’.',
+          'Kommer tecknet efter ett substantiv fungerar det som svenskans genitiv-s: PAPPA POSS BIL betyder ’pappas bil’. I STS-korpus är just ordningen ägare – POSS – sak vanlig, som i LEJON POSS RÖST, ’lejonets röst’.',
         ],
         examples: [
           { type: 'sign', id: '00187', gloss: 'MIN', meaning: 'min' },
           { type: 'sign', id: '15856', gloss: 'POSS', meaning: 'din, hans, hennes' },
           { type: 'sign', id: '00186', gloss: 'VÅR', meaning: 'vår' },
-          { type: 'sequence', signs: [PAPPA, POSS, BIL], meaning: 'pappas bil' },
+          { type: 'clip', clip: 'lejonets-rost', note: 'LEJON POSS RÖST: ’lejonets röst’.' },
           { type: 'clip', clip: 'mina-far', note: 'POSS-1 FÅR: ’mina får’.' },
           { type: 'clip', clip: 'bybornas-far', note: 'POSS efter BY FOLK: ’bybornas’.' },
         ],
@@ -951,7 +965,7 @@ export const LESSONS: Lesson[] = [
       {
         heading: 'SKA och TÄNKER-INTE',
         text: [
-          'SKA visar att man tänker göra något och står före verbet: JAG SKA ÄTA. Den nekande motsvarigheten TÄNKER-INTE (FUT-NEG) står i stället efter verbet: JAG ÄTA TÄNKER-INTE, ’jag tänker inte äta’.',
+          'SKA visar att man tänker göra något och står före verbet: JAG SKA ÄTA. Den nekande motsvarigheten TÄNKER-INTE (FUT-NEG) står oftast efter verbet: JAG ÄTA TÄNKER-INTE, ’jag tänker inte äta’. I STS-korpus förekommer den också före verbet, så båda ordningarna går.',
           'INTE-ÄNNU betyder att något inte har hänt än, men att det väntas.',
         ],
         examples: [
@@ -1037,7 +1051,12 @@ export const LESSONS: Lesson[] = [
           items: [
             { meaning: 'pappa har ätit', signs: [PAPPA, HAR_GJORT, ÄTA] },
             { meaning: 'mamma ska bada', signs: [MAMMA, SKA, BADA] },
-            { meaning: 'pappa tänker inte bada', signs: [PAPPA, BADA, TÄNKER_INTE] },
+            {
+              meaning: 'pappa tänker inte bada',
+              signs: [PAPPA, BADA, TÄNKER_INTE],
+              also: [[PAPPA, TÄNKER_INTE, BADA]],
+              note: 'TÄNKER-INTE kan stå både efter och före verbet – båda finns i STS-korpus.',
+            },
             { meaning: 'mamma har inte ätit', signs: [MAMMA, HAR_INTE_GJORT, ÄTA] },
           ],
         },
@@ -1066,7 +1085,7 @@ export const LESSONS: Lesson[] = [
       {
         heading: 'Inget ”är”',
         text: [
-          'Teckenspråket behöver inget ”är”. Ett substantiv eller adjektiv kan självt vara det man säger om subjektet: MAMMA LÄRARE, ’mamma är lärare’. Står adjektivet före substantivet blir det i stället en fras, SNÄLL KATT, ’en snäll katt’, som kan vara subjekt eller objekt i meningen.',
+          'Teckenspråket behöver inget ”är”. Ett substantiv eller adjektiv kan självt vara det man säger om subjektet: MAMMA LÄRARE, ’mamma är lärare’. Står adjektivet före substantivet blir det i stället en fras, SNÄLL KATT, ’en snäll katt’, som kan vara subjekt eller objekt i meningen. Ordningen är en stark ledtråd men inte en regel utan undantag: ibland står adjektivet efter och beskriver ändå substantivet.',
         ],
         examples: [
           { type: 'sequence', signs: [MAMMA, LÄRARE], meaning: 'mamma är lärare' },
@@ -1098,7 +1117,6 @@ export const LESSONS: Lesson[] = [
             { meaning: 'pappa köpte en bil', signs: [PAPPA, KÖPA, BIL] },
             { meaning: 'pappa är lärare', signs: [PAPPA, LÄRARE] },
             { meaning: 'katten är snäll', signs: [KATT, SNÄLL] },
-            { meaning: 'mamma har en snäll hund', signs: [MAMMA, HA, SNÄLL, HUND] },
             { meaning: 'mamma har ätit', signs: [MAMMA, HAR_GJORT, ÄTA] },
           ],
         },
@@ -1107,8 +1125,12 @@ export const LESSONS: Lesson[] = [
           count: 4,
           items: [
             { signs: [MAMMA, LÄRARE], answer: 'mamma är lärare', wrong: ['mammas lärare', 'mamma har en lärare'] },
-            { signs: [SNÄLL, KATT], answer: 'en snäll katt', wrong: ['katten är snäll', 'katten är inte snäll'] },
-            { signs: [KATT, SNÄLL], answer: 'katten är snäll', wrong: ['en snäll katt', 'snälla katter'] },
+            { signs: [SNÄLL, KATT], answer: 'en snäll katt', wrong: ['en snäll hund', 'katten är inte snäll', 'en glad katt'] },
+            {
+              signs: [KATT, SNÄLL],
+              answer: 'katten är snäll',
+              wrong: ['hunden är snäll', 'katten är inte snäll', 'katten är glad'],
+            },
             { signs: [MAMMA, KÖPA, HUND], answer: 'mamma köpte en hund', wrong: ['mamma har en hund', 'mamma ska köpa en hund'] },
             { signs: [KÖPA, HUND, PEK], answer: 'hon köpte en hund', wrong: ['jag köpte en hund', 'köp en hund!'] },
           ],

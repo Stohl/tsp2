@@ -71,6 +71,22 @@ export const CLIPS: Record<string, Clip> = {
     meaning: 'Hunden därnere hade ett stort köttben.',
   },
 
+  // ---------------------------------------------------------------- Substantiv och adjektiv
+  'tva-vanner': {
+    story: 'ssl_lm_fab4',
+    start: 1.79,
+    end: 3.94,
+    gloss: 'TVÅ VÄN OCH BJÖRN',
+    meaning: 'De två vännerna och björnen',
+  },
+  'liten-van': {
+    story: 'ssl_lm_fab2',
+    start: 100.41,
+    end: 105.87,
+    gloss: 'VAR SKÖLDPADDA FINNAS|INTE LITEN VÄN …',
+    meaning: '”Min lilla vän sköldpaddan syns inte till.”',
+  },
+
   // ---------------------------------------------------------------- Tid
   'lejon-perf-neg': {
     story: 'ssl_lm_fab3',
@@ -140,6 +156,15 @@ export const CLIPS: Record<string, Clip> = {
     end: 9.93,
     gloss: 'POJKE VAKTA FÅR … BY@b FOLK POSS',
     meaning: 'En herdepojke vaktade bybornas får.',
+  },
+
+  'lejonets-rost': {
+    story: 'ssl_ji_fab3',
+    start: 72.85,
+    end: 81.47,
+    gloss: 'EN MUS … HÖRA PEK KÄNNA IGEN VARA LEJON POSS RÖST …',
+    meaning:
+      'Musen hörde ropet och kände igen lejonets röst och sprang raka vägen till honom och såg att lejonet trasslat in sig i nätet.',
   },
 
   // ---------------------------------------------------------------- Verb och perspektiv

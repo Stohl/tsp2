@@ -9,7 +9,7 @@ import { useTapGuard } from '../../components/useTapGuard';
 import { SessionTop } from '../practice/PracticePage';
 import { SessionResults } from '../practice/SessionResults';
 import { lessonById } from './content';
-import { buildQuestions, sameOrder, usableForm } from './exercises';
+import { acceptedOrder, buildQuestions, usableForm } from './exercises';
 import { cleanSentence } from './examples';
 import { ClipVideo, SignSequence } from './media';
 import { useGrammar } from './store';
@@ -285,6 +285,7 @@ function Reveal({ q }: { q: Question }) {
   if (q.kind === 'phrase') return <p className="gr-reveal">’{cleanSentence(q.text)}’</p>;
   if (q.kind === 'clip') return <p className="gr-reveal gr-reveal--gloss">{CLIPS[q.clip].gloss}</p>;
   if (q.kind === 'sign' && q.reveal) return <p className="gr-reveal">’{q.reveal}’</p>;
+  if (q.kind === 'order' && q.note) return <p className="gr-reveal gr-reveal--note">{q.note}</p>;
   if (q.kind === 'sequence') return <p className="gr-reveal gr-reveal--gloss">{q.signs.map((s) => s.gloss).join(' ')}</p>;
   return null;
 }
@@ -304,7 +305,7 @@ function OrderStep({
   const ready = useTapGuard(300);
   const chosen: SignRef[] = placed.map((i) => q.tiles[i]);
   const complete = placed.length === q.tiles.length;
-  const correct = sameOrder(chosen, q.signs);
+  const correct = acceptedOrder(chosen, q.signs, q.also);
 
   const check = () => {
     if (!complete || answered) return;
