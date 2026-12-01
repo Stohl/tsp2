@@ -18,6 +18,7 @@ export interface ExerciseContext {
 
 export const PHRASE_OPTIONS: Record<PhraseKind, string[]> = {
   negation: ['Nekad', 'Inte nekad'],
+  question: ['Påstående', 'Fråga'],
   sentenceType: ['Påstående', 'Ja/nej-fråga', 'Frågeordsfråga'],
 };
 
@@ -109,7 +110,7 @@ export function buildTask(task: Task, ctx: ExerciseContext): Question[] {
     case 'wordClass':
       return wordClassQuestions(task.count, ctx);
     case 'phrase':
-      return phraseQuestions(task.kind, task.count, ctx);
+      return phraseQuestions(task.kind, task.count, ctx, task.easy);
   }
 }
 
@@ -328,6 +329,7 @@ export function phraseCategory(kind: PhraseKind, text: string): string | null {
   if (!isSingleSentence(text)) return null;
   const t = text.trim();
   if (kind === 'negation') return NEGATION.test(t) ? 'Nekad' : 'Inte nekad';
+  if (kind === 'question') return t.endsWith('?') ? 'Fråga' : t.endsWith('.') ? 'Påstående' : null;
   if (t.endsWith('?')) {
     const first = t.split(/[\s,]/)[0].toLowerCase();
     return QUESTION_WORDS.has(first) ? 'Frågeordsfråga' : 'Ja/nej-fråga';
@@ -335,11 +337,23 @@ export function phraseCategory(kind: PhraseKind, text: string): string | null {
   return t.endsWith('.') ? 'Påstående' : null;
 }
 
-function phraseQuestions(kind: PhraseKind, count: number, ctx: ExerciseContext): Question[] {
+/** Korta meningar på lexikonets två lättaste nivåer. */
+export function isEasyPhrase(p: Phrase): boolean {
+  return (p.level === 1 || p.level === 2) && p.text.trim().split(/\s+/).length <= 6;
+}
+
+/** Vad som syns i ansiktet för varje satstyp – visas efter svaret, så att man lär sig skillnaden. */
+const SENTENCE_TYPE_EXPLAIN: Record<string, string> = {
+  Påstående: 'Påstående: inga särskilda signaler i ansiktet.',
+  'Ja/nej-fråga': 'Ja/nej-fråga: höjda ögonbryn och huvudet lite framåt.',
+  Frågeordsfråga: 'Frågeordsfråga: ett frågeord (VAD, VAR, VEM, HUR …) och oftast sänkta ögonbryn.',
+};
+
+function phraseQuestions(kind: PhraseKind, count: number, ctx: ExerciseContext, easy = false): Question[] {
   const options = PHRASE_OPTIONS[kind];
   const buckets = new Map<string, Phrase[]>(options.map((o) => [o, []]));
   for (const p of ctx.phrases) {
-    if (!p.video) continue;
+    if (!p.video || (easy && !isEasyPhrase(p))) continue;
     const c = phraseCategory(kind, p.text);
     if (c) buckets.get(c)?.push(p);
   }
@@ -356,12 +370,19 @@ function phraseQuestions(kind: PhraseKind, count: number, ctx: ExerciseContext):
     if (!p) continue;
     out.push({
       kind: 'phrase',
-      prompt: kind === 'negation' ? 'Är meningen nekad?' : 'Vad är det för sorts mening?',
+      prompt:
+        kind === 'negation'
+          ? 'Är meningen nekad?'
+          : kind === 'question'
+            ? 'Fråga eller påstående?'
+            : 'Vad är det för sorts mening?',
       label: p.text,
       video: p.video,
       text: p.text,
       options,
       answer: options[c],
+      hint: kind === 'negation' ? undefined : 'Titta på ögonbrynen och huvudet',
+      explain: kind === 'negation' ? undefined : SENTENCE_TYPE_EXPLAIN[phraseCategory('sentenceType', p.text) ?? ''],
     });
   }
   return out;

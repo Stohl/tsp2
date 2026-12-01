@@ -101,9 +101,16 @@ export type Task =
   | { type: 'classify'; question: string; options: string[]; items: ClassifyItem[]; count: number }
   | { type: 'form'; pool: string[]; count: number }
   | { type: 'wordClass'; count: number }
-  | { type: 'phrase'; kind: PhraseKind; count: number };
+  | {
+      type: 'phrase';
+      kind: PhraseKind;
+      count: number;
+      /** Bara korta meningar på lexikonets lättaste nivåer (för nybörjare) */
+      easy?: boolean;
+    };
 
-export type PhraseKind = 'negation' | 'sentenceType';
+/** negation: nekad eller inte. question: fråga eller påstående. sentenceType: påstående, ja/nej-fråga eller frågeordsfråga. */
+export type PhraseKind = 'negation' | 'question' | 'sentenceType';
 
 export interface Exercise {
   title: string;
@@ -146,5 +153,15 @@ export type Question =
     })
   | (QuestionBase & { kind: 'clip'; clip: string; options: string[]; answer: string })
   | (QuestionBase & { kind: 'sequence'; signs: SignRef[]; options: string[]; answer: string })
-  | (QuestionBase & { kind: 'phrase'; video: string; text: string; options: string[]; answer: string })
+  | (QuestionBase & {
+      kind: 'phrase';
+      video: string;
+      text: string;
+      options: string[];
+      answer: string;
+      /** Visas ovanför videon, t.ex. vad man ska titta på */
+      hint?: string;
+      /** Visas efter svaret, under meningen */
+      explain?: string;
+    })
   | (QuestionBase & { kind: 'order'; meaning: string; signs: SignRef[]; also?: SignRef[][]; note?: string; tiles: SignRef[] });
