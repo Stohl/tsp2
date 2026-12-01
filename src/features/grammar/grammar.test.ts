@@ -11,6 +11,7 @@ import {
   acceptedOrder,
   buildQuestions,
   buildTask,
+  isEasyPhrase,
   isSingleSentence,
   numberSigns,
   numberValue,
@@ -233,10 +234,23 @@ describe('meningar ur lexikonet', () => {
     expect(phraseCategory('sentenceType', 'Ska du spela golf idag?')).toBe('Ja/nej-fråga');
     expect(phraseCategory('sentenceType', 'Min kompis kommer alltid sent.')).toBe('Påstående');
     expect(phraseCategory('sentenceType', 'Hjälp mig!')).toBeNull();
+    expect(phraseCategory('question', 'Var bor du?')).toBe('Fråga');
+    expect(phraseCategory('question', 'Kommer hen imorgon?')).toBe('Fråga');
+    expect(phraseCategory('question', 'Jag är färdig nu.')).toBe('Påstående');
+  });
+
+  it('har tillräckligt med korta, lätta meningar för nybörjarövningen', () => {
+    const counts = new Map<string, number>();
+    for (const p of phrases) {
+      const c = p.video && isEasyPhrase(p) ? phraseCategory('question', p.text) : null;
+      if (c) counts.set(c, (counts.get(c) ?? 0) + 1);
+    }
+    expect(counts.get('Fråga')).toBeGreaterThan(30);
+    expect(counts.get('Påstående')).toBeGreaterThan(30);
   });
 
   it('har tillräckligt med meningar i varje kategori', () => {
-    for (const kind of ['negation', 'sentenceType'] as const) {
+    for (const kind of ['negation', 'question', 'sentenceType'] as const) {
       const counts = new Map<string, number>();
       for (const p of phrases) {
         const c = p.video ? phraseCategory(kind, p.text) : null;

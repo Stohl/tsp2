@@ -1185,9 +1185,10 @@ export const LESSONS: Lesson[] = [
     ],
     exercise: {
       title: 'Fråga eller påstående?',
-      intro: 'Riktiga meningar ur lexikonet. Titta på ögonbrynen och huvudet.',
+      intro:
+        'Korta, enkla meningar ur lexikonet. Är det en fråga eller ett påstående? Titta på ögonbrynen och huvudet. Efter svaret ser du meningen och vad ansiktet visar.',
       tasks: [
-        { type: 'phrase', kind: 'sentenceType', count: 7 },
+        { type: 'phrase', kind: 'question', count: 8, easy: true },
         {
           type: 'signMeaning',
           question: 'Vilket frågeord är det?',

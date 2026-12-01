@@ -268,7 +268,12 @@ function QuestionMedia({ q, answered }: { q: Question; answered: boolean }) {
     case 'sequence':
       return <SignSequence signs={q.signs} loop hideGlosses={!answered} paused={answered} />;
     case 'phrase':
-      return <Video src={q.video} loop paused={answered} label="Meningen" />;
+      return (
+        <>
+          {q.hint && <p className="gr-step__hint">{q.hint}</p>}
+          <Video src={q.video} loop paused={answered} label="Meningen" />
+        </>
+      );
     default:
       return null;
   }
@@ -282,7 +287,13 @@ function choicesLayout(options: string[]): string {
 
 /** Det som visas efter svaret: meningen i text, klippets översättning eller glosorna. */
 function Reveal({ q }: { q: Question }) {
-  if (q.kind === 'phrase') return <p className="gr-reveal">’{cleanSentence(q.text)}’</p>;
+  if (q.kind === 'phrase')
+    return (
+      <>
+        <p className="gr-reveal">’{cleanSentence(q.text)}’</p>
+        {q.explain && <p className="gr-reveal gr-reveal--note">{q.explain}</p>}
+      </>
+    );
   if (q.kind === 'clip') return <p className="gr-reveal gr-reveal--gloss">{CLIPS[q.clip].gloss}</p>;
   if (q.kind === 'sign' && q.reveal) return <p className="gr-reveal">’{q.reveal}’</p>;
   if (q.kind === 'order' && q.note) return <p className="gr-reveal gr-reveal--note">{q.note}</p>;
