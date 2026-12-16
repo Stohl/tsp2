@@ -82,8 +82,8 @@ export function SettingsPage() {
             onChange={(v) => update({ choiceLoop: v })}
           />
           <Switch
-            label="Riktvärde för nya tecken"
-            description="Startsidan visar hur många nya tecken du har börjat på och hur mycket du har repeterat de senaste 7 dagarna. När du har börjat på 40 nya tecken föreslås Repetera, så att orden hinner sätta sig."
+            label="Veckomål för nya tecken"
+            description="Målet är 40 nya tecken på 7 dagar. Startsidan visar hur nära du är och hur mycket du har repeterat. När du når målet föreslås Repetera, så att orden hinner sätta sig."
             checked={settings.weeklyGoal}
             onChange={(v) => update({ weeklyGoal: v })}
           />

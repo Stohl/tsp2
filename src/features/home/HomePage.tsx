@@ -61,12 +61,12 @@ export function HomePage() {
   const system = useStore((s) => s.settings.system);
   const spaced = system === 'spaced';
   const due = spaced ? Object.values(progress).filter((p) => isDue(p)).length : 0;
-  // Riktvärdet: 40 nya tecken på sju dagar. Därefter föreslås Repetera.
+  // Veckomålet: 40 nya tecken på sju dagar. Därefter föreslås Repetera.
   const weeklyGoal = useStore((s) => s.settings.weeklyGoal);
   const activity = useStore((s) => s.activity);
   const week = useMemo(() => lastSevenDays(activity, new Date()), [activity]);
   const goalReached = weeklyGoal && week.newWords >= WEEKLY_NEW_GOAL;
-  // Lär nytt / Repetera. Börjar på Lär nytt, eller på Repetera när veckans riktvärde är nått.
+  // Lär nytt / Repetera. Börjar på Lär nytt, eller på Repetera när veckomålet är nått.
   const canReview = learned >= REVIEW_MIN && learning > 0;
   const [reviewChosen, setReviewChosen] = useState<boolean | null>(null);
   const review = canReview && (reviewChosen ?? goalReached);
@@ -136,7 +136,7 @@ export function HomePage() {
               </div>
               {goalReached && (
                 <p className="hero__notice">
-                  Du har börjat på {week.newWords} nya tecken senaste veckan.{' '}
+                  Du har nått veckomålet med {week.newWords} nya tecken.{' '}
                   {canReview || learning === 0 ? 'Dags att repetera.' : 'Fortsätt med tecknen du redan har börjat på.'}
                 </p>
               )}
@@ -166,7 +166,7 @@ export function HomePage() {
         </section>
 
         <div className="home__side">
-          {/* Inga nya ordlistor föreslås när veckans riktvärde för nya tecken är nått */}
+          {/* Inga nya ordlistor föreslås när veckomålet för nya tecken är nått */}
           {!goalReached && <ListSuggestion learning={learning} learned={learned} />}
 
           <section className="section home__more" aria-labelledby="more-title">
@@ -195,13 +195,21 @@ export function HomePage() {
   );
 }
 
-/** Senaste sju dagarna: nya tecken mot riktvärdet, och antal repetitioner. */
+/** Veckomålet (nya tecken senaste sju dagarna) och antal repetitioner. */
 function WeekLine({ newWords, repetitions }: { newWords: number; repetitions: number }) {
   return (
     <div className="hero__week">
       <p className="hero__week-text">
-        Senaste 7 dagarna: <strong>{newWords}</strong> nya tecken av riktvärdet {WEEKLY_NEW_GOAL},{' '}
-        <strong>{repetitions}</strong> {repetitions === 1 ? 'repetition' : 'repetitioner'}
+        {newWords >= WEEKLY_NEW_GOAL ? (
+          <>
+            Veckomålet nått: <strong>{newWords}</strong> nya tecken.
+          </>
+        ) : (
+          <>
+            Veckomål: <strong>{newWords}</strong> av {WEEKLY_NEW_GOAL} nya tecken.
+          </>
+        )}{' '}
+        <strong>{repetitions}</strong> {repetitions === 1 ? 'repetition' : 'repetitioner'} senaste 7 dagarna.
       </p>
       <span className="hero__week-meter" aria-hidden="true">
         <span style={{ width: `${Math.min(100, (newWords / WEEKLY_NEW_GOAL) * 100)}%` }} />
