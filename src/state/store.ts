@@ -4,6 +4,7 @@
  */
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { recordAnswer, type ActivityLog } from '../lib/activity';
 import {
   applyAnswer,
   learnAlong,
@@ -20,6 +21,8 @@ export interface Settings {
   theme: Theme;
   /** Föreslå nya ordlistor när det finns få ord kvar att lära sig */
   askForLists: boolean;
+  /** Startsidan visar nya och repeterade tecken senaste veckan, och föreslår Repetera vid 40 nya */
+  weeklyGoal: boolean;
   /** Antal lärda ord som repeteras i varje omgång (0–5) */
   reviewCount: number;
   /** Sekunder innan videon visas i Teckna själv (0–5) */
@@ -88,6 +91,8 @@ export interface SavedData {
   alphabetResults: Partial<Record<'teckna' | 'se', AlphabetResult>>;
   /** Handalfabetet i Se tecknet: de tio snabbaste hela omgångarna, snabbast först */
   alphabetTimes: AlphabetTime[];
+  /** Dagbok: nya och repeterade tecken per dag (se lib/activity) */
+  activity: ActivityLog;
 }
 
 export interface AlphabetTime {
@@ -113,6 +118,7 @@ export interface AlphabetResult {
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
   askForLists: true,
+  weeklyGoal: true,
   reviewCount: 2,
   countdown: 3,
   skipCountdownFirstTime: false,
@@ -151,6 +157,7 @@ const initialData = (): SavedData => ({
   guideSeen: false,
   alphabetResults: {},
   alphabetTimes: [],
+  activity: {},
 });
 
 interface Actions {
@@ -196,9 +203,10 @@ export const useStore = create<Store>()(
       ...initialData(),
 
       answer: (wordId, correct, related) => {
-        const { words, settings } = get();
+        const { words, settings, activity } = get();
         const now = new Date();
         const outcome = applyAnswer(words[wordId], correct, settings.system, now);
+        const log = recordAnswer(activity, wordId, words[wordId], now);
         const next = { ...words, [wordId]: outcome.progress };
         // Varianter av ordet blir lärda samtidigt: det räcker att öva på en av dem
         if (outcome.becameLearned) {
@@ -206,7 +214,7 @@ export const useStore = create<Store>()(
             if (next[id]?.level !== 2) next[id] = learnAlong(next[id], settings.system, now);
           }
         }
-        set({ words: next });
+        set({ words: next, activity: log });
         return { becameLearned: outcome.becameLearned };
       },
 
@@ -357,6 +365,7 @@ export const useStore = create<Store>()(
         guideSeen: s.guideSeen,
         alphabetResults: s.alphabetResults,
         alphabetTimes: s.alphabetTimes,
+        activity: s.activity,
       }),
       // Nya inställningar som inte fanns när datan sparades får sina standardvärden
       merge: (persisted, current) => {
@@ -390,6 +399,7 @@ export function exportData(): SavedData & { app: string; exported: string } {
     guideSeen: s.guideSeen,
     alphabetResults: s.alphabetResults,
     alphabetTimes: s.alphabetTimes,
+    activity: s.activity,
   };
 }
 
@@ -413,6 +423,7 @@ export function parseImport(data: unknown): SavedData {
     guideSeen: d.guideSeen ?? true,
     alphabetResults: d.alphabetResults ?? base.alphabetResults,
     alphabetTimes: Array.isArray(d.alphabetTimes) ? d.alphabetTimes : base.alphabetTimes,
+    activity: d.activity && typeof d.activity === 'object' ? d.activity : base.activity,
   };
 }
 

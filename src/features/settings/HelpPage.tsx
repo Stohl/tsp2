@@ -131,6 +131,12 @@ export function HelpPage() {
           När du har färre än 20 ord kvar att lära dig föreslår startsidan nästa ordlistor. Förslaget kan stängas av under
           Inställningar.
         </p>
+        <p>
+          Startsidan visar också hur många nya tecken du har börjat på de senaste 7 dagarna, och hur många gånger du har
+          repeterat tecken du kan. Riktvärdet är 40 nya tecken i veckan. När du når dit föreslås Repetera, eftersom ord sitter
+          bäst när man tar fram dem några gånger till, med några dagars mellanrum, i stället för många gånger samma dag. Det kan
+          stängas av under Inställningar.
+        </p>
       </section>
 
       <section id="installningar" className="help__section">

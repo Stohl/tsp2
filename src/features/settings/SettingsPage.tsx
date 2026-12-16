@@ -82,6 +82,12 @@ export function SettingsPage() {
             onChange={(v) => update({ choiceLoop: v })}
           />
           <Switch
+            label="Riktvärde för nya tecken"
+            description="Startsidan visar hur många nya tecken du har börjat på och hur mycket du har repeterat de senaste 7 dagarna. När du har börjat på 40 nya tecken föreslås Repetera, så att orden hinner sätta sig."
+            checked={settings.weeklyGoal}
+            onChange={(v) => update({ weeklyGoal: v })}
+          />
+          <Switch
             label="Föreslå nya ordlistor"
             description="När du har färre än 20 ord kvar att lära dig föreslår startsidan nästa ordlistor."
             checked={settings.askForLists}

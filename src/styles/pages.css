@@ -152,6 +152,46 @@
   visibility: hidden;
 }
 
+.hero__notice {
+  margin: 22px 0 -8px;
+  padding: 10px 14px;
+  border-radius: var(--r-m);
+  background: rgb(255 255 255 / 12%);
+  color: var(--on-ultra);
+  font-weight: 600;
+}
+
+/* Senaste sju dagarna, längst ner i rutan: nya tecken mot riktvärdet, och repetitioner */
+.hero__week {
+  margin-top: 20px;
+  display: grid;
+  gap: 8px;
+}
+
+.hero__week-text {
+  font-size: var(--t-s);
+  color: var(--on-ultra-2);
+}
+
+.hero__week-text strong {
+  color: var(--on-ultra);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero__week-meter {
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: rgb(255 255 255 / 16%);
+  overflow: hidden;
+}
+
+.hero__week-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--lemon);
+}
+
 .hero__actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
