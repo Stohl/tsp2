@@ -186,8 +186,10 @@ function ListSuggestion({ learning, learned }: { learning: number; learned: numb
   const progress = useStore((s) => s.words);
   const ask = useStore((s) => s.settings.askForLists);
   const addToLearning = useStore((s) => s.addToLearning);
+  const waiting = useStore((s) => s.waitingLists);
   const [hidden, setHidden] = useState(suggestionDismissed);
-  const suggestions = useMemo(() => nextLists(lib, progress), [lib, progress]);
+  // Listor markerade med Vänta föreslås inte
+  const suggestions = useMemo(() => nextLists(lib, progress, 2, waiting), [lib, progress, waiting]);
 
   if (!ask || hidden || learning >= SUGGEST_BELOW || suggestions.length === 0) return null;
 

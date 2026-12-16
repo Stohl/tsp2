@@ -98,22 +98,28 @@ const BULK: { id: Bulk; label: string; level: Level; points?: number; done: stri
   { id: 'known', label: 'Kan dessa', level: 2, points: MAX_POINTS, done: 'flyttades till Kan' },
   { id: 'repeat', label: 'Behöver repetera', level: 1, points: 3, done: 'ska repeteras' },
   { id: 'learn', label: 'Vill lära mig', level: 1, points: 0, done: 'lades i Lär mig' },
-  { id: 'wait', label: 'Vänta', level: 0, done: 'lades åt sidan' },
+  { id: 'wait', label: 'Vänta', level: 0, done: 'lades åt sidan. Listan föreslås inte på startsidan' },
 ];
 
-/** Vilken av knapparna som stämmer med hur listan är markerad just nu. */
-function activeBulk(list: WordList, progress: Record<string, WordProgress>): Bulk {
+/**
+ * Vilken av knapparna som stämmer med hur listan är markerad just nu. Vänta är ett eget val som sparas
+ * (listan föreslås då inte på startsidan). En lista man inte har rört har inget val markerat.
+ */
+function activeBulk(list: WordList, progress: Record<string, WordProgress>, waiting: boolean): Bulk | null {
+  if (waiting) return 'wait';
   const s = listStatus(list, progress);
   if (s.total > 0 && s.learned === s.total) return 'known';
   if (s.total > 0 && s.learning === s.total && list.wordIds.every((id) => (progress[id]?.points ?? 0) > 1)) return 'repeat';
   if (s.learning > 0 || s.learned > 0) return 'learn';
-  return 'wait';
+  return null;
 }
 
 function ListRow({ list, open, onToggle }: { list: WordList; open: boolean; onToggle: () => void }) {
   const lib = useLibrary();
   const progress = useStore((s) => s.words);
   const setLevel = useStore((s) => s.setLevel);
+  const waiting = useStore((s) => s.waitingLists.includes(list.id));
+  const setListWaiting = useStore((s) => s.setListWaiting);
   const openWord = useWordSheet();
   const status = listStatus(list, progress);
   const complete = status.total > 0 && status.learned === status.total;
@@ -126,6 +132,7 @@ function ListRow({ list, open, onToggle }: { list: WordList; open: boolean; onTo
           <span className="row__title">{shortListName(list.name)}</span>
           <span className="row__detail">
             {status.learned} av {status.total} kan du{status.learning ? `, ${status.learning} i Lär mig` : ''}
+            {waiting && ', väntar'}
           </span>
           <ProgressBar learned={status.learned} learning={status.learning} total={status.total} />
         </span>
@@ -160,11 +167,12 @@ function ListRow({ list, open, onToggle }: { list: WordList; open: boolean; onTo
                 key={b.id}
                 type="button"
                 role="radio"
-                aria-checked={activeBulk(list, progress) === b.id}
+                aria-checked={activeBulk(list, progress, waiting) === b.id}
                 className={`bulk__option bulk__option--${b.id}`}
                 onClick={() => {
                   // Kan: ordens varianter följer med
                   setLevel(b.level === 2 ? withVariantsNotKnown(lib, list.wordIds, progress) : list.wordIds, b.level, b.points);
+                  setListWaiting(list.id, b.id === 'wait');
                   toast(`${list.wordIds.length} ord ${b.done}`);
                 }}
               >

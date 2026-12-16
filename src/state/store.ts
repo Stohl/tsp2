@@ -76,6 +76,8 @@ export interface SavedData {
   listStats: Record<string, ListStats>;
   /** Avklarade bokstaveringsrutor */
   spellingDone: string[];
+  /** Ordlistor markerade med Vänta: de föreslås inte på startsidan */
+  waitingLists: string[];
   /** Meningar: true = förstod, false = behöver öva mer */
   sentences: Record<string, boolean>;
   /** Berättelse-id → datum (ÅÅÅÅ-MM-DD) när den senast öppnades */
@@ -142,6 +144,7 @@ const initialData = (): SavedData => ({
   customLists: [],
   listStats: {},
   spellingDone: [],
+  waitingLists: [],
   sentences: {},
   storiesWatched: {},
   storyView: { ...DEFAULT_STORY_VIEW },
@@ -167,6 +170,8 @@ interface Actions {
   deleteCustomList: (id: string) => void;
   recordListSession: (listIds: string[], correct: number, total: number) => void;
   setSpellingDone: (boxId: string) => void;
+  /** Vänta: listan föreslås inte på startsidan förrän man väljer något annat för den */
+  setListWaiting: (listId: string, waiting: boolean) => void;
   /** Handalfabetet: spara resultatet av en hel omgång */
   recordAlphabet: (mode: 'teckna' | 'se', correct: number, total: number) => void;
   /** Handalfabetet i Se tecknet: spara tiden för en hel omgång. Ger platsen på topplistan (0 = första), eller -1. */
@@ -279,6 +284,11 @@ export const useStore = create<Store>()(
         if (!done.includes(boxId)) set({ spellingDone: [...done, boxId] });
       },
 
+      setListWaiting: (listId, waiting) => {
+        const lists = get().waitingLists.filter((id) => id !== listId);
+        set({ waitingLists: waiting ? [...lists, listId] : lists });
+      },
+
       recordAlphabet: (mode, correct, total) =>
         set({ alphabetResults: { ...get().alphabetResults, [mode]: { correct, total, date: today() } } }),
 
@@ -340,6 +350,7 @@ export const useStore = create<Store>()(
         customLists: s.customLists,
         listStats: s.listStats,
         spellingDone: s.spellingDone,
+        waitingLists: s.waitingLists,
         sentences: s.sentences,
         storiesWatched: s.storiesWatched,
         storyView: s.storyView,
@@ -372,6 +383,7 @@ export function exportData(): SavedData & { app: string; exported: string } {
     customLists: s.customLists,
     listStats: s.listStats,
     spellingDone: s.spellingDone,
+    waitingLists: s.waitingLists,
     sentences: s.sentences,
     storiesWatched: s.storiesWatched,
     storyView: s.storyView,
@@ -394,6 +406,7 @@ export function parseImport(data: unknown): SavedData {
     customLists: Array.isArray(d.customLists) ? d.customLists : base.customLists,
     listStats: d.listStats ?? base.listStats,
     spellingDone: Array.isArray(d.spellingDone) ? d.spellingDone : base.spellingDone,
+    waitingLists: Array.isArray(d.waitingLists) ? d.waitingLists : base.waitingLists,
     sentences: d.sentences ?? base.sentences,
     storiesWatched: d.storiesWatched ?? base.storiesWatched,
     storyView: { ...DEFAULT_STORY_VIEW, ...d.storyView },

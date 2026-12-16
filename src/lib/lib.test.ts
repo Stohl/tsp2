@@ -7,6 +7,7 @@ import { buildAlphabetSession, buildPracticeSession, buildReviewSession, pickCho
 import { buildSpellingSession, spellingChoices, SPELLING_RANGES, letterCount } from './spelling';
 import { availablePhrases, buildSentenceSession, wordsThatUnlockMost } from './sentences';
 import { searchWords } from './search';
+import { nextLists } from './overview';
 import { seededRng } from './random';
 import { buildBlocks, buildRound, currentSign, gapCount, judgeGaps, parseGloss, spelledOut } from './signrow';
 import { DISTRACTORS, blankCount, buildCloze, buildFormPool, matchTaggedWords, revealedCount, tokenize } from './cloze';
@@ -80,6 +81,29 @@ describe('manuella ändringar', () => {
   it('Placera i lärda ord räknas som rätt', () => {
     expect(markLearned(p({ level: 1, correct: 1 }), 'points', NOW)).toMatchObject({ level: 2, points: 5, correct: 2 });
     expect(learnAlong(undefined, 'points', NOW)).toMatchObject({ level: 2, points: 5 });
+  });
+});
+
+describe('nästa ordlistor', () => {
+  const l = lib(
+    [
+      ['1', 'hus'],
+      ['2', 'bil'],
+      ['3', 'januari'],
+      ['4', 'februari'],
+      ['5', 'katt'],
+    ],
+    [
+      { id: 'forsta', priority: 1, wordIds: ['1', '2'] },
+      { id: 'manader', priority: 2, wordIds: ['3', '4'] },
+      { id: 'djur', priority: 3, wordIds: ['5'] },
+    ],
+  );
+
+  it('föreslår listor med ord man inte rört, i prioritetsordning, men hoppar över listor som väntar', () => {
+    const progress = { '1': p({ level: 2 }), '2': p({ level: 1 }) };
+    expect(nextLists(l, progress).map((x) => x.id)).toEqual(['manader', 'djur']);
+    expect(nextLists(l, progress, 2, ['manader']).map((x) => x.id)).toEqual(['djur']);
   });
 });
 

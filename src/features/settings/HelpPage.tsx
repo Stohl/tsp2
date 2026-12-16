@@ -125,7 +125,7 @@ export function HelpPage() {
         <p>
           Under <Link to="/listor">Ordlistor</Link> kan du markera alla ord i en lista på en gång: <em>Kan dessa</em> (till Kan),{' '}
           <em>Behöver repetera</em> (Lär mig, en bit på väg), <em>Vill lära mig</em> (Lär mig från början) eller <em>Vänta</em>{' '}
-          (inte med i övningarna än).
+          (inte med i övningarna än, och listan föreslås inte på startsidan förrän du väljer något annat för den).
         </p>
         <p>
           När du har färre än 20 ord kvar att lära dig föreslår startsidan nästa ordlistor. Förslaget kan stängas av under

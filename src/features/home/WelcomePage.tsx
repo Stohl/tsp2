@@ -13,8 +13,9 @@ export function WelcomePage() {
   const progress = useStore((s) => s.words);
   const setGuideSeen = useStore((s) => s.setGuideSeen);
   const addToLearning = useStore((s) => s.addToLearning);
+  const waiting = useStore((s) => s.waitingLists);
   const isNew = Object.keys(progress).length === 0;
-  const first = nextLists(lib, progress);
+  const first = nextLists(lib, progress, 2, waiting);
 
   const start = () => {
     setGuideSeen();

@@ -34,7 +34,7 @@ Allt som fanns i första versionen av TSP Skolan och som finns kvar i den här v
 - Flikarna *Ordlistor*, *Lär mig*, *Kan*.
 - **Ordets status** (ordkortet): inte tillagt → *Lär mig* → *Kan*. Ordkortet visar läget som en mening och nästa steg som knapp (*Lär mig det här tecknet*, *Jag kan det redan*, *Jag kan det nu*, *Ta bort från övningen*, *Öva på det igen*). I *Lär mig* visas en mätare utan siffror för hur nära ordet är *Kan*. I listor har tillagda ord en gul *Lär mig*- eller grön *Kan*-etikett; ord som inte är tillagda har ingen markering.
 - Ordlistorna är indelade i Nivå 1–4 och Fortsättning. Nytt i version 2: *Första orden (1)* och *(2)* allra först i Nivå 1, med ord som små barn brukar lära sig tidigt (passar också för TAKK). Varje lista visar beskrivning, status (inte tillagda / Lär mig / Kan) och orden färgkodade.
-- Markera hela listan: *Kan dessa*, *Behöver repetera*, *Vill lära mig*, *Vänta*.
+- Markera hela listan: *Kan dessa*, *Behöver repetera*, *Vill lära mig*, *Vänta*. *Vänta* sparas för listan (`waitingLists`): listan visar *väntar* och föreslås inte på startsidan (eller vid första starten) förrän man väljer något annat för den. En lista man inte rört har inget val markerat.
 - *Lär mig* sorteras på poäng eller namn och visar poäng, rätt/fel och senast övat.
 
 ## Lexikon

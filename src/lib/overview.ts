@@ -37,9 +37,19 @@ export function completedLists(lib: Library, progress: Record<string, WordProgre
   return { done, total: counted.length };
 }
 
-/** Nästa ordlistor på tur: de med lägst prioritet som har ord man inte markerat än. */
-export function nextLists(lib: Library, progress: Record<string, WordProgress>, count = 2): WordList[] {
-  return lib.lists.filter((l) => l.wordIds.some((id) => levelOf(progress, id) === 0)).slice(0, count);
+/**
+ * Nästa ordlistor på tur: de med lägst prioritet som har ord man inte markerat än.
+ * Listor man har markerat med Vänta (`waiting`) hoppas över.
+ */
+export function nextLists(
+  lib: Library,
+  progress: Record<string, WordProgress>,
+  count = 2,
+  waiting: readonly string[] = [],
+): WordList[] {
+  return lib.lists
+    .filter((l) => !waiting.includes(l.id) && l.wordIds.some((id) => levelOf(progress, id) === 0))
+    .slice(0, count);
 }
 
 /** Har man färre än så här många ord att lära sig föreslås nya ordlistor. */
