@@ -85,6 +85,22 @@ export interface Library {
   letterIds: Set<string>;
 }
 
+/**
+ * Ordlistornas två delar: Teckenspråk (för den som vill lära sig teckenspråk) och Tecken med barn
+ * (tecken som stöd, TAKK, för föräldrar och små barn). Valet styr vilka listor startsidan föreslår och veckomålet.
+ * Samma ord har samma framsteg i båda delarna.
+ */
+export type Track = 'teckensprak' | 'barn';
+
+export const TRACKS: { id: Track; label: string; description: string }[] = [
+  { id: 'teckensprak', label: 'Teckenspråk', description: 'För dig som vill lära dig svenskt teckenspråk.' },
+  { id: 'barn', label: 'Tecken med barn', description: 'Tecken som stöd (TAKK) för föräldrar och små barn.' },
+];
+
+/** Vilken del en ordlista hör till */
+export const trackOf = (list: { difficulty: Difficulty }): Track => (list.difficulty === 'barn' ? 'barn' : 'teckensprak');
+
+/** Nivåerna i delen Teckenspråk */
 export const DIFFICULTIES: { id: Difficulty; label: string; description: string }[] = [
   { id: 'nyborjare', label: 'Nivå 1', description: 'De allra vanligaste orden' },
   { id: 'lite_erfaren', label: 'Nivå 2', description: 'Vardagsbegrepp' },

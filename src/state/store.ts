@@ -5,6 +5,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { recordAnswer, type ActivityLog } from '../lib/activity';
+import type { Track } from '../data/types';
 import {
   applyAnswer,
   learnAlong,
@@ -21,8 +22,10 @@ export interface Settings {
   theme: Theme;
   /** Föreslå nya ordlistor när det finns få ord kvar att lära sig */
   askForLists: boolean;
-  /** Startsidan visar nya och repeterade tecken senaste veckan, och föreslår Repetera vid 40 nya */
+  /** Startsidan visar nya och repeterade tecken senaste veckan, och föreslår Repetera vid veckomålet */
   weeklyGoal: boolean;
+  /** Vilken del av ordlistorna man följer: Teckenspråk eller Tecken med barn */
+  track: Track;
   /** Antal lärda ord som repeteras i varje omgång (0–5) */
   reviewCount: number;
   /** Sekunder innan videon visas i Teckna själv (0–5) */
@@ -119,6 +122,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
   askForLists: true,
   weeklyGoal: true,
+  track: 'teckensprak',
   reviewCount: 2,
   countdown: 3,
   skipCountdownFirstTime: false,

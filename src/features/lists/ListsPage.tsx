@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useLibrary } from '../../data/hooks';
 import { withVariantsNotKnown } from '../../data/load';
-import { DIFFICULTIES, type Difficulty, type Word, type WordList } from '../../data/types';
+import { DIFFICULTIES, TRACKS, trackOf, type Difficulty, type Track, type Word, type WordList } from '../../data/types';
 import { useStore } from '../../state/store';
 import { toast } from '../../state/toast';
 import { listStatus } from '../../lib/overview';
@@ -52,36 +52,67 @@ export function ListsPage() {
 // ------------------------------------------------------------------ Ordlistor
 
 let rememberedDifficulty: Difficulty = 'nyborjare';
+/** Vilken del man tittar på. Börjar på den del man följer (Inställningar), men att bläddra ändrar inte inställningen. */
+let rememberedTrack: Track | null = null;
 
 function ListsTab() {
   const lib = useLibrary();
+  const followed = useStore((s) => s.settings.track);
+  const [track, setTrack] = useState<Track>(rememberedTrack ?? followed);
   const [difficulty, setDifficulty] = useState<Difficulty>(rememberedDifficulty);
   const [open, setOpen] = useState<string | null>(null);
-  const lists = lib.lists.filter((l) => l.difficulty === difficulty);
+  const lists = lib.lists.filter((l) => (track === 'barn' ? trackOf(l) === 'barn' : l.difficulty === difficulty));
   const info = DIFFICULTIES.find((d) => d.id === difficulty)!;
 
   return (
     <>
-      <div className="tabs tabs--sub" role="group" aria-label="Nivå">
-        {DIFFICULTIES.map((d) => (
+      <div className="segmented segmented--2 lists__track" role="radiogroup" aria-label="Del">
+        {TRACKS.map((t) => (
           <button
-            key={d.id}
+            key={t.id}
             type="button"
-            className="tab"
-            aria-pressed={d.id === difficulty}
+            role="radio"
+            aria-checked={t.id === track}
+            className="segmented__option"
             onClick={() => {
-              rememberedDifficulty = d.id;
-              setDifficulty(d.id);
+              rememberedTrack = t.id;
+              setTrack(t.id);
               setOpen(null);
             }}
           >
-            {d.label}
+            {t.label}
           </button>
         ))}
       </div>
-      <p className="muted small lists__intro">
-        {info.description}. Öppna en ordlista för att se orden och markera alla på en gång.
-      </p>
+      {track === 'barn' ? (
+        <p className="muted small lists__intro">
+          Tecken som stöd (TAKK) för föräldrar och små barn. Börja uppifrån: de första listorna är de som används mest i vardagen.
+          Tecknen är desamma som i teckenspråk, så de räknas med där också.
+        </p>
+      ) : (
+        <>
+          <div className="tabs tabs--sub" role="group" aria-label="Nivå">
+            {DIFFICULTIES.map((d) => (
+              <button
+                key={d.id}
+                type="button"
+                className="tab"
+                aria-pressed={d.id === difficulty}
+                onClick={() => {
+                  rememberedDifficulty = d.id;
+                  setDifficulty(d.id);
+                  setOpen(null);
+                }}
+              >
+                {d.label}
+              </button>
+            ))}
+          </div>
+          <p className="muted small lists__intro">
+            {info.description}. Öppna en ordlista för att se orden och markera alla på en gång.
+          </p>
+        </>
+      )}
       <ul className="rows">
         {lists.map((list) => (
           <li key={list.id}>

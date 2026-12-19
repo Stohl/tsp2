@@ -1,18 +1,74 @@
 [
   {
-    "id": "n1_forsta_orden_1",
-    "name": "Första orden (1)",
-    "description": "Ord som små barn brukar lära sig tidigt. Passar också bra som tecken som stöd (TAKK).",
-    "difficulty": "nyborjare",
+    "id": "barn_1_vardag",
+    "name": "Vardag och behov",
+    "description": "Det barnet behöver och gör varje dag: äta, sova, bada och byta blöja.",
+    "difficulty": "barn",
     "priority": 0.1,
-    "wordIds": ["00188", "02557", "01267", "01377", "05218", "00311", "03253", "04101", "00529", "00032", "11736", "02158", "01205", "02451", "00573", "02184", "03841", "01924"]
+    "wordIds": ["01267", "01377", "05218", "00311", "00625", "00207", "03253", "01788", "00986", "00529", "01056", "03747", "02803", "01679", "11887", "04093", "01336", "03790", "08876"]
   },
   {
-    "id": "n1_forsta_orden_2",
-    "name": "Första orden (2)",
-    "description": "Fler vardagsord från småbarnsåren: djur, leksaker, fordon, kläder och att beskriva. Passar också bra som tecken som stöd (TAKK).",
-    "difficulty": "nyborjare",
+    "id": "barn_2_mat",
+    "name": "Mat",
+    "description": "Mat och dryck, och det man äter och dricker med.",
+    "difficulty": "barn",
     "priority": 0.2,
-    "wordIds": ["00548", "00610", "02224", "02569", "00481", "04511", "05499", "04408", "11733", "04497", "00108", "02130", "01788", "01092", "00625", "01056", "00607", "00256", "11320", "01505", "05500"]
+    "wordIds": ["02184", "01384", "00844", "01996", "00481", "03841", "01924", "07379", "04923", "01709", "16382", "09039", "00412", "08100", "12746", "02043", "03791", "01827"]
+  },
+  {
+    "id": "barn_3_prata",
+    "name": "Prata med varandra",
+    "description": "Hälsa, säga ja och nej, tacka, krama och visa hur man känner sig.",
+    "difficulty": "barn",
+    "priority": 0.3,
+    "wordIds": ["00032", "11736", "09027", "08300", "15805", "00278", "10053", "04101", "05844", "01348", "10101", "02569", "00165", "15383", "07317", "00966", "01502", "26162"]
+  },
+  {
+    "id": "barn_4_familj",
+    "name": "Familj och hemma",
+    "description": "Mamma, pappa, syskon, mor- och farföräldrar, kusiner, kompisar, förskolan och hemma.",
+    "difficulty": "barn",
+    "priority": 0.4,
+    "wordIds": ["00188", "02557", "00573", "03513", "03462", "15946", "16156", "07412", "01937", "07541", "01939", "00176", "05631", "05083", "08686", "04483", "02531", "01391", "00498"]
+  },
+  {
+    "id": "barn_5_kroppen",
+    "name": "Kroppen",
+    "description": "Kroppsdelar att peka på, till exempel när man klär på sig eller badar.",
+    "difficulty": "barn",
+    "priority": 0.5,
+    "wordIds": ["07883", "04527", "02636", "07952", "02659", "02753", "02746", "05424", "05927", "00209", "02802", "17415", "08415", "10866", "24595", "04657", "13481", "04778", "12739"]
+  },
+  {
+    "id": "barn_6_bondgarden",
+    "name": "Bondgården",
+    "description": "Djuren på bondgården, och bonden med sin traktor.",
+    "difficulty": "barn",
+    "priority": 0.6,
+    "wordIds": ["03058", "04399", "01918", "19790", "25033", "03346", "04311", "03347", "00548", "01382", "04080", "00344", "00222", "03635", "00547", "01489", "00697", "00259"]
+  },
+  {
+    "id": "barn_7_djur",
+    "name": "Djur i skogen och på zoo",
+    "description": "Djur från skogen, sagorna och djurparken.",
+    "difficulty": "barn",
+    "priority": 0.7,
+    "wordIds": ["03275", "00234", "05034", "04888", "03561", "00104", "00567", "10803", "04194", "01639", "01374", "01539", "01386", "01625"]
+  },
+  {
+    "id": "barn_8_lek",
+    "name": "Lek och leksaker",
+    "description": "Leksaker, fordon och sådant man gör när man leker.",
+    "difficulty": "barn",
+    "priority": 0.8,
+    "wordIds": ["01205", "02158", "05499", "04408", "11733", "04497", "02451", "04511", "00610", "08244", "00978", "04946", "03873", "01092", "03905", "00521", "08178", "02208", "00463", "07983"]
+  },
+  {
+    "id": "barn_9_ute",
+    "name": "Ute och kläder",
+    "description": "Kläder, varmt och kallt, lekplatsen och det man ser ute.",
+    "difficulty": "barn",
+    "priority": 0.9,
+    "wordIds": ["05500", "11320", "01505", "02224", "02130", "00108", "00484", "05242", "17069", "05774", "07419", "01720", "02775", "01189", "01767", "12811", "03395", "02090", "00028", "03195"]
   }
 ]

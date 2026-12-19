@@ -1,3 +1,4 @@
+import type { Track } from '../data/types';
 import type { WordProgress } from './learning';
 
 /**
@@ -12,8 +13,11 @@ export interface DayActivity {
 
 export type ActivityLog = Record<string, DayActivity>;
 
-/** Riktvärde: så här många nya tecken på sju dagar, sedan föreslås Repetera. */
-export const WEEKLY_NEW_GOAL = 40;
+/**
+ * Veckomålet: så här många nya tecken på sju dagar, sedan föreslås Repetera.
+ * Lägre för Tecken med barn: föräldrar börjar med ett par ord och bygger på.
+ */
+export const WEEKLY_NEW_GOAL: Record<Track, number> = { teckensprak: 40, barn: 20 };
 
 /** Så många dagar sparas i dagboken. */
 const KEEP_DAYS = 60;

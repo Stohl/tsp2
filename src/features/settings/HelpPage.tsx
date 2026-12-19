@@ -123,6 +123,13 @@ export function HelpPage() {
           ändra läget.
         </p>
         <p>
+          <Link to="/listor">Ordlistor</Link> har två delar. <em>Teckenspråk</em> är för dig som vill lära dig svenskt
+          teckenspråk, i Nivå 1–4 och Fortsättning. <em>Tecken med barn</em> är nio korta listor med tecken som stöd (TAKK) för
+          föräldrar och små barn: vardag, mat, att prata med varandra, familj, kroppen, djur, lek och ute. Vilken del du följer väljer du i
+          startguiden och under Inställningar. Startsidan föreslår listor från den delen. När barnlistorna är slut föreslår den att
+          du fortsätter med teckenspråk. Tecknen är desamma i båda delarna, så det du kan räknas i båda.
+        </p>
+        <p>
           Under <Link to="/listor">Ordlistor</Link> kan du markera alla ord i en lista på en gång: <em>Kan dessa</em> (till Kan),{' '}
           <em>Behöver repetera</em> (Lär mig, en bit på väg), <em>Vill lära mig</em> (Lär mig från början) eller <em>Vänta</em>{' '}
           (inte med i övningarna än, och listan föreslås inte på startsidan förrän du väljer något annat för den).
@@ -133,7 +140,7 @@ export function HelpPage() {
         </p>
         <p>
           Startsidan visar också hur många nya tecken du har börjat på de senaste 7 dagarna, och hur många gånger du har
-          repeterat tecken du kan. Veckomålet är 40 nya tecken. När du når det föreslås Repetera, eftersom ord sitter
+          repeterat tecken du kan. Veckomålet är 40 nya tecken, eller 20 med Tecken med barn. När du når det föreslås Repetera, eftersom ord sitter
           bäst när man tar fram dem några gånger till, med några dagars mellanrum, i stället för många gånger samma dag. Det kan
           stängas av under Inställningar.
         </p>

@@ -318,6 +318,17 @@
   list-style: disc;
 }
 
+.welcome__track {
+  margin: 0 0 28px;
+  padding: 0;
+}
+
+.welcome__legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-weight: 700;
+}
+
 .welcome__actions {
   position: sticky;
   bottom: 0;
@@ -1415,6 +1426,10 @@
 
 .tabs--sub {
   margin-bottom: 12px;
+}
+
+.lists__track {
+  margin-bottom: 14px;
 }
 
 .tabs--sub .tab {

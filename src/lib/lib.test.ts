@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { buildLibrary, relatedWords, variantsOf, withVariantsNotKnown } from '../data/load';
 import type { RawWordRow } from '../data/format';
-import type { Phrase } from '../data/types';
+import type { Difficulty, Phrase } from '../data/types';
 import { applyAnswer, learnAlong, markLearned, setLevel, EMPTY_PROGRESS, type WordProgress } from './learning';
 import { buildAlphabetSession, buildPracticeSession, buildReviewSession, pickChoices, learningQueue } from './session';
 import { buildSpellingSession, spellingChoices, SPELLING_RANGES, letterCount } from './spelling';
 import { availablePhrases, buildSentenceSession, wordsThatUnlockMost } from './sentences';
 import { searchWords } from './search';
-import { nextLists } from './overview';
+import { completedLists, listStatus, nextLists } from './overview';
+import { WEEKLY_NEW_GOAL } from './activity';
 import { seededRng } from './random';
 import { buildBlocks, buildRound, currentSign, gapCount, judgeGaps, parseGloss, spelledOut } from './signrow';
 import { DISTRACTORS, blankCount, buildCloze, buildFormPool, matchTaggedWords, revealedCount, tokenize } from './cloze';
@@ -15,11 +16,14 @@ import { DISTRACTORS, blankCount, buildCloze, buildFormPool, matchTaggedWords, r
 const NOW = new Date('2025-11-26T12:00:00Z');
 const p = (over: Partial<WordProgress>): WordProgress => ({ ...EMPTY_PROGRESS, ...over });
 
-function lib(rows: [string, string, number?][], lists: { id: string; priority: number; wordIds: string[] }[] = []) {
+function lib(
+  rows: [string, string, number?][],
+  lists: { id: string; priority: number; wordIds: string[]; difficulty?: Difficulty }[] = [],
+) {
   const words: RawWordRow[] = rows.map(([id, word, group = 0]) => [id, word, '', 'slug', -1, [], group]);
   return buildLibrary(
     { subjects: [], wordClasses: [], words },
-    lists.map((l) => ({ ...l, name: l.id, description: '', difficulty: 'nyborjare' })),
+    lists.map((l) => ({ name: l.id, description: '', difficulty: 'nyborjare' as Difficulty, ...l })),
   );
 }
 
@@ -104,6 +108,39 @@ describe('nästa ordlistor', () => {
     const progress = { '1': p({ level: 2 }), '2': p({ level: 1 }) };
     expect(nextLists(l, progress).map((x) => x.id)).toEqual(['manader', 'djur']);
     expect(nextLists(l, progress, 2, ['manader']).map((x) => x.id)).toEqual(['djur']);
+  });
+});
+
+describe('Teckenspråk och Tecken med barn', () => {
+  const l = lib(
+    [
+      ['1', 'äta'],
+      ['2', 'mjölk'],
+      ['3', 'hus'],
+      ['4', 'januari'],
+    ],
+    [
+      { id: 'barn_mat', priority: 0.1, wordIds: ['1', '2'], difficulty: 'barn' },
+      { id: 'forsta', priority: 1, wordIds: ['3'] },
+      { id: 'manader', priority: 2, wordIds: ['1', '4'] },
+    ],
+  );
+
+  it('föreslår bara listor i den del man följer', () => {
+    expect(nextLists(l, {}, 2, [], 'barn').map((x) => x.id)).toEqual(['barn_mat']);
+    expect(nextLists(l, {}, 2, [], 'teckensprak').map((x) => x.id)).toEqual(['forsta', 'manader']);
+  });
+
+  it('tar slut när alla barnlistor är markerade, och framstegen följer med till Teckenspråk', () => {
+    const progress = { '1': p({ level: 2 }), '2': p({ level: 1 }) };
+    expect(nextLists(l, progress, 2, [], 'barn')).toEqual([]);
+    expect(completedLists(l, { ...progress, '2': p({ level: 2 }) }, 'barn')).toEqual({ done: 1, total: 1 });
+    // "äta" kan man redan, så Månader har bara januari kvar
+    expect(listStatus(l.lists[2], progress)).toMatchObject({ learned: 1, unmarked: 1 });
+  });
+
+  it('har ett lägre veckomål för barndelen', () => {
+    expect(WEEKLY_NEW_GOAL.barn).toBeLessThan(WEEKLY_NEW_GOAL.teckensprak);
   });
 });
 

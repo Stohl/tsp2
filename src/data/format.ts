@@ -4,7 +4,8 @@
  * src/data/load.ts översätter dem till de läsbara typerna i src/data/types.ts.
  */
 
-export type Difficulty = 'nyborjare' | 'lite_erfaren' | 'erfaren' | 'proffs' | 'fortsattning';
+/** Nivåerna i delen Teckenspråk, och 'barn' för delen Tecken med barn (TAKK) */
+export type Difficulty = 'nyborjare' | 'lite_erfaren' | 'erfaren' | 'proffs' | 'fortsattning' | 'barn';
 
 /**
  * Ett ord:

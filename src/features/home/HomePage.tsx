@@ -61,11 +61,13 @@ export function HomePage() {
   const system = useStore((s) => s.settings.system);
   const spaced = system === 'spaced';
   const due = spaced ? Object.values(progress).filter((p) => isDue(p)).length : 0;
-  // Veckomålet: 40 nya tecken på sju dagar. Därefter föreslås Repetera.
+  // Veckomålet: 40 nya tecken på sju dagar (20 med Tecken med barn). Därefter föreslås Repetera.
   const weeklyGoal = useStore((s) => s.settings.weeklyGoal);
+  const track = useStore((s) => s.settings.track);
+  const goal = WEEKLY_NEW_GOAL[track];
   const activity = useStore((s) => s.activity);
   const week = useMemo(() => lastSevenDays(activity, new Date()), [activity]);
-  const goalReached = weeklyGoal && week.newWords >= WEEKLY_NEW_GOAL;
+  const goalReached = weeklyGoal && week.newWords >= goal;
   // Lär nytt / Repetera. Börjar på Lär nytt, eller på Repetera när veckomålet är nått.
   const canReview = learned >= REVIEW_MIN && learning > 0;
   const [reviewChosen, setReviewChosen] = useState<boolean | null>(null);
@@ -148,7 +150,7 @@ export function HomePage() {
                   Se tecknet
                 </Link>
               </div>
-              {weeklyGoal && <WeekLine newWords={week.newWords} repetitions={week.repetitions} />}
+              {weeklyGoal && <WeekLine newWords={week.newWords} repetitions={week.repetitions} goal={goal} />}
             </>
           ) : (
             <>
@@ -196,23 +198,23 @@ export function HomePage() {
 }
 
 /** Veckomålet (nya tecken senaste sju dagarna) och antal repetitioner. */
-function WeekLine({ newWords, repetitions }: { newWords: number; repetitions: number }) {
+function WeekLine({ newWords, repetitions, goal }: { newWords: number; repetitions: number; goal: number }) {
   return (
     <div className="hero__week">
       <p className="hero__week-text">
-        {newWords >= WEEKLY_NEW_GOAL ? (
+        {newWords >= goal ? (
           <>
             Veckomålet nått: <strong>{newWords}</strong> nya tecken.
           </>
         ) : (
           <>
-            Veckomål: <strong>{newWords}</strong> av {WEEKLY_NEW_GOAL} nya tecken.
+            Veckomål: <strong>{newWords}</strong> av {goal} nya tecken.
           </>
         )}{' '}
         <strong>{repetitions}</strong> {repetitions === 1 ? 'repetition' : 'repetitioner'} senaste 7 dagarna.
       </p>
       <span className="hero__week-meter" aria-hidden="true">
-        <span style={{ width: `${Math.min(100, (newWords / WEEKLY_NEW_GOAL) * 100)}%` }} />
+        <span style={{ width: `${Math.min(100, (newWords / goal) * 100)}%` }} />
       </span>
     </div>
   );
@@ -224,20 +226,48 @@ function ListSuggestion({ learning, learned }: { learning: number; learned: numb
   const ask = useStore((s) => s.settings.askForLists);
   const addToLearning = useStore((s) => s.addToLearning);
   const waiting = useStore((s) => s.waitingLists);
+  const track = useStore((s) => s.settings.track);
+  const updateSettings = useStore((s) => s.updateSettings);
   const [hidden, setHidden] = useState(suggestionDismissed);
-  // Listor markerade med Vänta föreslås inte
-  const suggestions = useMemo(() => nextLists(lib, progress, 2, waiting), [lib, progress, waiting]);
+  // Bara listor i den del man följer. Listor markerade med Vänta föreslås inte.
+  const suggestions = useMemo(() => nextLists(lib, progress, 2, waiting, track), [lib, progress, waiting, track]);
 
-  if (!ask || hidden || learning >= SUGGEST_BELOW || suggestions.length === 0) return null;
+  if (!ask || hidden || learning >= SUGGEST_BELOW) return null;
+
+  const dismiss = () => {
+    suggestionDismissed = true;
+    setHidden(true);
+  };
+
+  // Tecken med barn är kort och tar slut: föreslå att fortsätta med Teckenspråk
+  if (suggestions.length === 0) {
+    if (track !== 'barn') return null;
+    const switchTrack = () => {
+      updateSettings({ track: 'teckensprak' });
+      toast('Startsidan föreslår nu ordlistor för Teckenspråk');
+    };
+    return (
+      <section className="suggestion" aria-labelledby="suggestion-title">
+        <h2 id="suggestion-title" className="suggestion__title">
+          Alla listor för barn är tillagda
+        </h2>
+        <p>Vill du fortsätta lära dig teckenspråk? Tecknen du redan kan räknas med där också.</p>
+        <div className="actions">
+          <button type="button" className="btn" onClick={switchTrack}>
+            Fortsätt med teckenspråk
+          </button>
+          <button type="button" className="btn btn--quiet" onClick={dismiss}>
+            Inte nu
+          </button>
+        </div>
+      </section>
+    );
+  }
 
   const names = suggestions.map((l) => l.name);
   const add = () => {
     const added = addToLearning(suggestions.flatMap((l) => l.wordIds));
     toast(`${added} ord lades till i Lär mig`);
-  };
-  const dismiss = () => {
-    suggestionDismissed = true;
-    setHidden(true);
   };
 
   return (
@@ -273,8 +303,9 @@ function Overview({ learned }: { learned: number }) {
   const progress = useStore((s) => s.words);
   const spellingDone = useStore((s) => s.spellingDone.length);
   const sentenceResults = useStore((s) => s.sentences);
+  const track = useStore((s) => s.settings.track);
   const phrases = usePhrases();
-  const lists = completedLists(lib, progress);
+  const lists = completedLists(lib, progress, track);
 
   const sentences = useMemo(() => {
     if (!phrases.data) return null;

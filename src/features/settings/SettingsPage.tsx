@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { useStore, exportData, parseImport, type Theme } from '../../state/store';
 import { toast } from '../../state/toast';
 import { LEARNING_SYSTEMS } from '../../lib/learning';
+import { WEEKLY_NEW_GOAL } from '../../lib/activity';
+import { TRACKS } from '../../data/types';
 import { Attribution, Confirm, NavRow, PageHeader, Slider, Switch } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 
@@ -46,6 +48,26 @@ export function SettingsPage() {
       <PageHeader title="Inställningar" />
 
       <section className="section section--first">
+        <h2 className="section__title">Ordlistor</h2>
+        <div className="settings">
+          <fieldset className="choice-list">
+            <legend className="visually-hidden">Vilka ordlistor du följer</legend>
+            {TRACKS.map((t) => (
+              <label key={t.id} className="radio-card">
+                <input type="radio" name="track" checked={settings.track === t.id} onChange={() => update({ track: t.id })} />
+                <span>
+                  <span className="radio-card__label">{t.label}</span>
+                  <span className="radio-card__description">
+                    {t.description} Startsidan föreslår ordlistor härifrån, och veckomålet är {WEEKLY_NEW_GOAL[t.id]} nya tecken.
+                  </span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+        </div>
+      </section>
+
+      <section className="section">
         <h2 className="section__title">Övningar</h2>
         <div className="settings">
           <Slider
@@ -83,7 +105,7 @@ export function SettingsPage() {
           />
           <Switch
             label="Veckomål för nya tecken"
-            description="Målet är 40 nya tecken på 7 dagar. Startsidan visar hur nära du är och hur mycket du har repeterat. När du når målet föreslås Repetera, så att orden hinner sätta sig."
+            description={`Målet är ${WEEKLY_NEW_GOAL[settings.track]} nya tecken på 7 dagar. Startsidan visar hur nära du är och hur mycket du har repeterat. När du når målet föreslås Repetera, så att orden hinner sätta sig.`}
             checked={settings.weeklyGoal}
             onChange={(v) => update({ weeklyGoal: v })}
           />
